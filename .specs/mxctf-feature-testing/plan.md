@@ -30,6 +30,39 @@ python capi\run_cert.py --start-local-bed --topology capi\config\testbed_topolog
   - `SNIFFER_0` (nRF52840 Dongle on Channels 37, 38, 39) — optional for wire-only smoke tests, required for OTA conformance.
   - Optional `PROVISIONER_0` (`bluez_driver` or `embedded_uart_driver`) for external SIG Provisioner tests.
 
+### 1.3 Basic Hooks Audit & Pre-Flight Fixes
+
+Before executing any live test cases, the basic firmware (`d:\MeshX`) and MXCTF (`D:\MXCTF`) hooks were audited:
+
+#### Verified Working Hooks (Firmware ↔ MXCTF)
+| Hook / Opcode | Firmware (`d:\MeshX`) | MXCTF (`D:\MXCTF`) | Status |
+|---|---|---|---|
+| `MXCP_CMD_PROV_ENABLE` (`0x0B`) | `mxcp_cmd_fn_prov_enable()` + `s_prov_beacon_timer` TTL + `meshx_plat_prov_enable()` (ESP & Zephyr) | `dut_mxcp_driver.prov_enable()` → `prov_state_ind` | **OK** |
+| `MXCP_CMD_PROV_DISABLE` (`0x0C`) | `mxcp_cmd_fn_prov_disable()` + `meshx_plat_prov_disable()` (ESP & Zephyr) | `dut_mxcp_driver.prov_disable()` → `prov_state_ind` | **OK** |
+| `MXCP_CMD_PROV_GET_STATE` (`0x0D`) | `mxcp_cmd_fn_prov_get_state()` (incl. ZGB `COMMISSIONING`/`SUPPRESSED`) | `dut_mxcp_driver.prov_get_state()` → `prov_state_ind` | **OK** |
+| `MXCP_CMD_PROV_SET_NAME` (`0x0E`) | `mxcp_cmd_fn_prov_set_name()` → `meshx_plat_prov_set_device_name()` (ESP & Zephyr) | `dut_mxcp_driver.prov_set_name()` | **OK** |
+| `MXCP_CMD_PROV_AUTH_INPUT` (`0x0F`) | `mxcp_cmd_fn_prov_auth_input()` → `meshx_plat_prov_input_number/string()` (ESP & Zephyr) | `dut_mxcp_driver.prov_auth_input()` | **OK** |
+| `MXCP_EVT_PROV_STATE_IND` (`0x8C`) | `mxcp_evt_prov_state_ind_t` (`<BHH`: `state`, `unicast_addr`, `net_idx`) | `dut_mxcp_driver._handle_frame()` unpacks `<BHH` | **OK** |
+| `MXCP_CMD_BOOTSTRAP_COMMISSION` (`0x39`) / `ABORT` (`0x3A`) | `mxcp_cmd_fn_bootstrap_commission()` / `abort()` | `dut_mxcp_driver.prov_bootstrap_commission()` | **OK** |
+| `MXCP_CMD_BIND_ELEMENTS` (`0x71`) / `UNBIND` (`0x72`) | `mxcp_cmd_fn_bind_elements()` / `unbind()` → `MXCP_EVT_BIND/UNBIND_STATUS` | `dut_mxcp_driver.el_bind()` / `el_unbind()` | **OK** |
+
+#### Hook Mismatches & Gaps Requiring Pre-Flight Fixes
+1. **CRITICAL — `el_set_state` (`MXCP_CMD_EL_SEND` `0x10`) Wire Struct Mismatch:**
+   - **Firmware** ([meshx_mxcp.h:267](file:///d:/MeshX/main/component/meshx/ble_mesh/common/inc/meshx_mxcp.h#L267), [meshx_mxcp.c:1822-1838](file:///d:/MeshX/main/component/meshx/ble_mesh/common/src/meshx_mxcp.c#L1822-L1838)): Expects `mxcp_cmd_el_send_t` (`meshx_data_msg_hdr_t` = **8 bytes** `<HHHH`: `element_id`, `element_type`, `func_id`, `msg_len`) followed by `msg_len` payload bytes; rejects payloads `< 8` bytes with `MESHX_INVALID_ARG`.
+   - **MXCTF** ([wire_schemas.py:431-437](file:///D:/MXCTF/capi/port/target/wire_schemas.py#L431-L437)): Currently packs `<BBHH` (6 bytes total).
+   - **Fix:** Update `el_set_state` in `D:\MXCTF\capi\port\target\wire_schemas.py` to pack the 8-byte `<HHHH` header + payload bytes.
+2. **CRITICAL — `MXCP_EVT_EL_DATA_RX_NOTIFY` (`0x90`) Unpack Mismatch:**
+   - **Firmware** ([meshx_api.c:133-152](file:///d:/MeshX/main/component/meshx/ble_mesh/common/src/meshx_api.c#L133-L152)): Emits `meshx_data_msg_hdr_t` (**8 bytes** `<HHHH`) + `msg_len` payload bytes.
+   - **MXCTF** ([dut_mxcp_driver.py:490-500](file:///D:/MXCTF/capi/port/target/dut_mxcp_driver.py#L490-L500)): Currently unpacks `<BHH` (5 bytes).
+   - **Fix:** Update `dut_mxcp_driver.py:_handle_frame()` to unpack `<HHHH` (8-byte header) + `msg_len` payload bytes.
+3. **Missing Async Event Handlers in `dut_mxcp_driver.py`:**
+   - `MXCP_EVT_PROV_COMP` (`0x81`) and `MXCP_EVT_PROV_FAILED` (`0x82`) are emitted by firmware (`meshx_prov_srv.cpp`, `meshx_zgb.c`), but not yet handled in `dut_mxcp_driver.py:_handle_frame()`.
+   - **Fix:** Add `MXCP_EVT_PROV_COMP` (`<H` unicast_addr) and `MXCP_EVT_PROV_FAILED` (`<B` reason) handlers to `dut_mxcp_driver.py`.
+4. **Build Flag for MXCP over USB-Serial-JTAG:**
+   - `CONFIG_ENABLE_UNIT_TEST` defaults to `0` in [meshx_config_internal.h:71-73](file:///d:/MeshX/main/component/meshx/inc/meshx_config_internal.h#L71-L73). Build with `-DCONFIG_ENABLE_UNIT_TEST=1` so `ut 8 1 1 1` / `shift_mxcp_to_logging_channel` works.
+5. **Provisioner & CID/UUID Alignment (`MX-CERT-PROV-COMM-001`):**
+   - `MX-CERT-PROV-COMM-001.json` hardcodes `cid: "0x02E5"` and a static UUID, whereas firmware defaults to `CONFIG_CID_ID=0x7908`, `CONFIG_PID_ID=0x4`, and requires `PROVISIONER_0` (`bluez_driver` or `embedded_uart_driver`) in `testbed_topology.json` (or ZGB Case 2 absorption).
+
 ---
 
 ## 2. Feature 1: Provisioning (`prov`) Test Specification

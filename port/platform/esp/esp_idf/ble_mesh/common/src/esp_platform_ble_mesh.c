@@ -17,6 +17,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include "esp_bt_device.h"
+#include "esp_mac.h"
 #include "ble_mesh_plat_init.h"
 #include "interface/meshx_platform.h"
 #include "interface/logging/meshx_log.h"
@@ -192,12 +193,16 @@ meshx_err_t meshx_platform_get_mac(uint8_t *mac)
     }
 
     const uint8_t *mac_addr = esp_bt_dev_get_address();
-    if (mac_addr == NULL) {
+    if (mac_addr != NULL) {
+        memcpy(mac, mac_addr, MESHX_BD_ADDR_LEN);
+        return MESHX_SUCCESS;
+    }
+
+    if (esp_read_mac(mac, ESP_MAC_BT) != ESP_OK) {
         MESHX_LOGE(MODULE_ID_COMMON, "Failed to get device MAC address");
         return MESHX_ERR_PLAT;
     }
 
-    memcpy(mac, mac_addr, MESHX_BD_ADDR_LEN);
     return MESHX_SUCCESS;
 }
 
