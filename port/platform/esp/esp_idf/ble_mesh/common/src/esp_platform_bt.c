@@ -29,6 +29,7 @@
 #endif
 
 #include "esp_ble_mesh_defs.h"
+#include "esp_ble_mesh_ble_api.h"
 #include "interface/meshx_platform.h"
 #include "interface/logging/meshx_log.h"
 #if defined(CONFIG_BT_BLE_50_FEATURES_SUPPORTED) && !defined(BLE_50_FEATURE_SUPPORT)
@@ -41,7 +42,7 @@
 #define MESHX_EXT_ADV_INTERVAL_MAX          0x00A0   /**< Extended advertising interval max (~100ms) */
 #define MESHX_EXT_ADV_CHANNEL_MAP           0x07     /**< Advertising channels 37, 38, 39 */
 #define MESHX_EXT_ADV_TX_POWER              0x7F     /**< Extended advertising TX power */
-#define MESHX_EXT_ADV_DURATION_10MS         100U     /**< Extended advertising duration in 10ms units (1000ms) */
+#define MESHX_EXT_ADV_DURATION_10MS         0U       /**< Continuous extended advertising until stopped/updated */
 
 #define TAG "EXAMPLE_INIT"
 
@@ -227,64 +228,70 @@ esp_err_t bluetooth_init(void)
 #error "BLE 5.0 Extended Advertising (CONFIG_BT_BLE_50_EXTEND_ADV_EN) must be enabled for meshx_plat_ble_adv_mfg_data to broadcast full-length BLE advertising packets without truncation"
 #endif
 
+static esp_ble_adv_params_t s_zgb_legacy_adv_params = {
+    .adv_int_min       = 0x00A0,
+    .adv_int_max       = 0x00A0,
+    .adv_type          = ADV_TYPE_NONCONN_IND,
+    .own_addr_type     = BLE_ADDR_TYPE_PUBLIC,
+    .channel_map       = ADV_CHNL_ALL,
+    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+};
+static bool s_zgb_legacy_adv_pending = false;
+
 meshx_err_t meshx_plat_ble_adv_mfg_data(const uint8_t *mfg_data, uint16_t mfg_len)
 {
-    if (!mfg_data || mfg_len == 0)
+    if (!mfg_data || mfg_len == 0 || mfg_len > 29U)
     {
         return MESHX_INVALID_ARG;
     }
 
-    static uint8_t s_reheal_adv_instance = 0;
-    static bool s_ext_adv_configured = false;
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_ADV
+    esp_ble_mesh_ble_adv_param_t adv_param = {
+        .interval       = 0x00A0,
+        .adv_type       = 0x03, /* ADV_NONCONN_IND */
+        .own_addr_type  = BLE_ADDR_TYPE_PUBLIC,
+        .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+        .peer_addr      = {0},
+        .duration       = 200,
+        .period         = 200,
+        .count          = ESP_BLE_MESH_BLE_ADV_INFINITE,
+        .priority       = ESP_BLE_MESH_BLE_ADV_PRIO_LOW,
+    };
+    esp_ble_mesh_ble_adv_data_t adv_data = {0};
+    adv_data.adv_data[0] = (uint8_t)(mfg_len + 1U);
+    adv_data.adv_data[1] = 0xFFU;
+    memcpy(&adv_data.adv_data[2], mfg_data, mfg_len);
+    adv_data.adv_data_len = (uint8_t)(mfg_len + 2U);
 
-    if (!s_ext_adv_configured)
-    {
-        esp_ble_gap_ext_adv_params_t ext_adv_params = {
-            .type = ESP_BLE_GAP_SET_EXT_ADV_PROP_NONCONN_NONSCANNABLE_UNDIRECTED,
-            .interval_min = MESHX_EXT_ADV_INTERVAL_MIN,
-            .interval_max = MESHX_EXT_ADV_INTERVAL_MAX,
-            .channel_map = MESHX_EXT_ADV_CHANNEL_MAP,
-            .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
-            .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
-            .filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
-            .tx_power = MESHX_EXT_ADV_TX_POWER,
-            .primary_phy = ESP_BLE_GAP_PHY_1M,
-            .max_skip = 0,
-            .secondary_phy = ESP_BLE_GAP_PHY_1M,
-            .sid = 1,
-            .scan_req_notif = false,
-        };
-        esp_err_t err = esp_ble_gap_ext_adv_set_params(s_reheal_adv_instance, &ext_adv_params);
-        if (err != ESP_OK)
-        {
-            MESHX_LOGE(MODULE_ID_COMMON, "esp_ble_gap_ext_adv_set_params failed: %d", err);
-            return MESHX_FAIL;
-        }
-        s_ext_adv_configured = true;
-    }
-
-    esp_err_t err = esp_ble_gap_config_ext_adv_data_raw(s_reheal_adv_instance, mfg_len, mfg_data);
+    esp_err_t err = esp_ble_mesh_start_ble_advertising(&adv_param, &adv_data);
     if (err != ESP_OK)
     {
-        MESHX_LOGE(MODULE_ID_COMMON, "esp_ble_gap_config_ext_adv_data_raw failed: %d", err);
+        MESHX_LOGE(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_advertising failed: %d", err);
         return MESHX_FAIL;
     }
 
-    esp_ble_gap_ext_adv_t ext_adv = {
-        .instance = s_reheal_adv_instance,
-        .duration = MESHX_EXT_ADV_DURATION_10MS,
-        .max_events = 0,
-    };
-    err = esp_ble_gap_ext_adv_start(1, &ext_adv);
-    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE)
-    {
-        MESHX_LOGE(MODULE_ID_COMMON, "esp_ble_gap_ext_adv_start failed: %d", err);
-        return MESHX_FAIL;
-    }
-
-    MESHX_LOGI(MODULE_ID_COMMON, "plat_ble_adv_mfg_data: Advertised via Ext Adv (len=%u)",
+    MESHX_LOGI(MODULE_ID_COMMON, "plat_ble_adv_mfg_data: Started Mesh BLE Adv (len=%u)",
                (unsigned int)mfg_len);
     return MESHX_SUCCESS;
+#else
+    uint8_t raw_adv[31];
+    raw_adv[0] = (uint8_t)(mfg_len + 1U);
+    raw_adv[1] = 0xFFU; /* AD Type: Manufacturer Specific Data */
+    memcpy(&raw_adv[2], mfg_data, mfg_len);
+
+    s_zgb_legacy_adv_pending = true;
+    esp_err_t err = esp_ble_gap_config_adv_data_raw(raw_adv, (uint32_t)(mfg_len + 2U));
+    if (err != ESP_OK)
+    {
+        s_zgb_legacy_adv_pending = false;
+        MESHX_LOGE(MODULE_ID_COMMON, "esp_ble_gap_config_adv_data_raw failed: %d", err);
+        return MESHX_FAIL;
+    }
+
+    MESHX_LOGI(MODULE_ID_COMMON, "plat_ble_adv_mfg_data: Queued Legacy Adv (len=%u)",
+               (unsigned int)mfg_len);
+    return MESHX_SUCCESS;
+#endif
 }
 
 #define MESHX_ESP_MAX_BLE_MFG_CBS 4
@@ -313,6 +320,10 @@ static void esp_plat_parse_mfg_adv(const uint8_t *adv_data, uint8_t adv_len, int
             uint16_t cid = (uint16_t)adv_data[offset + 1] | ((uint16_t)adv_data[offset + 2] << 8);
             const uint8_t *payload = &adv_data[offset + 3];
             uint16_t payload_len = (uint16_t)(field_len - 3);
+            if (cid == 0x02E5)
+            {
+                MESHX_LOGI(MODULE_ID_COMMON, "plat_ble_rx: 0x02E5 len=%u rssi=%d", (unsigned int)payload_len, (int)rssi);
+            }
             for (size_t i = 0; i < s_esp_mfg_cb_count; i++)
             {
                 if (s_esp_mfg_cbs[i] != NULL)
@@ -328,7 +339,31 @@ static void esp_plat_parse_mfg_adv(const uint8_t *adv_data, uint8_t adv_len, int
 static void esp_plat_gap_cb(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t *param)
 {
 #ifdef CONFIG_BT_BLUEDROID_ENABLED
-    if (event == ESP_GAP_BLE_SCAN_RESULT_EVT && param != NULL &&
+    if (event == ESP_GAP_BLE_ADV_DATA_RAW_SET_COMPLETE_EVT && s_zgb_legacy_adv_pending)
+    {
+        s_zgb_legacy_adv_pending = false;
+        esp_err_t adv_err = esp_ble_gap_start_advertising(&s_zgb_legacy_adv_params);
+        if (adv_err != ESP_OK)
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_gap_start_advertising failed: %d", adv_err);
+        }
+    }
+    else if (event == ESP_GAP_BLE_SCAN_PARAM_SET_COMPLETE_EVT && param != NULL)
+    {
+        if (param->scan_param_cmpl.status == ESP_BT_STATUS_SUCCESS)
+        {
+            esp_err_t scan_err = esp_ble_gap_start_scanning(0);
+            if (scan_err != ESP_OK)
+            {
+                MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_gap_start_scanning failed: %d", scan_err);
+            }
+        }
+    }
+    else if (event == ESP_GAP_BLE_SCAN_START_COMPLETE_EVT && param != NULL)
+    {
+        MESHX_LOGI(MODULE_ID_COMMON, "GAP scan start complete status=%d", param->scan_start_cmpl.status);
+    }
+    else if (event == ESP_GAP_BLE_SCAN_RESULT_EVT && param != NULL &&
         param->scan_rst.search_evt == ESP_GAP_SEARCH_INQ_RES_EVT)
     {
         uint8_t total_len = (uint8_t)(param->scan_rst.adv_data_len + param->scan_rst.scan_rsp_len);
@@ -339,11 +374,43 @@ static void esp_plat_gap_cb(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t
                                    (int8_t)param->scan_rst.rssi);
         }
     }
+#ifdef CONFIG_BT_BLE_50_EXTEND_SCAN_EN
+    else if (event == ESP_GAP_BLE_EXT_ADV_REPORT_EVT && param != NULL)
+    {
+        if (param->ext_adv_report.params.adv_data_len > 0)
+        {
+            esp_plat_parse_mfg_adv(param->ext_adv_report.params.adv_data,
+                                   param->ext_adv_report.params.adv_data_len,
+                                   param->ext_adv_report.params.rssi);
+        }
+    }
+#endif
 #else
     (void)event;
     (void)param;
 #endif
 }
+
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+static void esp_plat_ble_mesh_ble_cb(esp_ble_mesh_ble_cb_event_t event,
+                                     esp_ble_mesh_ble_cb_param_t *param)
+{
+    if (event == ESP_BLE_MESH_SCAN_BLE_ADVERTISING_PKT_EVT && param != NULL)
+    {
+        if (param->scan_ble_adv_pkt.length > 0 && param->scan_ble_adv_pkt.data != NULL)
+        {
+            esp_plat_parse_mfg_adv(param->scan_ble_adv_pkt.data,
+                                   (uint8_t)param->scan_ble_adv_pkt.length,
+                                   param->scan_ble_adv_pkt.rssi);
+        }
+    }
+    else if (event == ESP_BLE_MESH_START_BLE_SCANNING_COMP_EVT && param != NULL)
+    {
+        MESHX_LOGI(MODULE_ID_COMMON, "BLE Mesh BLE scan start comp err=%d",
+                   param->start_ble_scan_comp.err_code);
+    }
+}
+#endif
 
 meshx_err_t meshx_plat_ble_register_mfg_data_cb(meshx_plat_ble_mfg_data_cb_t cb)
 {
@@ -369,7 +436,25 @@ meshx_err_t meshx_plat_ble_register_mfg_data_cb(meshx_plat_ble_mfg_data_cb_t cb)
 
     if (!s_esp_gap_cb_registered)
     {
-#ifdef CONFIG_BT_BLUEDROID_ENABLED
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+        esp_err_t err = esp_ble_mesh_register_ble_callback(esp_plat_ble_mesh_ble_cb);
+        if (err == ESP_OK)
+        {
+            esp_ble_mesh_ble_scan_param_t scan_param = {
+                .duration = 0,
+            };
+            esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
+            if (scan_err != ESP_OK)
+            {
+                MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+            }
+            s_esp_gap_cb_registered = true;
+        }
+        else
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_register_ble_callback failed: %d", err);
+        }
+#elif defined(CONFIG_BT_BLUEDROID_ENABLED)
         esp_err_t err = esp_ble_gap_register_callback(esp_plat_gap_cb);
         if (err == ESP_OK)
         {
