@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.12)
 set(ESP_TARGET esp32c3 CACHE STRING "ESP target (e.g., esp32, esp32c3)")
 
 
-set(PLATFORM_TEST_SUPPORTED ON)
+set(PLATFORM_TEST_SUPPORTED ON CACHE INTERNAL "Testing supported in platform" FORCE)
 set(IDF_TARGET ${ESP_TARGET})
 
 file(GLOB SDKCONFIG_DEFAULTS_LIST "${CMAKE_SOURCE_DIR}/port/platform/esp/${ESP_TARGET}/sdkconfig.defaults*")
