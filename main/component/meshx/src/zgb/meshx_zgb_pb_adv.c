@@ -14,6 +14,7 @@
 #include "zgb/meshx_zgb_pb_adv.h"
 #include "interface/crypto/meshx_crypto.h"
 #include "interface/logging/meshx_log.h"
+#include "meshx_api.h"
 #include "meshx_common.h"
 #include "meshx_os_timer.h"
 #include "meshx_subnet_types.h"
@@ -219,8 +220,8 @@ static void mesh_k1(const meshx_key_t n, size_t n_len, const meshx_key_t salt,
                     const uint8_t *p, size_t p_len, meshx_key_t out)
 {
     meshx_key_t T = {0};
-    aes_cmac(T, n, n_len, T);
-    aes_cmac(T, p, p_len, out);
+    aes_cmac(salt, n, n_len, T);        /* T = AES-CMAC(salt, N) */
+    aes_cmac(T, p, p_len, out);         /* out = AES-CMAC(T, P) */
 }
 
 /* -------------------------------------------------------------------------- */
@@ -355,7 +356,14 @@ static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
             s_pb_ctx.rx_received_len = chunk;
             if (s_pb_ctx.rx_seg_n == 0)
             {
-                s_pb_ctx.rx_ready = true;
+                if (pb_adv_fcs(s_pb_ctx.rx_pdu, s_pb_ctx.rx_total_len) == s_pb_ctx.rx_fcs)
+                {
+                    s_pb_ctx.rx_ready = true;
+                }
+                else
+                {
+                    MESHX_LOGW(MODULE_ID, "PB-ADV: FCS mismatch on single-segment PDU");
+                }
             }
         }
     }
@@ -379,7 +387,14 @@ static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
             uint8_t expected_mask = (uint8_t)((1U << (s_pb_ctx.rx_seg_n + 1U)) - 1U);
             if ((s_pb_ctx.rx_seg_mask & expected_mask) == expected_mask)
             {
-                s_pb_ctx.rx_ready = true;
+                if (pb_adv_fcs(s_pb_ctx.rx_pdu, s_pb_ctx.rx_total_len) == s_pb_ctx.rx_fcs)
+                {
+                    s_pb_ctx.rx_ready = true;
+                }
+                else
+                {
+                    MESHX_LOGW(MODULE_ID, "PB-ADV: FCS mismatch on multi-segment PDU");
+                }
             }
         }
     }
@@ -541,7 +556,7 @@ static meshx_err_t pb_adv_wait_pdu(uint8_t expected_type, uint8_t *out_buf,
  * @param[out] out_dev_key   16-byte derived Device Key output buffer.
  * @return MESHX_SUCCESS on completion, MESHX_INVALID_ARG, MESHX_TIMEOUT, or MESHX_FAIL.
  */
-meshx_err_t meshx_zgb_pb_adv_provision(const meshx_key_t target_uuid,
+meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
                                        const meshx_key_t net_key,
                                        uint16_t net_idx,
                                        uint32_t iv_index,
@@ -671,6 +686,10 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_key_t target_uuid,
     err = pb_adv_wait_pdu(PROV_PDU_CONFIRM, rx_buf, &rx_len, 3000U);
     if (err != MESHX_SUCCESS || rx_len < 17U) goto fail;
 
+    /* Save target's Confirmation; verify after we have target's Random */
+    meshx_key_t conf_dev = {0};
+    memcpy(conf_dev, &rx_buf[1], sizeof(conf_dev));
+
     /* 6. Random */
     uint8_t rand_pdu[17];
     rand_pdu[0] = PROV_PDU_RANDOM;
@@ -682,6 +701,19 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_key_t target_uuid,
     if (err != MESHX_SUCCESS || rx_len < 17U) goto fail;
     meshx_key_t rand_dev = {0};
     memcpy(rand_dev, &rx_buf[1], sizeof(rand_dev));
+
+    /* Verify target's Confirmation = AES-CMAC(ConfKey, TargetRandom || AuthValue) */
+    uint8_t conf_msg_dev[MESHX_KEY_LEN * 2] = {0};
+    memcpy(conf_msg_dev, rand_dev, sizeof(rand_dev));
+    /* AuthValue = 16 zero bytes for No OOB */
+    meshx_key_t conf_dev_expected = {0};
+    aes_cmac(conf_key, conf_msg_dev, sizeof(conf_msg_dev), conf_dev_expected);
+    if (memcmp(conf_dev, conf_dev_expected, sizeof(conf_dev)) != 0)
+    {
+        MESHX_LOGE(MODULE_ID, "PB-ADV: Confirmation mismatch");
+        err = MESHX_FAIL;
+        goto fail;
+    }
 
     /* 7. Provisioning Data */
     uint8_t salt_in[48];
@@ -712,7 +744,13 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_key_t target_uuid,
 
     uint8_t data_pdu[34];
     data_pdu[0] = PROV_PDU_DATA;
-    err = meshx_crypto_aes_ccm_encrypt(session_key, &session_nonce_full[3], 13U,
+
+    /* BLE Mesh Provisioning Data nonce: PDU type (1 byte) + session nonce (12 bytes) */
+    uint8_t ccm_nonce[13];
+    ccm_nonce[0] = PROV_PDU_DATA;
+    memcpy(&ccm_nonce[1], &session_nonce_full[4], 12);
+
+    err = meshx_crypto_aes_ccm_encrypt(session_key, ccm_nonce, 13U,
                                        plain_data, sizeof(plain_data),
                                        &data_pdu[1], &data_pdu[26], 8U);
     if (err != MESHX_SUCCESS) goto fail;
