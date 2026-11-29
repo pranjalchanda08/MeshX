@@ -19,6 +19,10 @@
 #include "interface/logging/meshx_log.h"
 #include "meshx_platform_ble_mesh.h"
 #include "interface/meshx_platform.h"
+#include "interface/utils/meshx_shell.h"
+#include "meshx_subnet_types.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define MESHX_ZGB_COMMISSION_TIMEOUT_MS  60000U /* 60s commission window */
@@ -27,6 +31,17 @@
 #define MESHX_ZGB_BOOT_JITTER_RANGE_MS   10001U /* 0..10000ms jitter (25s..35s = 30s +/- 5s) */
 #define MESHX_ZGB_MAX_PEERS              8
 #define MESHX_ZGB_SPLIT_BRAIN_CONFIRM_CNT 3
+
+/* PB-ADV bearer constants (local copies; protocol values from BLE Mesh Profile 1.0.1) */
+#define ZGB_PB_ADV_GPC_BEARER_CTL  0x03U
+#define ZGB_PB_ADV_BEARER_LINK_OPEN 0x00U
+#define ZGB_PB_ADV_BEARER_LINK_ACK   0x01U
+
+/* Forward declaration for PB-ADV RX callback (target-side provisionee responder) */
+static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi);
+
+/* Forward declaration for ZGB shell command registration */
+static meshx_err_t zgb_register_shell_cmds(void);
 
 typedef struct {
     meshx_uuid_t  uuid;
@@ -141,7 +156,17 @@ static void zgb_boot_jitter_timer_cb(const meshx_os_timer_t *p_timer)
         meshx_zgb_open_commission_window();
     }
 #else
-    MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Auto self-provision disabled; node stays unprovisioned.");
+    /* Auto self-provision disabled, but still open commission window so the
+     * node can be absorbed via Case-1 PB-ADV by an external provisioner. */
+    if (!meshx_prov_srv_is_provisioned() && meshx_get_node_addr() == MESHX_ADDR_UNASSIGNED)
+    {
+        meshx_zgb_open_commission_window();
+        MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Auto self-provision disabled; commission window opened for Case-1 absorb.");
+    }
+    else
+    {
+        MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Already provisioned or assigned, skipping commission window.");
+    }
 #endif
 }
 
@@ -237,6 +262,9 @@ meshx_err_t meshx_zgb_init(void)
     /* Register generic BLE manufacturer data observer via platform abstraction interface */
     meshx_plat_ble_register_mfg_data_cb(zgb_ble_mfg_data_observer);
 
+    /* Register ZGB shell commands (absorb) if shell is already initialized */
+    (void)zgb_register_shell_cmds();
+
     return MESHX_SUCCESS;
 }
 
@@ -312,9 +340,16 @@ meshx_err_t meshx_zgb_open_commission_window(void)
     ind.state = 0x04; /* MXCP_PROV_STATE_COMMISSIONING */
     mxcp_send_event(MXCP_EVT_PROV_STATE_IND, (const uint8_t *)&ind, sizeof(ind));
 
-    /* Broadcast Arbitration Beacon: flags = eligible | commissioning (ZGB-018) */
+    /* Register PB-ADV RX callback so the target can receive Link Open from a provisioner.
+     * On both Zephyr and ESP-IDF this also starts BLE scanning for PB-ADV PDUs. */
+    meshx_plat_ble_register_pb_adv_cb(zgb_pb_adv_rx_cb);
+
+    /* Get device UUID for beacon payloads */
     meshx_uuid_t self_uuid;
-    if (meshx_get_device_uuid(&self_uuid) == MESHX_SUCCESS)
+    bool have_uuid = (meshx_get_device_uuid(&self_uuid) == MESHX_SUCCESS);
+
+    /* Broadcast Arbitration Beacon: flags = eligible | commissioning (ZGB-018) */
+    if (have_uuid)
     {
         uint8_t ab_packet[24];
         ab_packet[0] = 0xE5; /* Company ID 0x02E5 low byte */
@@ -324,6 +359,21 @@ meshx_err_t meshx_zgb_open_commission_window(void)
         memcpy(&ab_packet[4], self_uuid, 16);
         memset(&ab_packet[20], 0, 4);
         meshx_plat_ble_adv_mfg_data(ab_packet, sizeof(ab_packet));
+    }
+
+    /* Broadcast PB-ADV unprovisioned beacon (AD Type 0x29) containing our UUID
+     * so a provisioner can discover us and initiate Case-1 absorption. */
+    if (have_uuid)
+    {
+        uint8_t pb_adv_pkt[22];
+        pb_adv_pkt[0] = 0x00U; /* Link ID placeholder (not used for beacon) */
+        pb_adv_pkt[1] = 0x00U;
+        pb_adv_pkt[2] = 0x00U;
+        pb_adv_pkt[3] = 0x00U;
+        pb_adv_pkt[4] = 0x00U; /* TxnNum */
+        pb_adv_pkt[5] = (uint8_t)((ZGB_PB_ADV_BEARER_LINK_OPEN << 2) | ZGB_PB_ADV_GPC_BEARER_CTL);
+        memcpy(&pb_adv_pkt[6], self_uuid, 16);
+        meshx_plat_ble_adv_pb_adv(pb_adv_pkt, sizeof(pb_adv_pkt));
     }
 
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Commission window opened (60s total, 10s listen)");
@@ -500,6 +550,72 @@ meshx_err_t meshx_zgb_abort_commissioning(void)
 
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Commission window aborted cleanly.");
     return MESHX_SUCCESS;
+}
+
+/**
+ * @brief Shell command handler: absorb a Case-1 target via PB-ADV.
+ *
+ * Usage: absorb <uuid_hex_32chars> <trait_mask> <element_count>
+ *
+ * @param[in] argc Argument count.
+ * @param[in] argv Argument strings.
+ * @return 0 on success, non-zero on error.
+ */
+static int zgb_shell_absorb_cmd(int argc, char **argv)
+{
+    if (argc != 4)
+    {
+        meshx_shell_printf("Usage: absorb <uuid_hex_32chars> <trait_mask> <element_count>\n");
+        return -1;
+    }
+
+    meshx_uuid_t target_uuid;
+    const char *uuid_hex = argv[1];
+    if (strlen(uuid_hex) != 32)
+    {
+        meshx_shell_printf("Error: UUID must be 32 hex chars\n");
+        return -1;
+    }
+    for (int i = 0; i < 16; i++)
+    {
+        unsigned int byte_val;
+        if (sscanf(uuid_hex + i * 2, "%02x", &byte_val) != 1)
+        {
+            meshx_shell_printf("Error: Invalid hex in UUID\n");
+            return -1;
+        }
+        target_uuid[i] = (uint8_t)byte_val;
+    }
+
+    uint16_t trait_mask = (uint16_t)atoi(argv[2]);
+    uint8_t element_count = (uint8_t)atoi(argv[3]);
+
+    uint16_t assigned_addr = 0;
+    meshx_err_t err = meshx_zgb_absorb_case1_target(&target_uuid, trait_mask, element_count, &assigned_addr);
+    if (err != MESHX_SUCCESS)
+    {
+        meshx_shell_printf("Absorb failed: err=%d\n", (int)err);
+        return -1;
+    }
+
+    meshx_shell_printf("Absorb OK: assigned_addr=0x%04X\n", assigned_addr);
+    return 0;
+}
+
+/**
+ * @brief Register ZGB shell commands (absorb).
+ *
+ * @return MESHX_SUCCESS on success, or error code.
+ */
+static meshx_err_t zgb_register_shell_cmds(void)
+{
+    static const meshx_shell_cmd_t absorb_cmd = {
+        .command = "absorb",
+        .help = "Absorb a Case-1 target via PB-ADV",
+        .hint = "absorb <uuid_hex_32chars> <trait_mask> <element_count>",
+        .func = zgb_shell_absorb_cmd,
+    };
+    return meshx_shell_register_command(&absorb_cmd);
 }
 
 /**
@@ -889,5 +1005,81 @@ meshx_err_t meshx_zgb_handle_split_brain(const meshx_uuid_t *peer_uuid)
     {
         MESHX_LOGE(MODULE_ID_COMMON, "ZGB_DUPLICATE_UUID: Split-brain with identical UUID node. Hard stop.");
         return MESHX_INVALID_STATE;
+    }
+}
+
+/**
+ * @brief PB-ADV RX callback (target-side provisionee responder).
+ *
+ * Invoked when a PB-ADV (AD Type 0x29) packet is received while the node
+ * is unprovisioned and in its commission window. If the packet is a Link Open
+ * addressed to our UUID, respond with a Link Ack so the provisioner can begin
+ * the PB-ADV provisioning sequence.
+ *
+ * @param[in] data  Raw PB-ADV packet bytes (Link ID + TxnNum + GPC + payload).
+ * @param[in] len   Length of @p data in bytes.
+ * @param[in] rssi  RSSI in dBm.
+ */
+static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
+{
+    (void)rssi;
+    if (!data || len < 6U)
+    {
+        return;
+    }
+
+    /* Only respond if we are an unprovisioned target in commission window */
+    if (!meshx_zgb_is_commissioning() || meshx_prov_srv_is_provisioned())
+    {
+        return;
+    }
+
+    uint32_t link_id = ((uint32_t)MESHX_BE_BYTE(data[0], 0) << 24) |
+                       ((uint32_t)MESHX_BE_BYTE(data[1], 0) << 16) |
+                       ((uint32_t)MESHX_BE_BYTE(data[2], 0) << 8) |
+                       (uint32_t)MESHX_BE_BYTE(data[3], 0);
+    uint8_t txn = data[4];
+    uint8_t gpc = data[5] & 0x03U;
+
+    if (gpc != ZGB_PB_ADV_GPC_BEARER_CTL)
+    {
+        return;
+    }
+
+    uint8_t opcode = (data[5] >> 2) & 0x3FU;
+    if (opcode != ZGB_PB_ADV_BEARER_LINK_OPEN)
+    {
+        return;
+    }
+
+    /* Link Open: verify target UUID matches ours (bytes 6..21) */
+    meshx_uuid_t self_uuid;
+    if (meshx_get_device_uuid(&self_uuid) != MESHX_SUCCESS)
+    {
+        return;
+    }
+    if (memcmp(&data[6], self_uuid, 16) != 0)
+    {
+        /* Not addressed to us */
+        return;
+    }
+
+    /* Respond with Link Ack on same Link ID */
+    uint8_t ack_pkt[6];
+    ack_pkt[0] = MESHX_BE_BYTE(link_id, 24);
+    ack_pkt[1] = MESHX_BE_BYTE(link_id, 16);
+    ack_pkt[2] = MESHX_BE_BYTE(link_id, 8);
+    ack_pkt[3] = MESHX_BE_BYTE(link_id, 0);
+    ack_pkt[4] = txn;
+    ack_pkt[5] = (uint8_t)((ZGB_PB_ADV_BEARER_LINK_ACK << 2) | ZGB_PB_ADV_GPC_BEARER_CTL);
+
+    meshx_err_t err = meshx_plat_ble_adv_pb_adv(ack_pkt, sizeof(ack_pkt));
+    if (err != MESHX_SUCCESS)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Failed to send PB-ADV Link Ack: %d", err);
+    }
+    else
+    {
+        MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Sent PB-ADV Link Ack for Case-1 absorb");
     }
 }

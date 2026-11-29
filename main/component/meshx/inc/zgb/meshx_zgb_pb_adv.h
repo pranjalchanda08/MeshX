@@ -4,6 +4,9 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "meshx_err.h"
+#include "meshx_common.h"
+#include "interface/ble_mesh/meshx_ble_mesh_cmn_def.h"
+#include "interface/crypto/meshx_crypto.h"
 
 #ifdef __cplusplus
 extern "C" {
