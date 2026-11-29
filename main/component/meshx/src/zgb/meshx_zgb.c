@@ -34,11 +34,47 @@
 
 /* PB-ADV bearer constants (local copies; protocol values from BLE Mesh Profile 1.0.1) */
 #define ZGB_PB_ADV_GPC_BEARER_CTL  0x03U
+#define ZGB_PB_ADV_GPC_TRANS_START 0x00U
+#define ZGB_PB_ADV_GPC_TRANS_ACK   0x01U
+#define ZGB_PB_ADV_GPC_TRANS_CONT  0x02U
 #define ZGB_PB_ADV_BEARER_LINK_OPEN 0x00U
 #define ZGB_PB_ADV_BEARER_LINK_ACK   0x01U
+#define ZGB_PB_ADV_BEARER_LINK_CLOSE 0x02U
+
+/* Provisioning PDU Types */
+#define ZGB_PROV_PDU_INVITE       0x01U
+#define ZGB_PROV_PDU_CAPABILITIES 0x02U
+#define ZGB_PROV_PDU_START        0x03U
+#define ZGB_PROV_PDU_PUB_KEY      0x04U
+#define ZGB_PROV_PDU_CONFIRM      0x05U
+#define ZGB_PROV_PDU_RANDOM       0x06U
+#define ZGB_PROV_PDU_DATA         0x07U
+
+/* PB-ADV FCS constants */
+#define ZGB_PB_ADV_FCS_INIT  0xFFU
+#define ZGB_PB_ADV_FCS_POLY  0x8DU
+#define ZGB_PB_ADV_FCS_XOR   0xC5U
 
 /* Forward declaration for PB-ADV RX callback (target-side provisionee responder) */
 static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi);
+
+/* PB-ADV FCS (CRC-8) computation */
+static uint8_t zgb_pb_adv_fcs(const uint8_t *data, size_t len)
+{
+    uint8_t fcs = ZGB_PB_ADV_FCS_INIT;
+    for (size_t i = 0; i < len; i++)
+    {
+        fcs ^= data[i];
+        for (int b = 0; b < 8; b++)
+        {
+            if (fcs & 0x01U)
+                fcs = (uint8_t)((fcs >> 1) ^ ZGB_PB_ADV_FCS_POLY);
+            else
+                fcs >>= 1;
+        }
+    }
+    return (uint8_t)(fcs ^ ZGB_PB_ADV_FCS_XOR);
+}
 
 /* Forward declaration for ZGB shell command registration */
 static meshx_err_t zgb_register_shell_cmds(void);
@@ -1041,6 +1077,127 @@ static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
     uint8_t txn = data[4];
     uint8_t gpc = data[5] & 0x03U;
 
+    /* Transaction-level PDUs (Invite, Start, Confirm, Random, Data) */
+    if (gpc == ZGB_PB_ADV_GPC_TRANS_START)
+    {
+        if (len < 9U)
+        {
+            return;
+        }
+        uint8_t seg_n = (data[5] >> 2) & 0x3FU;
+        uint16_t pdu_len = ((uint16_t)data[6] << 8) | data[7];
+        uint8_t fcs = data[8];
+
+        uint8_t pdu_buf[80];
+        uint16_t chunk = (uint16_t)(len - 9U);
+        if (pdu_len > sizeof(pdu_buf) || chunk > pdu_len)
+        {
+            return;
+        }
+        memcpy(pdu_buf, &data[9], chunk);
+
+        if (seg_n == 0U)
+        {
+            if (zgb_pb_adv_fcs(pdu_buf, pdu_len) != fcs)
+            {
+                MESHX_LOGW(MODULE_ID_COMMON, "ZGB: FCS mismatch on Provisioning PDU");
+                return;
+            }
+
+            uint8_t pdu_type = pdu_buf[0];
+
+            /* Respond based on PDU type and current state */
+            if (pdu_type == 0x01U) /* PROV_PDU_INVITE */
+            {
+                /* Send Capabilities */
+                uint8_t caps_pdu[12];
+                caps_pdu[0] = 0x02U; /* PROV_PDU_CAPABILITIES */
+                caps_pdu[1] = 1;     /* 1 element */
+                memset(&caps_pdu[2], 0, 10);
+                meshx_plat_ble_adv_pb_adv(caps_pdu, sizeof(caps_pdu));
+                MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Sent PB-ADV Capabilities");
+            }
+            else if (pdu_type == 0x03U) /* PROV_PDU_START */
+            {
+                /* Generate P-256 keypair and send Public Key */
+                meshx_p256_pubkey_t our_pub;
+                meshx_p256_privkey_t our_priv;
+                memset(our_pub, 0, sizeof(our_pub));
+                memset(our_priv, 0, sizeof(our_priv));
+                meshx_err_t err = meshx_crypto_p256_keypair_gen(our_pub, our_priv);
+                if (err != MESHX_SUCCESS)
+                {
+                    MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Keypair gen failed: %d", (int)err);
+                    return;
+                }
+
+                uint8_t pub_pdu[65];
+                pub_pdu[0] = 0x04U; /* PROV_PDU_PUB_KEY */
+                memcpy(&pub_pdu[1], our_pub, 64);
+
+                /* Compute FCS */
+                uint8_t calc_fcs = ZGB_PB_ADV_FCS_INIT;
+                for (size_t i = 0; i < sizeof(pub_pdu); i++)
+                {
+                    calc_fcs ^= pub_pdu[i];
+                    for (int b = 0; b < 8; b++)
+                    {
+                        if (calc_fcs & 0x01U)
+                            calc_fcs = (uint8_t)((calc_fcs >> 1) ^ ZGB_PB_ADV_FCS_POLY);
+                        else
+                            calc_fcs >>= 1;
+                    }
+                }
+                calc_fcs ^= ZGB_PB_ADV_FCS_XOR;
+
+                /* Send Public Key as segmented TRANS_START/CONT */
+                uint8_t seg_n = 0;
+                if (sizeof(pub_pdu) > 20U)
+                    seg_n = (uint8_t)((sizeof(pub_pdu) - 20U + 22U) / 23U);
+
+                uint8_t pkt[29];
+                pkt[0] = (uint8_t)((link_id >> 24) & 0xFF);
+                pkt[1] = (uint8_t)((link_id >> 16) & 0xFF);
+                pkt[2] = (uint8_t)((link_id >> 8) & 0xFF);
+                pkt[3] = (uint8_t)(link_id & 0xFF);
+                pkt[4] = txn + 1;
+                pkt[5] = (uint8_t)((seg_n << 2) | ZGB_PB_ADV_GPC_TRANS_START);
+                pkt[6] = (uint8_t)((sizeof(pub_pdu) >> 8) & 0xFF);
+                pkt[7] = (uint8_t)(sizeof(pub_pdu) & 0xFF);
+                pkt[8] = calc_fcs;
+
+                /* First chunk */
+                uint16_t first_chunk = (sizeof(pub_pdu) > 20U) ? 20U : sizeof(pub_pdu);
+                memcpy(&pkt[9], pub_pdu, first_chunk);
+                meshx_plat_ble_adv_pb_adv(pkt, (uint16_t)(9U + first_chunk));
+
+                /* Continuation segments */
+                uint16_t offset = first_chunk;
+                for (uint8_t s = 1; s <= seg_n; s++)
+                {
+                    uint16_t rem = (uint16_t)(sizeof(pub_pdu) - offset);
+                    uint16_t chunk = (rem > 23U) ? 23U : rem;
+                    pkt[5] = (uint8_t)((s << 2) | ZGB_PB_ADV_GPC_TRANS_CONT);
+                    memcpy(&pkt[6], &pub_pdu[offset], chunk);
+                    meshx_plat_ble_adv_pb_adv(pkt, (uint16_t)(6U + chunk));
+                    offset = (uint16_t)(offset + chunk);
+                }
+                MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Sent PB-ADV Public Key");
+            }
+        }
+        /* Send transaction ACK */
+        uint8_t ack_pkt[6];
+        ack_pkt[0] = (uint8_t)((link_id >> 24) & 0xFF);
+        ack_pkt[1] = (uint8_t)((link_id >> 16) & 0xFF);
+        ack_pkt[2] = (uint8_t)((link_id >> 8) & 0xFF);
+        ack_pkt[3] = (uint8_t)(link_id & 0xFF);
+        ack_pkt[4] = txn;
+        ack_pkt[5] = ZGB_PB_ADV_GPC_TRANS_ACK;
+        meshx_plat_ble_adv_pb_adv(ack_pkt, sizeof(ack_pkt));
+        return;
+    }
+
+    /* Bearer control PDUs (Link Open, Link Ack, Link Close) */
     if (gpc != ZGB_PB_ADV_GPC_BEARER_CTL)
     {
         return;
