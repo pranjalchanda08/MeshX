@@ -34,6 +34,9 @@
 #include <zephyr/drivers/hwinfo.h>
 #endif
 
+#include "zgb/meshx_zgb_pb_adv.h"
+static meshx_plat_ble_pb_adv_cb_t s_plat_pb_adv_cb = NULL;
+
 #define MESHX_MAX_BLE_MFG_CBS 4
 
 uint16_t g_force_provisioned_addr = 0;
@@ -522,22 +525,105 @@ meshx_err_t meshx_plat_ble_mesh_init(const meshx_prov_params_t *prov_cfg, meshx_
  * @param[out] key_out    16-byte output buffer for the NetKey.
  * @return MESHX_SUCCESS on success, MESHX_NOT_SUPPORTED if not implemented.
  */
+static meshx_key_t s_zephyr_cached_net_key = {0};
+static bool s_zephyr_cached_net_key_valid = false;
+
+/* -------------------------------------------------------------------------- */
+/* Zephyr subnet layout (mirrors subsys/bluetooth/mesh/subnet.h).             */
+/* Reproduced here so meshx_plat_net_key_get can read the active NetKey from  */
+/* the Zephyr stack without pulling the full internal mesh headers into this  */
+/* translation unit. Build config: TINYCRYPT, PRIV_BEACONS=y, GATT_PROXY=y.   */
+/* -------------------------------------------------------------------------- */
+typedef struct meshx_zephyr_bt_mesh_key
+{
+    uint8_t key[16];
+} meshx_zephyr_bt_mesh_key_t;
+
+typedef struct meshx_zephyr_bt_mesh_beacon
+{
+    uint32_t sent;
+    uint32_t recv;
+    uint8_t last;
+    uint8_t cur;
+    uint8_t cache[8];
+    uint8_t auth[8];
+} meshx_zephyr_bt_mesh_beacon_t;
+
+typedef struct meshx_zephyr_bt_mesh_net_cred
+{
+    uint8_t nid;
+    meshx_zephyr_bt_mesh_key_t enc;
+    meshx_zephyr_bt_mesh_key_t privacy;
+} meshx_zephyr_bt_mesh_net_cred_t;
+
+typedef struct meshx_zephyr_bt_mesh_subnet_keys
+{
+    bool valid;
+    meshx_zephyr_bt_mesh_key_t net;
+    meshx_zephyr_bt_mesh_net_cred_t msg;
+    uint8_t net_id[8];
+#if defined(CONFIG_BT_MESH_GATT_PROXY) && CONFIG_BT_MESH_GATT_PROXY
+    meshx_zephyr_bt_mesh_key_t identity;
+#endif
+    meshx_zephyr_bt_mesh_key_t beacon;
+    meshx_zephyr_bt_mesh_key_t priv_beacon;
+} meshx_zephyr_bt_mesh_subnet_keys_t;
+
+typedef struct meshx_zephyr_bt_mesh_subnet
+{
+    uint16_t net_idx;
+    uint8_t kr_phase;
+    uint8_t node_id;
+    uint32_t node_id_start;
+    meshx_zephyr_bt_mesh_beacon_t secure_beacon;
+#if defined(CONFIG_BT_MESH_PRIV_BEACONS) && CONFIG_BT_MESH_PRIV_BEACONS
+    struct
+    {
+        uint16_t idx;
+        bool node_id;
+        uint8_t data[5];
+    } priv_beacon_ctx;
+#endif
+    meshx_zephyr_bt_mesh_subnet_keys_t keys[2];
+} meshx_zephyr_bt_mesh_subnet_t;
+
+extern meshx_zephyr_bt_mesh_subnet_t *bt_mesh_subnet_get(uint16_t net_idx);
+
+/**
+ * @brief Retrieve the 16-byte Network Key for a given NetKey index.
+ *
+ * @param[in]  net_key_id  Network Key index.
+ * @param[out] key_out     16-byte output buffer for the Network Key.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG if @p key_out is NULL,
+ *         or MESHX_NOT_SUPPORTED if the subnet is not present.
+ */
 meshx_err_t meshx_plat_net_key_get(uint16_t net_key_id, uint8_t *key_out)
 {
-    MESHX_UNUSED(net_key_id);
     if (!key_out)
     {
         return MESHX_INVALID_ARG;
     }
 
-    memset(key_out, 0, 16);
+    if (s_zephyr_cached_net_key_valid)
+    {
+        memcpy(key_out, s_zephyr_cached_net_key, 16);
+        return MESHX_SUCCESS;
+    }
 
-    /* Zephyr BLE Mesh does not expose a public API to retrieve a subnet's
-     * net key by index. The net keys are managed internally by the stack.
-     * This is a stub; implement via bt_mesh_sub[] internal access when
-     * Zephyr net key retrieval is required. */
-    MESHX_LOGW(MODULE_ID_COMMON, "meshx_plat_net_key_get: not implemented on Zephyr");
-    return MESHX_NOT_SUPPORTED;
+    meshx_zephyr_bt_mesh_subnet_t *sub = bt_mesh_subnet_get(net_key_id);
+    if (!sub)
+    {
+        memset(key_out, 0, 16);
+        MESHX_LOGW(MODULE_ID_COMMON, "meshx_plat_net_key_get: subnet %u not found in Zephyr stack", net_key_id);
+        return MESHX_NOT_SUPPORTED;
+    }
+
+    memcpy(key_out, sub->keys[0].net.key, 16);
+    memcpy(s_zephyr_cached_net_key, key_out, 16);
+    s_zephyr_cached_net_key_valid = true;
+
+    MESHX_LOGI(MODULE_ID_COMMON, "meshx_plat_net_key_get: read net key for subnet %u from Zephyr stack", net_key_id);
+    return MESHX_SUCCESS;
 }
 
 /**
@@ -569,6 +655,8 @@ meshx_err_t meshx_plat_net_key_add(const uint8_t *key, uint16_t net_key_id)
 #error "CONFIG_BT_EXT_ADV must be enabled for meshx_plat_ble_adv_mfg_data to broadcast full-length BLE advertising packets without truncation"
 #endif
 
+static struct bt_le_ext_adv *s_plat_ext_adv = NULL;
+
 /**
  * @brief Advertise manufacturer-specific data via BLE extended advertising.
  *
@@ -583,9 +671,7 @@ meshx_err_t meshx_plat_ble_adv_mfg_data(const uint8_t *mfg_data, uint16_t mfg_le
         return MESHX_INVALID_ARG;
     }
 
-    static struct bt_le_ext_adv *s_ext_adv = NULL;
-
-    if (s_ext_adv == NULL)
+    if (s_plat_ext_adv == NULL)
     {
         /* Use standard legacy non-connectable advertising on primary channels (37, 38, 39)
          * with BT_LE_ADV_OPT_USE_IDENTITY (BT_HCI_LE_ADV_PROP_LEGACY) so standard 1M BLE
@@ -596,26 +682,27 @@ meshx_err_t meshx_plat_ble_adv_mfg_data(const uint8_t *mfg_data, uint16_t mfg_le
             .interval_max = BT_GAP_ADV_FAST_INT_MAX_2,
             .peer = NULL,
         };
-        int err = bt_le_ext_adv_create(&legacy_param, NULL, &s_ext_adv);
+        int err = bt_le_ext_adv_create(&legacy_param, NULL, &s_plat_ext_adv);
         if (err != 0)
         {
             MESHX_LOGE(MODULE_ID_COMMON, "bt_le_ext_adv_create failed: %d", err);
             return MESHX_FAIL;
         }
     }
+    bt_le_ext_adv_stop(s_plat_ext_adv);
 
     const struct bt_data ad[] = {
         BT_DATA(BT_DATA_MANUFACTURER_DATA, mfg_data, mfg_len),
     };
 
-    int err = bt_le_ext_adv_set_data(s_ext_adv, ad, ARRAY_SIZE(ad), NULL, 0);
+    int err = bt_le_ext_adv_set_data(s_plat_ext_adv, ad, ARRAY_SIZE(ad), NULL, 0);
     if (err != 0)
     {
         MESHX_LOGE(MODULE_ID_COMMON, "bt_le_ext_adv_set_data failed: %d", err);
         return MESHX_FAIL;
     }
 
-    err = bt_le_ext_adv_start(s_ext_adv, NULL);
+    err = bt_le_ext_adv_start(s_plat_ext_adv, NULL);
     if (err != 0 && err != -EALREADY)
     {
         MESHX_LOGE(MODULE_ID_COMMON, "bt_le_ext_adv_start failed: %d", err);
@@ -651,18 +738,18 @@ static bool plat_scan_parse_ad(struct bt_data *data, void *user_data)
             }
         }
     }
+    else if (data->type == BT_DATA_MESH_PROV && data->data_len >= 1 && s_plat_pb_adv_cb != NULL)
+    {
+        s_plat_pb_adv_cb(data->data, data->data_len, rssi);
+    }
     return true;
 }
 
-/**
- * @brief BLE scan receive callback. Parses advertising data and dispatches to manufacturer data callbacks.
- *
- * @param[in] info Pointer to scan receive info.
- * @param[in] buf  Pointer to advertising data buffer.
- */
-static void plat_scan_recv_cb_const(const struct bt_le_scan_recv_info *info, struct net_buf_simple *buf)
+typedef void (*zephyr_scan_recv_fn_t)(const struct bt_le_scan_recv_info *info, struct net_buf_simple *buf);
+
+static void plat_scan_recv_cb_const(const struct bt_le_scan_recv_info *info, const struct net_buf_simple *buf)
 {
-    if (s_plat_mfg_cb_count == 0)
+    if (s_plat_mfg_cb_count == 0 && s_plat_pb_adv_cb == NULL)
     {
         return;
     }
@@ -702,12 +789,98 @@ meshx_err_t meshx_plat_ble_register_mfg_data_cb(meshx_plat_ble_mfg_data_cb_t cb)
 
     if (!s_plat_scan_cb_registered)
     {
-        s_plat_scan_cb.recv = plat_scan_recv_cb_const;
+        s_plat_scan_cb.recv = (zephyr_scan_recv_fn_t)plat_scan_recv_cb_const;
         int err = bt_le_scan_cb_register(&s_plat_scan_cb);
         if (err == 0 || err == -EEXIST)
         {
             s_plat_scan_cb_registered = true;
             MESHX_LOGI(MODULE_ID_COMMON, "plat_ble: Registered scan observer for manufacturer data");
+        }
+        else
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "plat_ble: bt_le_scan_cb_register failed: %d", err);
+        }
+    }
+
+    return MESHX_SUCCESS;
+}
+
+/**
+ * @brief Broadcast a raw PB-ADV provisioning PDU via BLE advertising (AD type 0x29).
+ *
+ * @param[in] pb_adv_data  Pointer to PB-ADV PDU payload (1..29 bytes).
+ * @param[in] len          Length of @p pb_adv_data in bytes.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG on bad parameters, or MESHX_FAIL on error.
+ */
+meshx_err_t meshx_plat_ble_adv_pb_adv(const uint8_t *pb_adv_data, uint16_t len)
+{
+    if (!pb_adv_data || len == 0 || len > 29U)
+    {
+        return MESHX_INVALID_ARG;
+    }
+
+    if (s_plat_ext_adv == NULL)
+    {
+        const struct bt_le_adv_param legacy_param = {
+            .options = BT_LE_ADV_OPT_USE_IDENTITY,
+            .interval_min = BT_GAP_ADV_FAST_INT_MIN_1,
+            .interval_max = BT_GAP_ADV_FAST_INT_MAX_1,
+            .peer = NULL,
+        };
+        int err = bt_le_ext_adv_create(&legacy_param, NULL, &s_plat_ext_adv);
+        if (err != 0)
+        {
+            MESHX_LOGE(MODULE_ID_COMMON, "pb_adv: bt_le_ext_adv_create failed: %d", err);
+            return MESHX_FAIL;
+        }
+    }
+    bt_le_ext_adv_stop(s_plat_ext_adv);
+
+    const struct bt_data ad[] = {
+        BT_DATA(BT_DATA_MESH_PROV, pb_adv_data, len),
+    };
+    int err = bt_le_ext_adv_set_data(s_plat_ext_adv, ad, ARRAY_SIZE(ad), NULL, 0);
+    if (err != 0)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "pb_adv: bt_le_ext_adv_set_data failed: %d", err);
+        return MESHX_FAIL;
+    }
+    err = bt_le_ext_adv_start(s_plat_ext_adv, NULL);
+    if (err != 0 && err != -EALREADY)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "pb_adv: bt_le_ext_adv_start failed: %d", err);
+        return MESHX_FAIL;
+    }
+    return MESHX_SUCCESS;
+}
+
+/**
+ * @brief Register a callback for incoming PB-ADV packets (AD type 0x29).
+ *
+ * @param[in] cb  Callback invoked with PB-ADV payload, length, and RSSI.
+ * @return MESHX_SUCCESS on success.
+ */
+meshx_err_t meshx_plat_ble_register_pb_adv_cb(meshx_plat_ble_pb_adv_cb_t cb)
+{
+    s_plat_pb_adv_cb = cb;
+    if (!s_plat_scan_cb_registered)
+    {
+        s_plat_scan_cb.recv = (zephyr_scan_recv_fn_t)plat_scan_recv_cb_const;
+        int err = bt_le_scan_cb_register(&s_plat_scan_cb);
+        if (err == 0 || err == -EEXIST)
+        {
+            s_plat_scan_cb_registered = true;
+            MESHX_LOGI(MODULE_ID_COMMON, "plat_ble: Registered scan observer for manufacturer data");
+
+            /* Start continuous passive scanning so PB-ADV responses (Link Ack,
+             * Capabilities, Pub Key, Confirm, Random, Complete) can be received
+             * when this node acts as PB-ADV provisioner / Case-1 absorber.
+             * Mirrors ESP-IDF: esp_ble_mesh_start_ble_scanning(duration=0). */
+            err = bt_le_scan_start(&BT_LE_SCAN_PASSIVE_CONTINUOUS[0], NULL);
+            if (err != 0)
+            {
+                MESHX_LOGW(MODULE_ID_COMMON, "plat_ble: bt_le_scan_start failed: %d", err);
+            }
         }
         else
         {
@@ -747,6 +920,8 @@ meshx_err_t meshx_plat_self_provision(const meshx_key_t net_key, uint16_t net_id
         MESHX_LOGE(MODULE_ID_MODEL_SERVER, "Zephyr bt_mesh_provision failed: %d", ret);
         return MESHX_FAIL;
     }
+    memcpy(s_zephyr_cached_net_key, net_key, 16);
+    s_zephyr_cached_net_key_valid = true;
 
     /* Disable unprovisioned beacons */
     bt_mesh_prov_disable(BT_MESH_PROV_ADV | BT_MESH_PROV_GATT);

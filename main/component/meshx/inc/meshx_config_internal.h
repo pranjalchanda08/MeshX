@@ -271,4 +271,18 @@
 #define CONFIG_MESHX_ISLAND_SUBNET_COEXISTENCE       0
 #endif
 
+/**
+ * @brief Disable automatic ZGB Case-2 self-provisioning on boot.
+ *
+ * When enabled (1), the node will not auto-self-provision on boot and will
+ * remain unprovisioned until externally provisioned via Case-1 absorption.
+ * When disabled (0), the node auto-self-provisions as Anchor Master (0x0001)
+ * after the post-boot jitter window if it remains unprovisioned.
+ * Default is disabled (1) so nodes stay unprovisioned by default for
+ * Case-1 absorption testing.
+ */
+#ifndef MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION
+#define MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION       1
+#endif
+
 #endif /* __MESHX_CONFIG_INTERNAL_H__ */

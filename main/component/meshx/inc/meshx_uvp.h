@@ -542,14 +542,29 @@ meshx_err_t meshx_uvp_send(void       *p_model,
  *
  * @return MESHX_SUCCESS on success, or error code.
  */
-meshx_err_t meshx_uvp_send_on_subnet(void       *p_model,
-                                     uint16_t    net_idx,
-                                     uint16_t    dst_addr,
-                                     uint16_t    type_id,
-                                     const void *payload,
-                                     uint16_t    payload_len,
-                                     bool        ack_req,
-                                     uint16_t    app_idx);
+typedef struct {
+    uint16_t    net_idx;
+    uint16_t    dst_addr;
+    uint16_t    type_id;
+    const void *payload;
+    uint16_t    payload_len;
+    bool        ack_req;
+    uint16_t    app_idx;
+} meshx_uvp_subnet_tx_t;
+
+meshx_err_t meshx_uvp_send_on_subnet(void                        *p_model,
+                                     const meshx_uvp_subnet_tx_t *tx);
+
+/**
+ * @brief Send a UVP message over a specific BLE Mesh subnet NetKey index.
+ *
+ * @param[in] p_model     Pointer to the UVP Vendor Model instance (meshx_model_t*).
+ * @param[in] tx          Pointer to the transmit descriptor containing net_idx,
+ *                        dst_addr, type_id, payload, payload_len, ack_req, app_idx.
+ *
+ * @return MESHX_SUCCESS on success, or error code.
+ */
+meshx_err_t meshx_uvp_send_on_subnet(void *p_model, const meshx_uvp_subnet_tx_t *tx);
 
 /**
  * @brief Start 15s eviction/blindness detection timer (Evicted Node side).

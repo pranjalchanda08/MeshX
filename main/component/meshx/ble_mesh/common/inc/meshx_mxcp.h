@@ -129,6 +129,7 @@ typedef enum {
     MXCP_CMD_SUBNET_RULE_SET           = 0x3E, /**< Configure cross-subnet bridge rule & group mask */
     MXCP_CMD_BRIDGE_CLUSTER_KEY_UPDATE = 0x3F, /**< Provision/rotate K_bridge cluster key + epoch */
     MXCP_CMD_SUBNET_COMMISSION_PAIR    = 0x40, /**< REQ-F01.1 intent-driven probe/bind commissioning */
+    MXCP_CMD_ZGB_ABSORB                = 0x41, /**< ZGB Case-1 target absorption over PB-ADV */
 
     MXCP_CMD_DISCOVER_CAPABILITIES = 0x70,
     MXCP_CMD_BIND_ELEMENTS         = 0x71,
@@ -182,6 +183,7 @@ typedef enum {
     MXCP_EVT_DEV_INFO_RSP          = 0x75,
 
     MXCP_EVT_PROV_STATE_IND        = 0x8C,
+    MXCP_EVT_ZGB_ABSORB_RSP        = 0xC1,
     MXCP_EVT_PROV_LINK_OPEN        = 0x8D,
     MXCP_EVT_PROV_LINK_CLOSE       = 0x8E,
     MXCP_EVT_PROV_AUTH_REQ         = 0x8F,
@@ -834,6 +836,17 @@ meshx_err_t mxcp_send_cmd(mxcp_cmd_id_t cmd_id, const uint8_t *payload, uint8_t 
  * @param[in] evt_id MXCP_EVT_COMPOSITION_RSP or MXCP_EVT_ELEMENT_STATE_RSP.
  */
 void mxcp_send_element_info_response(mxcp_evt_id_t evt_id);
+
+typedef struct {
+    meshx_uuid_t target_uuid;
+    uint16_t     trait_mask;
+    uint8_t      element_count;
+} MESHX_PACKED mxcp_cmd_zgb_absorb_t;
+
+typedef struct {
+    uint8_t  status;
+    uint16_t assigned_addr;
+} MESHX_PACKED mxcp_evt_zgb_absorb_rsp_t;
 
 #ifdef __cplusplus
 }

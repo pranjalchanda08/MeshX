@@ -10,6 +10,7 @@
 #include "meshx_api.h"
 #include "meshx_os_timer.h"
 #include "meshx_mxcp.h"
+#include "meshx_zgb_pb_adv.h"
 #include "meshx_nvs.h"
 #include "interface/crypto/meshx_crypto.h"
 #include "pairing/meshx_group_allocator.h"
@@ -134,10 +135,14 @@ static void zgb_boot_jitter_timer_cb(const meshx_os_timer_t *p_timer)
 {
     MESHX_UNUSED(p_timer);
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Post-boot 30s jitter timer expired.");
+#if !defined(MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION)
     if (!meshx_prov_srv_is_provisioned() && meshx_get_node_addr() == MESHX_ADDR_UNASSIGNED)
     {
         meshx_zgb_open_commission_window();
     }
+#else
+    MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Auto self-provision disabled; node stays unprovisioned.");
+#endif
 }
 
 /**@brief BLE Manufacturing Data Observer for ZGB Arbitration Beacons.
@@ -565,6 +570,28 @@ meshx_err_t meshx_zgb_on_provision_complete(uint16_t assigned_addr)
  *
  * @return MESHX_SUCCESS on success, or error code on failure.
  */
+static void zgb_secure_zero(void *ptr, size_t len)
+{
+    volatile uint8_t *p = (volatile uint8_t *)ptr;
+    while (len--)
+    {
+        *p++ = 0;
+    }
+}
+
+/**
+ * @brief Absorb a target unprovisioned device in ZGB Case-1 over PB-ADV.
+ *
+ * Validates the device UUID against split-brain and self-UUID rules, allocates
+ * a contiguous unicast address block, commits the lease, provisions the target
+ * over PB-ADV, and persists the derived DevKey.
+ *
+ * @param[in]  target_uuid    16-byte target device UUID.
+ * @param[in]  trait_mask     Target capability trait mask.
+ * @param[in]  element_count  Number of elements on the target device.
+ * @param[out] out_addr       Assigned primary unicast address on success.
+ * @return MESHX_SUCCESS on success, or error code on failure.
+ */
 meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
                                           uint16_t trait_mask,
                                           uint8_t element_count,
@@ -612,16 +639,69 @@ meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
         return err;
     }
 
-    /* 4. Generate target DevKey from HWRNG and store into vault */
-    uint8_t target_dev_key[MESHX_KEY_LEN];
-    meshx_crypto_random_fill(target_dev_key, sizeof(target_dev_key));
+    /* 4. Provision target over PB-ADV and store derived DevKey into vault */
+    uint8_t self_netkey[MESHX_KEY_LEN] = {0};
+    uint8_t target_dev_key[MESHX_KEY_LEN] = {0};
+    uint16_t net_idx = meshx_get_net_key_id();
+    err = meshx_plat_net_key_get(net_idx, self_netkey);
+    if (err == MESHX_SUCCESS)
+    {
+        err = meshx_zgb_pb_adv_provision((const uint8_t *)target_uuid, self_netkey, net_idx, 0U, base_addr, target_dev_key);
+        zgb_secure_zero(self_netkey, sizeof(self_netkey));
+    }
+    if (err != MESHX_SUCCESS)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "ZGB Absorb: PB-ADV provisioning failed: %d", err);
+        return err;
+    }
     meshx_nvs_set_device_key(target_uuid, target_dev_key);
-    memset(target_dev_key, 0, sizeof(target_dev_key));
+    zgb_secure_zero(target_dev_key, sizeof(target_dev_key));
 
     *out_addr = base_addr;
 
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB Absorb: Successfully allocated addr 0x%04X for target node (elements=%u)",
                base_addr, element_count);
+    return MESHX_SUCCESS;
+}
+
+/**
+ * @brief Track and detect split-brain peer arbitration beacons.
+ *
+ * @param[in] peer_uuid  16-byte UUID of the peer broadcasting an arbitration beacon.
+ * @return MESHX_SUCCESS if tracked without triggering split-brain, or MESHX_ERR_COLLISION.
+ */
+static meshx_err_t zgb_check_split_brain_peer(const meshx_uuid_t *peer_uuid)
+{
+    int free_idx = -1;
+    int match_idx = -1;
+    for (int i = 0; i < MESHX_ZGB_MAX_PEERS; i++)
+    {
+        if (s_zgb_ctx.peers[i].active && memcmp(s_zgb_ctx.peers[i].uuid, peer_uuid, 16) == 0)
+        {
+            match_idx = i;
+            break;
+        }
+        if (!s_zgb_ctx.peers[i].active && free_idx < 0)
+        {
+            free_idx = i;
+        }
+    }
+
+    if (match_idx >= 0)
+    {
+        s_zgb_ctx.peers[match_idx].count++;
+        if (s_zgb_ctx.peers[match_idx].count >= MESHX_ZGB_SPLIT_BRAIN_CONFIRM_CNT)
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "ZGB: Split-brain confirmed over 3 stable ABs! Triggering healing.");
+            return meshx_zgb_handle_split_brain(peer_uuid);
+        }
+    }
+    else if (free_idx >= 0)
+    {
+        s_zgb_ctx.peers[free_idx].active = true;
+        memcpy(s_zgb_ctx.peers[free_idx].uuid, peer_uuid, 16);
+        s_zgb_ctx.peers[free_idx].count = 1;
+    }
     return MESHX_SUCCESS;
 }
 
@@ -636,6 +716,49 @@ meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
  * @param[in] peer_netkey_fp 4-byte NetKey fingerprint (or NULL if unprovisioned).
  *
  * @return MESHX_SUCCESS on normal processing, or error code on failure.
+ */
+static void zgb_handle_ab_election_loss(void)
+{
+    MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Observed lower-UUID peer in commissioning. Suppressing founding.");
+    s_zgb_ctx.suppressed_by_lower_uuid = true;
+    s_zgb_ctx.commission_window_open = false;
+    s_zgb_ctx.state = MESHX_ZGB_STATE_SUPPRESSED;
+
+    if (s_zgb_ctx.listen_timer != NULL)
+    {
+        meshx_os_timer_stop(s_zgb_ctx.listen_timer);
+    }
+    if (s_zgb_ctx.commission_timer != NULL)
+    {
+        meshx_os_timer_stop(s_zgb_ctx.commission_timer);
+    }
+
+    /* Arm retry timer with exponential backoff (60s, 120s, 240s, 600s max) (ZGB-014 / ZGB-T12) */
+    s_zgb_ctx.consecutive_suppressions++;
+    uint32_t shift = s_zgb_ctx.consecutive_suppressions > 4 ? 4 : (s_zgb_ctx.consecutive_suppressions - 1);
+    uint32_t backoff_sec = 60U * (1U << shift);
+    if (backoff_sec > 600U)
+    {
+        backoff_sec = 600U;
+    }
+    if (s_zgb_ctx.retry_timer != NULL)
+    {
+        meshx_os_timer_set_period(s_zgb_ctx.retry_timer, backoff_sec * 1000U);
+        meshx_os_timer_start(s_zgb_ctx.retry_timer);
+        MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Armed retry backoff timer for %u s", (unsigned int)backoff_sec);
+    }
+}
+
+/**
+ * @brief Process an incoming ZGB arbitration beacon.
+ *
+ * Handles Case-3 min-UUID election during commissioning windows and Case-2
+ * split-brain detection against provisioned peers.
+ *
+ * @param[in] peer_uuid       16-byte peer device UUID.
+ * @param[in] flags           Arbitration beacon flags byte.
+ * @param[in] peer_netkey_fp  4-byte peer NetKey fingerprint.
+ * @return MESHX_SUCCESS on success, or error code on invalid input/state.
  */
 meshx_err_t meshx_zgb_process_arbitration_beacon(const meshx_uuid_t *peer_uuid,
                                                  uint8_t flags,
@@ -665,33 +788,7 @@ meshx_err_t meshx_zgb_process_arbitration_beacon(const meshx_uuid_t *peer_uuid,
         if (cmp < 0)
         {
             /* Lower UUID observed -> we lose election, enter SUPPRESSED */
-            MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Observed lower-UUID peer in commissioning. Suppressing founding.");
-            s_zgb_ctx.suppressed_by_lower_uuid = true;
-            s_zgb_ctx.commission_window_open = false;
-            s_zgb_ctx.state = MESHX_ZGB_STATE_SUPPRESSED;
-
-            if (s_zgb_ctx.listen_timer != NULL)
-            {
-                meshx_os_timer_stop(s_zgb_ctx.listen_timer);
-            }
-            if (s_zgb_ctx.commission_timer != NULL)
-            {
-                meshx_os_timer_stop(s_zgb_ctx.commission_timer);
-            }
-
-            /* Arm retry timer with exponential backoff (60s, 120s, 240s, 600s max) (ZGB-014 / ZGB-T12) */
-            s_zgb_ctx.consecutive_suppressions++;
-            uint32_t backoff_sec = 60U * (1U << (s_zgb_ctx.consecutive_suppressions > 4 ? 4 : (s_zgb_ctx.consecutive_suppressions - 1)));
-            if (backoff_sec > 600U)
-            {
-                backoff_sec = 600U;
-            }
-            if (s_zgb_ctx.retry_timer != NULL)
-            {
-                meshx_os_timer_set_period(s_zgb_ctx.retry_timer, backoff_sec * 1000U);
-                meshx_os_timer_start(s_zgb_ctx.retry_timer);
-                MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Armed retry backoff timer for %u s", (unsigned int)backoff_sec);
-            }
+            zgb_handle_ab_election_loss();
 
             mxcp_evt_prov_state_ind_t ind;
             memset(&ind, 0, sizeof(ind));
@@ -736,38 +833,7 @@ meshx_err_t meshx_zgb_process_arbitration_beacon(const meshx_uuid_t *peer_uuid,
 
             if (memcmp(self_hash, peer_netkey_fp, 4) != 0)
             {
-                /* NetKey fingerprint mismatch! Track peer confirmation count */
-                int free_idx = -1;
-                int match_idx = -1;
-                for (int i = 0; i < MESHX_ZGB_MAX_PEERS; i++)
-                {
-                    if (s_zgb_ctx.peers[i].active && memcmp(s_zgb_ctx.peers[i].uuid, peer_uuid, 16) == 0)
-                    {
-                        match_idx = i;
-                        break;
-                    }
-                    if (!s_zgb_ctx.peers[i].active && free_idx < 0)
-                    {
-                        free_idx = i;
-                    }
-                }
-
-                if (match_idx >= 0)
-                {
-                    s_zgb_ctx.peers[match_idx].count++;
-                    if (s_zgb_ctx.peers[match_idx].count >= MESHX_ZGB_SPLIT_BRAIN_CONFIRM_CNT)
-                    {
-                        MESHX_LOGW(MODULE_ID_COMMON, "ZGB: Split-brain confirmed over 3 stable ABs! Triggering healing.");
-                        return meshx_zgb_handle_split_brain((const meshx_uuid_t *)peer_uuid);
-                    }
-                }
-                else if (free_idx >= 0)
-                {
-                    s_zgb_ctx.peers[free_idx].active = true;
-                    memcpy(s_zgb_ctx.peers[free_idx].uuid, peer_uuid, 16);
-                    memcpy(s_zgb_ctx.peers[free_idx].netkey_fp, peer_netkey_fp, 4);
-                    s_zgb_ctx.peers[free_idx].count = 1;
-                }
+                return zgb_check_split_brain_peer(peer_uuid);
             }
         }
     }
@@ -811,7 +877,6 @@ meshx_err_t meshx_zgb_handle_split_brain(const meshx_uuid_t *peer_uuid)
         meshx_unpair_pre_reset_teardown();
         meshx_nvs_comp_schema_erase();
         meshx_platform_reset();
-        return MESHX_SUCCESS;
     }
     else if (cmp < 0)
     {
