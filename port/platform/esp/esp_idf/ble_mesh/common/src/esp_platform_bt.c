@@ -43,10 +43,16 @@
 #define MESHX_EXT_ADV_CHANNEL_MAP           0x07     /**< Advertising channels 37, 38, 39 */
 #define MESHX_EXT_ADV_TX_POWER              0x7F     /**< Extended advertising TX power */
 #define MESHX_EXT_ADV_DURATION_10MS         0U       /**< Continuous extended advertising until stopped/updated */
+#define MESHX_ESP_MAX_BLE_MFG_CBS           4
 
 #define TAG "EXAMPLE_INIT"
 
 #ifdef CONFIG_BT_BLUEDROID_ENABLED
+/**
+ * @brief Populate the device UUID using the local Bluetooth MAC address.
+ *
+ * @param[out] dev_uuid  16-byte device UUID buffer to populate at offset 2.
+ */
 void ble_mesh_get_dev_uuid(uint8_t *dev_uuid)
 {
     if (dev_uuid == NULL) {
@@ -115,6 +121,11 @@ static uint8_t addr_val[6] = {0};
  * which is used for matching by the Provisioner during the provisioning process.
  *
  * @param dev_uuid Pointer to the buffer where the device UUID will be stored.
+ */
+/**
+ * @brief Populate the device UUID using the local Bluetooth MAC address.
+ *
+ * @param[out] dev_uuid  16-byte device UUID buffer to populate at offset 2.
  */
 void ble_mesh_get_dev_uuid(uint8_t *dev_uuid)
 {
@@ -222,11 +233,119 @@ esp_err_t bluetooth_init(void)
 
     return MESHX_SUCCESS;
 }
+
+/**
+ * @brief Broadcast a raw PB-ADV provisioning PDU via BLE advertising (AD type 0x29).
+ *
+ * @param[in] pb_adv_data  Pointer to PB-ADV PDU payload (1..29 bytes).
+ * @param[in] len          Length of @p pb_adv_data in bytes.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG on bad parameters,
+ *         MESHX_ERR_NOT_SUPPORTED if BLE Adv is disabled, or MESHX_FAIL on error.
+ */
+meshx_err_t meshx_plat_ble_adv_pb_adv(const uint8_t *pb_adv_data, uint16_t len)
+{
+    if (!pb_adv_data || len == 0 || len > 29U)
+    {
+        return MESHX_INVALID_ARG;
+    }
+
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_ADV
+    esp_ble_mesh_ble_adv_param_t adv_param = {
+        .interval       = 0x0020,
+        .adv_type       = 0x03, /* ADV_NONCONN_IND */
+        .own_addr_type  = BLE_ADDR_TYPE_PUBLIC,
+        .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+        .peer_addr      = {0},
+        .duration       = 40,
+        .period         = 0,
+        .count          = 0,
+        .priority       = ESP_BLE_MESH_BLE_ADV_PRIO_HIGH,
+    };
+    esp_ble_mesh_ble_adv_data_t adv_data = {0};
+    adv_data.adv_data[0] = (uint8_t)(len + 1U);
+    adv_data.adv_data[1] = 0x29U; /* AD Type: PB-ADV */
+    memcpy(&adv_data.adv_data[2], pb_adv_data, len);
+    adv_data.adv_data_len = (uint8_t)(len + 2U);
+
+    esp_err_t err = esp_ble_mesh_start_ble_advertising(&adv_param, &adv_data);
+    if (err != ESP_OK)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: start_ble_adv err=%d len=%u", (int)err, (unsigned int)len);
+    }
+    return (err == ESP_OK) ? MESHX_SUCCESS : MESHX_FAIL;
+#else
+    (void)pb_adv_data;
+    (void)len;
+    return MESHX_ERR_NOT_SUPPORTED;
+#endif
+}
+
+/**
+ * @brief Register a callback for incoming PB-ADV packets (AD type 0x29).
+ *
+ * @param[in] cb  Callback invoked with PB-ADV payload, length, and RSSI.
+ * @return MESHX_SUCCESS on success.
+ */
+meshx_err_t meshx_plat_ble_register_pb_adv_cb(esp_plat_pb_adv_cb_t cb)
+{
+    s_esp_pb_adv_cb = cb;
+#ifdef CONFIG_BT_BLUEDROID_ENABLED
+    esp_ble_gap_register_callback(esp_plat_gap_cb);
+#endif
+    if (!s_esp_gap_cb_registered)
+    {
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+        esp_err_t err = esp_ble_mesh_register_ble_callback(esp_plat_ble_mesh_ble_cb);
+        if (err == ESP_OK)
+        {
+            esp_ble_mesh_ble_scan_param_t scan_param = {
+                .duration = 0,
+            };
+            esp_ble_mesh_start_ble_scanning(&scan_param);
+            s_esp_gap_cb_registered = true;
+        }
+#endif
+    }
+    return MESHX_SUCCESS;
+}
+
+typedef struct {
+    uint8_t *data;
+    uint16_t len;
+    uint16_t size;
+    uint8_t *__buf;
+} esp_mesh_net_buf_simple_t;
+
+extern void __real_bt_mesh_pb_adv_recv(void *buf);
+
+/**
+ * @brief Linker wrapper around @c bt_mesh_pb_adv_recv to forward AD 0x29 PDUs to MeshX.
+ *
+ * @param[in] buf  Pointer to ESP-BLE-Mesh @c net_buf_simple containing the PB-ADV PDU.
+ */
+void __wrap_bt_mesh_pb_adv_recv(void *buf)
+{
+    if (buf != NULL && s_esp_pb_adv_cb != NULL)
+    {
+        const esp_mesh_net_buf_simple_t *nb = (const esp_mesh_net_buf_simple_t *)buf;
+        if (nb->data != NULL && nb->len > 0U)
+        {
+            s_esp_pb_adv_cb(nb->data, nb->len, 0);
+        }
+    }
+    __real_bt_mesh_pb_adv_recv(buf);
+}
 #endif /* CONFIG_BT_NIMBLE_ENABLED */
 
 #if !defined(CONFIG_BT_BLE_50_FEATURES_SUPPORTED) || !defined(CONFIG_BT_BLE_50_EXTEND_ADV_EN)
 #error "BLE 5.0 Extended Advertising (CONFIG_BT_BLE_50_EXTEND_ADV_EN) must be enabled for meshx_plat_ble_adv_mfg_data to broadcast full-length BLE advertising packets without truncation"
 #endif
+
+static meshx_plat_ble_mfg_data_cb_t s_esp_mfg_cbs[MESHX_ESP_MAX_BLE_MFG_CBS] = {0};
+static size_t s_esp_mfg_cb_count = 0;
+typedef void (*esp_plat_pb_adv_cb_t)(const uint8_t *data, uint16_t len, int8_t rssi);
+static esp_plat_pb_adv_cb_t s_esp_pb_adv_cb = NULL;
+static bool s_esp_gap_cb_registered = false;
 
 static esp_ble_adv_params_t s_zgb_legacy_adv_params = {
     .adv_int_min       = 0x00A0,
@@ -238,6 +357,13 @@ static esp_ble_adv_params_t s_zgb_legacy_adv_params = {
 };
 static bool s_zgb_legacy_adv_pending = false;
 
+/**
+ * @brief Broadcast manufacturer-specific advertising data via BLE Mesh or GAP.
+ *
+ * @param[in] mfg_data  Pointer to manufacturer data payload (1..29 bytes).
+ * @param[in] mfg_len   Length of @p mfg_data in bytes.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG on bad input, or MESHX_FAIL on error.
+ */
 meshx_err_t meshx_plat_ble_adv_mfg_data(const uint8_t *mfg_data, uint16_t mfg_len)
 {
     if (!mfg_data || mfg_len == 0 || mfg_len > 29U)
@@ -294,11 +420,32 @@ meshx_err_t meshx_plat_ble_adv_mfg_data(const uint8_t *mfg_data, uint16_t mfg_le
 #endif
 }
 
-#define MESHX_ESP_MAX_BLE_MFG_CBS 4
-static meshx_plat_ble_mfg_data_cb_t s_esp_mfg_cbs[MESHX_ESP_MAX_BLE_MFG_CBS] = {0};
-static size_t s_esp_mfg_cb_count = 0;
-static bool s_esp_gap_cb_registered = false;
+/**
+ * @brief Dispatch parsed manufacturer-specific advertising data to registered callbacks.
+ *
+ * @param[in] cid          16-bit Bluetooth SIG Company Identifier.
+ * @param[in] payload      Manufacturer payload bytes following the CID.
+ * @param[in] payload_len  Length of @p payload in bytes.
+ * @param[in] rssi         Received signal strength indicator in dBm.
+ */
+static void esp_plat_dispatch_mfg_cbs(uint16_t cid, const uint8_t *payload, uint16_t payload_len, int8_t rssi)
+{
+    for (size_t i = 0; i < s_esp_mfg_cb_count; i++)
+    {
+        if (s_esp_mfg_cbs[i] != NULL)
+        {
+            s_esp_mfg_cbs[i](cid, payload, payload_len, rssi);
+        }
+    }
+}
 
+/**
+ * @brief Parse raw BLE advertising data and dispatch Manufacturer Data and PB-ADV AD fields.
+ *
+ * @param[in] adv_data  Pointer to raw advertising data bytes.
+ * @param[in] adv_len   Length of @p adv_data in bytes.
+ * @param[in] rssi      Received signal strength indicator in dBm.
+ */
 static void esp_plat_parse_mfg_adv(const uint8_t *adv_data, uint8_t adv_len, int8_t rssi)
 {
     if (!adv_data || adv_len == 0)
@@ -317,25 +464,29 @@ static void esp_plat_parse_mfg_adv(const uint8_t *adv_data, uint8_t adv_len, int
         uint8_t ad_type = adv_data[offset];
         if (ad_type == ESP_BLE_AD_MANUFACTURER_SPECIFIC_TYPE && field_len >= 3)
         {
-            uint16_t cid = (uint16_t)adv_data[offset + 1] | ((uint16_t)adv_data[offset + 2] << 8);
+            uint16_t cid = (uint16_t)((uint16_t)adv_data[offset + 1] | ((uint16_t)adv_data[offset + 2] << 8));
             const uint8_t *payload = &adv_data[offset + 3];
             uint16_t payload_len = (uint16_t)(field_len - 3);
             if (cid == 0x02E5)
             {
                 MESHX_LOGI(MODULE_ID_COMMON, "plat_ble_rx: 0x02E5 len=%u rssi=%d", (unsigned int)payload_len, (int)rssi);
             }
-            for (size_t i = 0; i < s_esp_mfg_cb_count; i++)
-            {
-                if (s_esp_mfg_cbs[i] != NULL)
-                {
-                    s_esp_mfg_cbs[i](cid, payload, payload_len, rssi);
-                }
-            }
+            esp_plat_dispatch_mfg_cbs(cid, payload, payload_len, rssi);
+        }
+        else if (ad_type == 0x29U && field_len >= 2 && s_esp_pb_adv_cb != NULL)
+        {
+            s_esp_pb_adv_cb(&adv_data[offset + 1], (uint16_t)(field_len - 1), rssi);
         }
         offset += field_len;
     }
 }
 
+/**
+ * @brief ESP-IDF Bluedroid GAP callback for legacy advertising and scan events.
+ *
+ * @param[in] event  GAP BLE callback event type.
+ * @param[in] param  Event-specific GAP callback parameters.
+ */
 static void esp_plat_gap_cb(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t *param)
 {
 #ifdef CONFIG_BT_BLUEDROID_ENABLED
@@ -392,6 +543,12 @@ static void esp_plat_gap_cb(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t
 }
 
 #ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+/**
+ * @brief ESP-BLE-Mesh BLE scan callback forwarding received advertising packets.
+ *
+ * @param[in] event  ESP-BLE-Mesh BLE callback event type.
+ * @param[in] param  Event-specific callback parameters.
+ */
 static void esp_plat_ble_mesh_ble_cb(esp_ble_mesh_ble_cb_event_t event,
                                      esp_ble_mesh_ble_cb_param_t *param)
 {
@@ -412,6 +569,12 @@ static void esp_plat_ble_mesh_ble_cb(esp_ble_mesh_ble_cb_event_t event,
 }
 #endif
 
+/**
+ * @brief Register a manufacturer-specific advertising data observer callback.
+ *
+ * @param[in] cb  Callback invoked when manufacturer advertising data is received.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG if @p cb is NULL, or MESHX_NO_MEM if full.
+ */
 meshx_err_t meshx_plat_ble_register_mfg_data_cb(meshx_plat_ble_mfg_data_cb_t cb)
 {
     if (!cb)
@@ -470,4 +633,106 @@ meshx_err_t meshx_plat_ble_register_mfg_data_cb(meshx_plat_ble_mfg_data_cb_t cb)
     }
 
     return MESHX_SUCCESS;
+}
+
+/**
+ * @brief Broadcast a raw PB-ADV provisioning PDU via BLE advertising (AD type 0x29).
+ *
+ * @param[in] pb_adv_data  Pointer to PB-ADV PDU payload (1..29 bytes).
+ * @param[in] len          Length of @p pb_adv_data in bytes.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG on bad parameters,
+ *         MESHX_ERR_NOT_SUPPORTED if BLE Adv is disabled, or MESHX_FAIL on error.
+ */
+meshx_err_t meshx_plat_ble_adv_pb_adv(const uint8_t *pb_adv_data, uint16_t len)
+{
+    if (!pb_adv_data || len == 0 || len > 29U)
+    {
+        return MESHX_INVALID_ARG;
+    }
+
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_ADV
+    esp_ble_mesh_ble_adv_param_t adv_param = {
+        .interval       = 0x0020,
+        .adv_type       = 0x03, /* ADV_NONCONN_IND */
+        .own_addr_type  = BLE_ADDR_TYPE_PUBLIC,
+        .peer_addr_type = BLE_ADDR_TYPE_PUBLIC,
+        .peer_addr      = {0},
+        .duration       = 40,
+        .period         = 0,
+        .count          = 0,
+        .priority       = ESP_BLE_MESH_BLE_ADV_PRIO_HIGH,
+    };
+    esp_ble_mesh_ble_adv_data_t adv_data = {0};
+    adv_data.adv_data[0] = (uint8_t)(len + 1U);
+    adv_data.adv_data[1] = 0x29U; /* AD Type: PB-ADV */
+    memcpy(&adv_data.adv_data[2], pb_adv_data, len);
+    adv_data.adv_data_len = (uint8_t)(len + 2U);
+
+    esp_err_t err = esp_ble_mesh_start_ble_advertising(&adv_param, &adv_data);
+    if (err != ESP_OK)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: start_ble_adv err=%d len=%u", (int)err, (unsigned int)len);
+    }
+    return (err == ESP_OK) ? MESHX_SUCCESS : MESHX_FAIL;
+#else
+    (void)pb_adv_data;
+    (void)len;
+    return MESHX_ERR_NOT_SUPPORTED;
+#endif
+}
+
+/**
+ * @brief Register a callback for incoming PB-ADV packets (AD type 0x29).
+ *
+ * @param[in] cb  Callback invoked with PB-ADV payload, length, and RSSI.
+ * @return MESHX_SUCCESS on success.
+ */
+meshx_err_t meshx_plat_ble_register_pb_adv_cb(esp_plat_pb_adv_cb_t cb)
+{
+    s_esp_pb_adv_cb = cb;
+#ifdef CONFIG_BT_BLUEDROID_ENABLED
+    esp_ble_gap_register_callback(esp_plat_gap_cb);
+#endif
+    if (!s_esp_gap_cb_registered)
+    {
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+        esp_err_t err = esp_ble_mesh_register_ble_callback(esp_plat_ble_mesh_ble_cb);
+        if (err == ESP_OK)
+        {
+            esp_ble_mesh_ble_scan_param_t scan_param = {
+                .duration = 0,
+            };
+            esp_ble_mesh_start_ble_scanning(&scan_param);
+            s_esp_gap_cb_registered = true;
+        }
+#endif
+    }
+    return MESHX_SUCCESS;
+}
+
+typedef struct {
+    uint8_t *data;
+    uint16_t len;
+    uint16_t size;
+    uint8_t *__buf;
+} esp_mesh_net_buf_simple_t;
+
+extern void __real_bt_mesh_pb_adv_recv(void *buf);
+
+/**
+ * @brief Linker wrapper around @c bt_mesh_pb_adv_recv to forward AD 0x29 PDUs to MeshX.
+ *
+ * @param[in] buf  Pointer to ESP-BLE-Mesh @c net_buf_simple containing the PB-ADV PDU.
+ */
+void __wrap_bt_mesh_pb_adv_recv(void *buf)
+{
+    if (buf != NULL && s_esp_pb_adv_cb != NULL)
+    {
+        const esp_mesh_net_buf_simple_t *nb = (const esp_mesh_net_buf_simple_t *)buf;
+        if (nb->data != NULL && nb->len > 0U)
+        {
+            s_esp_pb_adv_cb(nb->data, nb->len, 0);
+        }
+    }
+    __real_bt_mesh_pb_adv_recv(buf);
 }

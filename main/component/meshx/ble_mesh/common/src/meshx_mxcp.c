@@ -18,6 +18,7 @@
 #include "meshx_serial.h"
 #include "meshx_os_timer.h"
 #include "meshx_builder_api.h"
+#include "interface/crypto/meshx_crypto.h"
 #include "pairing/meshx_manifest.h"
 #include "pairing/meshx_group_allocator.h"
 #include "interface/meshx_platform.h"
@@ -106,6 +107,16 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_get_element_state);
 MXCP_CMD_PROTO(mxcp_cmd_fn_get_composition);
 MXCP_CMD_PROTO(mxcp_cmd_fn_set_console_routing);
 MXCP_CMD_PROTO(mxcp_cmd_fn_set_composition);
+/**
+ * @brief Handle MXCP_CMD_PROV_ENABLE.
+ *
+ * Enables provisioning bearers (PB-ADV / PB-GATT) with an optional TTL timeout
+ * and emits MXCP_EVT_PROV_STATE_IND.
+ *
+ * @param[in] payload  Pointer to mxcp_cmd_prov_enable_t payload.
+ * @param[in] len      Length of @p payload in bytes.
+ * @return MESHX_SUCCESS on success, or error code on invalid state/argument.
+ */
 MXCP_CMD_PROTO(mxcp_cmd_fn_prov_enable);
 MXCP_CMD_PROTO(mxcp_cmd_fn_prov_disable);
 MXCP_CMD_PROTO(mxcp_cmd_fn_prov_get_state);
@@ -117,6 +128,7 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_uvp_rpr_tunnel_send);
 MXCP_CMD_PROTO(mxcp_cmd_fn_uvp_key_rotate_trigger);
 MXCP_CMD_PROTO(mxcp_cmd_fn_uvp_redundancy_set_role);
 MXCP_CMD_PROTO(mxcp_cmd_fn_uvp_fast_prov_start);
+MXCP_CMD_PROTO(mxcp_cmd_fn_zgb_absorb);
 MXCP_CMD_PROTO(mxcp_cmd_fn_uvp_fast_prov_cancel);
 MXCP_CMD_PROTO(mxcp_cmd_fn_node_replace_start);
 #endif /* CONFIG_ENABLE_UVP_PROVISIONER */
@@ -131,6 +143,7 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_virtual_topo);
 #endif
 MXCP_CMD_PROTO(mxcp_cmd_fn_bootstrap_commission);
 MXCP_CMD_PROTO(mxcp_cmd_fn_bootstrap_abort);
+MXCP_CMD_PROTO(mxcp_cmd_fn_zgb_absorb);
 #if CONFIG_MESHX_ISLAND_SUBNET_COEXISTENCE
 MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_list);
 MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_bridge_add);
@@ -139,6 +152,8 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_rule_set);
 MXCP_CMD_PROTO(mxcp_cmd_fn_cluster_key_update);
 MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_commission_pair);
 #endif /* CONFIG_MESHX_ISLAND_SUBNET_COEXISTENCE */
+
+static void mxcp_do_platform_reset(void);
 
 /*
  * @brief Command dispatch table (Host -> Engine).
@@ -198,6 +213,7 @@ static const mxcp_cmd_entry_t mxcp_cmd_table[] = {
 #endif
     MXCP_CMD_ENTRY(MXCP_CMD_BOOTSTRAP_COMMISSION,    mxcp_cmd_fn_bootstrap_commission,    0,                                        MXCP_EVT_PROV_STATE_IND,         MXCP_EVT_NONE),
     MXCP_CMD_ENTRY(MXCP_CMD_BOOTSTRAP_ABORT,         mxcp_cmd_fn_bootstrap_abort,         0,                                        MXCP_EVT_PROV_STATE_IND,         MXCP_EVT_NONE),
+    MXCP_CMD_ENTRY(MXCP_CMD_ZGB_ABSORB,              mxcp_cmd_fn_zgb_absorb,              sizeof(mxcp_cmd_zgb_absorb_t),            MXCP_EVT_ZGB_ABSORB_RSP,         MXCP_EVT_NONE),
 #if CONFIG_MESHX_ISLAND_SUBNET_COEXISTENCE
     MXCP_CMD_ENTRY(MXCP_CMD_SUBNET_LIST,               mxcp_cmd_fn_subnet_list,           0,                                        MXCP_EVT_SUBNET_LIST_RSP,        MXCP_EVT_NONE),
     MXCP_CMD_ENTRY(MXCP_CMD_SUBNET_BRIDGE_ADD,         mxcp_cmd_fn_subnet_bridge_add,     sizeof(mxcp_cmd_subnet_bridge_add_t),     MXCP_EVT_SUBNET_BRIDGE_ADD_RSP,  MXCP_EVT_NONE),
@@ -221,14 +237,13 @@ static const mxcp_cmd_entry_t mxcp_cmd_table[] = {
  */
 static uint8_t mxcp_calculate_checksum(uint8_t len, uint8_t type, const uint8_t *payload)
 {
-    uint8_t checksum = len ^ type;
-    uint8_t i = 0;
+    uint8_t checksum = (uint8_t)(len ^ type);
 
-    if (payload != NULL)
+    if (payload != NULL && len > 0U)
     {
-        for (i = 0; i < len; i++)
+        for (uint8_t i = 0; i < len; i++)
         {
-            checksum ^= payload[i];
+            checksum = (uint8_t)(checksum ^ payload[i]);
         }
     }
     return checksum;
@@ -280,7 +295,7 @@ meshx_err_t mxcp_dispatch_frame(uint8_t type, const uint8_t *payload, uint8_t le
     return MESHX_NOT_FOUND;
 }
 
-/*
+/**
  * @brief Build and transmit a variable-length MXCP frame.
  *
  * Serialises [SOF][LEN][TYPE][PAYLOAD][CHK][EOF] into a flat buffer
@@ -317,7 +332,7 @@ meshx_err_t mxcp_send_frame(uint8_t type, const uint8_t *payload, uint8_t len)
     return MESHX_SUCCESS;
 }
 
-/*
+/**
  * @brief Send an MXCP event (Engine -> Host).
  *
  * @param[in] evt_id  Event ID.
@@ -332,7 +347,7 @@ meshx_err_t mxcp_send_event(mxcp_evt_id_t evt_id, const uint8_t *payload, uint8_
     return mxcp_send_frame(type, payload, len);
 }
 
-/*
+/**
  * @brief Send an MXCP command (Host -> Engine).
  *
  * @param[in] cmd_id  Command ID.
@@ -347,7 +362,7 @@ meshx_err_t mxcp_send_cmd(mxcp_cmd_id_t cmd_id, const uint8_t *payload, uint8_t 
     return mxcp_send_frame(type, payload, len);
 }
 
-/*
+/**
  * @brief Query the composition builder and send the response as an MXCP event.
  *
  * @param[in] evt_id MXCP_EVT_COMPOSITION_RSP or MXCP_EVT_ELEMENT_STATE_RSP.
@@ -439,8 +454,7 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_node_reset)
 
     /* Allow UART TX buffer to flush frame before hardware reset */
     meshx_task_delay(MESHX_NODE_RESET_UART_FLUSH_DELAY_MS);
-    meshx_platform_reset();
-
+    mxcp_do_platform_reset();
     return MESHX_SUCCESS;
 }
 
@@ -448,6 +462,43 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_node_reset)
  * @brief Software timer callback for scheduled reboot following composition change.
  *
  * @param[in] timer Pointer to the OS timer structure.
+ */
+static void mxcp_do_platform_reset(void)
+{
+    meshx_platform_reset();
+}
+
+/**
+ * @brief Check whether a given element's type or index changed in a composition update.
+ *
+ * @param[in] el              1-based element index.
+ * @param[in] cur_elem_count  Current total element count.
+ * @param[in] cmd             Incoming composition command.
+ * @return true if the element was removed or its variant changed, false otherwise.
+ */
+static bool mxcp_is_link_mutated(uint8_t el, uint8_t cur_elem_count, const mxcp_cmd_set_composition_t *cmd)
+{
+    bool mutated = false;
+    if (el > 0 && el >= cur_elem_count)
+    {
+        mutated = true;
+    }
+    else if (el > 0)
+    {
+        uint8_t dyn_idx = (uint8_t)(el - 1U);
+        if (dyn_idx >= cmd->element_count ||
+            meshx_comp_get_element_variant(el) != cmd->element_types[dyn_idx])
+        {
+            mutated = true;
+        }
+    }
+    return mutated;
+}
+
+/**
+ * @brief OS timer callback that reboots the MCU to apply a new composition.
+ *
+ * @param[in] timer  Pointer to the expired OS timer handle.
  */
 static void mxcp_reboot_timer_cb(const meshx_os_timer_t *timer)
 {
@@ -472,7 +523,6 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_set_composition)
     uint8_t i                 = 0;
     uint16_t delay_ms         = 0;
     size_t expected_len       = 0;
-    uint8_t dyn_idx           = 0;
     uint8_t cur_elem_count    = 0;
     uint8_t el                = 0xFF;
     bool mutated              = false;
@@ -556,46 +606,21 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_set_composition)
         cur_elem_count = meshx_comp_get_element_count();
         for (i = 0; i < MESHX_MAX_PERSISTED_LINKS; i++)
         {
-            if (cur_table.links[i].active &&
-                cur_table.links[i].target_unicast_addr != MESHX_ADDR_UNASSIGNED)
+            if (!cur_table.links[i].active ||
+                cur_table.links[i].target_unicast_addr == MESHX_ADDR_UNASSIGNED)
             {
-                el = cur_table.links[i].local_element_idx;
-                mutated = false;
+                continue;
+            }
+            el = cur_table.links[i].local_element_idx;
+            mutated = mxcp_is_link_mutated(el, cur_elem_count, cmd);
 
-                if (el == 0)
-                {
-                    /* Root element (index 0) is static and never mutated by dynamic composition */
-                    mutated = false;
-                }
-                else if (el >= cur_elem_count)
-                {
-                    /* Stale link referencing an element that exceeds current composition */
-                    mutated = true;
-                }
-                else
-                {
-                    /* Dynamic elements are 1-based (el=1 corresponds to cmd->element_types[0]) */
-                    dyn_idx = el - 1;
-                    if (dyn_idx >= cmd->element_count)
-                    {
-                        /* Element removed in new composition */
-                        mutated = true;
-                    }
-                    else if (meshx_comp_get_element_variant(el) != cmd->element_types[dyn_idx])
-                    {
-                        /* Element variant mutated */
-                        mutated = true;
-                    }
-                }
-
-                if (mutated)
-                {
-                    has_mutated = true;
-                    meshx_unpair_element(el,
-                                         cur_table.links[i].target_unicast_addr,
-                                         1,
-                                         cur_table.links[i].func_id);
-                }
+            if (mutated)
+            {
+                has_mutated = true;
+                meshx_unpair_element(el,
+                                     cur_table.links[i].target_unicast_addr,
+                                     1,
+                                     cur_table.links[i].func_id);
             }
         }
     }
@@ -866,7 +891,7 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_get_dev_info)
         ProvisioningState_PROV_STATE_UNPROVISIONED;
     rsp.link_epoch = meshx_nvs_get_link_epoch();
     rsp.element_count = meshx_comp_get_element_count();
-    strncpy(rsp.fw_version, "v0.6.0-meshx", sizeof(rsp.fw_version) - 1);
+    snprintf(rsp.fw_version, sizeof(rsp.fw_version), "%s", "v0.6.0-meshx");
 
     pb_ostream_t stream = pb_ostream_from_buffer(buffer, sizeof(buffer));
     if (!pb_encode(&stream, MxcpDeviceInfoRsp_fields, &rsp))
@@ -916,6 +941,16 @@ static void mxcp_prov_beacon_timeout_cb(const meshx_os_timer_t *p_timer)
     mxcp_send_event(MXCP_EVT_PROV_STATE_IND, (const uint8_t *)&ind, sizeof(ind));
 }
 
+/**
+ * @brief Handle MXCP_CMD_PROV_ENABLE.
+ *
+ * Enables provisioning bearers (PB-ADV / PB-GATT) with an optional TTL timeout
+ * and emits MXCP_EVT_PROV_STATE_IND.
+ *
+ * @param[in] payload  Pointer to mxcp_cmd_prov_enable_t payload.
+ * @param[in] len      Length of @p payload in bytes.
+ * @return MESHX_SUCCESS on success, or error code on invalid state/argument.
+ */
 MXCP_CMD_PROTO(mxcp_cmd_fn_prov_enable)
 {
     mxcp_evt_prov_state_ind_t ind;
@@ -1125,6 +1160,41 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_bootstrap_abort)
 }
 
 /**
+ * @brief Handle MXCP_CMD_ZGB_ABSORB (0x41).
+ *
+ * Absorbs an unprovisioned Case-1 target node from a provisioned Master (0x0001).
+ *
+ * @param[in] payload Pointer to mxcp_cmd_zgb_absorb_t containing target_uuid,
+ *                    trait_mask, element_count.
+ * @param[in] len     Length of payload in bytes.
+ *
+ * @return MESHX_SUCCESS on success, or error code on failure.
+ */
+MXCP_CMD_PROTO(mxcp_cmd_fn_zgb_absorb)
+{
+    mxcp_evt_zgb_absorb_rsp_t rsp;
+    memset(&rsp, 0, sizeof(rsp));
+
+    if (payload == NULL || len < sizeof(mxcp_cmd_zgb_absorb_t))
+    {
+        rsp.status = (uint8_t)MESHX_INVALID_ARG;
+        mxcp_send_event(MXCP_EVT_ZGB_ABSORB_RSP, (const uint8_t *)&rsp, sizeof(rsp));
+        return MESHX_INVALID_ARG;
+    }
+
+    const mxcp_cmd_zgb_absorb_t *cmd = (const mxcp_cmd_zgb_absorb_t *)payload;
+    uint16_t assigned_addr = 0;
+    meshx_err_t err = meshx_zgb_absorb_case1_target(&cmd->target_uuid,
+                                                    cmd->trait_mask,
+                                                    cmd->element_count,
+                                                    &assigned_addr);
+    rsp.status = (uint8_t)err;
+    rsp.assigned_addr = assigned_addr;
+    mxcp_send_event(MXCP_EVT_ZGB_ABSORB_RSP, (const uint8_t *)&rsp, sizeof(rsp));
+    return err;
+}
+
+/**
  * @brief Handle MXCP_CMD_PROV_SET_NAME.
  *
  * Sets the advertised BLE Mesh unprovisioned device name.
@@ -1218,7 +1288,9 @@ static void mxcp_kr_burst_timer_cb(const meshx_os_timer_t *p_timer)
         if (s_kr_ctx.burst_count < 3)
         {
             /* Next burst with jitter delay */
-            uint32_t next_delay_ms = MESHX_KR_BURST_JITTER_BASE_MS + (rand() % MESHX_KR_BURST_JITTER_RANGE_MS);
+            uint32_t rnd = 0;
+            meshx_crypto_random_fill((uint8_t *)&rnd, sizeof(rnd));
+            uint32_t next_delay_ms = MESHX_KR_BURST_JITTER_BASE_MS + (rnd % MESHX_KR_BURST_JITTER_RANGE_MS);
             meshx_os_timer_set_period(s_kr_burst_timer, next_delay_ms);
             meshx_os_timer_start(s_kr_burst_timer);
         }
@@ -1428,7 +1500,9 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_uvp_key_rotate_trigger)
         }
         if (s_kr_burst_timer)
         {
-            uint32_t delay_ms = MESHX_KR_BURST_JITTER_BASE_MS + (rand() % MESHX_KR_BURST_JITTER_RANGE_MS);
+            uint32_t rnd = 0;
+            meshx_crypto_random_fill((uint8_t *)&rnd, sizeof(rnd));
+            uint32_t delay_ms = MESHX_KR_BURST_JITTER_BASE_MS + (rnd % MESHX_KR_BURST_JITTER_RANGE_MS);
             meshx_os_timer_set_period(s_kr_burst_timer, delay_ms);
             meshx_os_timer_start(s_kr_burst_timer);
         }
@@ -1538,7 +1612,7 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_uvp_redundancy_set_role)
 
     mxcp_evt_uvp_redundancy_status_t rsp;
     memset(&rsp, 0, sizeof(rsp));
-    rsp.current_role   = s_redundancy_role;
+    rsp.current_role   = (uint8_t)s_redundancy_role;
     rsp.peer_alive     = 1;
     rsp.next_free_addr = s_redundancy_pool_start;
     rsp.sync_epoch     = s_redundancy_sync_epoch;
@@ -2375,10 +2449,10 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_bridge_add)
         }
     }
 
-    mxcp_evt_subnet_op_rsp_t rsp = {
-        .status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err,
-        .param = cmd.net_idx,
-    };
+    mxcp_evt_subnet_op_rsp_t rsp;
+    memset(&rsp, 0, sizeof(rsp));
+    rsp.status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err;
+    rsp.param = cmd.net_idx;
     meshx_err_t evt_err = mxcp_send_event(MXCP_EVT_SUBNET_BRIDGE_ADD_RSP, (const uint8_t *)&rsp, (uint8_t)sizeof(rsp));
     return (err == MESHX_SUCCESS) ? evt_err : err;
 }
@@ -2410,10 +2484,10 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_bridge_del)
         }
     }
 
-    mxcp_evt_subnet_op_rsp_t rsp = {
-        .status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err,
-        .param = cmd.net_idx,
-    };
+    mxcp_evt_subnet_op_rsp_t rsp;
+    memset(&rsp, 0, sizeof(rsp));
+    rsp.status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err;
+    rsp.param = cmd.net_idx;
     meshx_err_t evt_err = mxcp_send_event(MXCP_EVT_SUBNET_BRIDGE_DEL_RSP, (const uint8_t *)&rsp, (uint8_t)sizeof(rsp));
     return (err == MESHX_SUCCESS) ? evt_err : err;
 }
@@ -2451,10 +2525,10 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_rule_set)
         }
     }
 
-    mxcp_evt_subnet_op_rsp_t rsp = {
-        .status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err,
-        .param = cmd.net_idx_2,
-    };
+    mxcp_evt_subnet_op_rsp_t rsp;
+    memset(&rsp, 0, sizeof(rsp));
+    rsp.status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err;
+    rsp.param = cmd.net_idx_2;
     meshx_err_t evt_err = mxcp_send_event(MXCP_EVT_SUBNET_RULE_SET_RSP, (const uint8_t *)&rsp, (uint8_t)sizeof(rsp));
     return (err == MESHX_SUCCESS) ? evt_err : err;
 }
@@ -2484,10 +2558,10 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_cluster_key_update)
     memset(&key_struct, 0, sizeof(key_struct));
     memset(&cmd, 0, sizeof(cmd));
 
-    mxcp_evt_subnet_op_rsp_t rsp = {
-        .status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err,
-        .param = (uint16_t)((err == MESHX_SUCCESS) ? 1U : 0U),
-    };
+    mxcp_evt_subnet_op_rsp_t rsp;
+    memset(&rsp, 0, sizeof(rsp));
+    rsp.status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err;
+    rsp.param = (uint16_t)((err == MESHX_SUCCESS) ? 1U : 0U);
     meshx_err_t evt_err = mxcp_send_event(MXCP_EVT_BRIDGE_CLUSTER_KEY_RSP, (const uint8_t *)&rsp, (uint8_t)sizeof(rsp));
     return (err == MESHX_SUCCESS) ? evt_err : err;
 }
@@ -2515,10 +2589,10 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_commission_pair)
                                                         cmd.func_id,
                                                         cmd.role_flags,
                                                         &virtual_addr);
-    mxcp_evt_subnet_op_rsp_t rsp = {
-        .status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err,
-        .param = virtual_addr,
-    };
+    mxcp_evt_subnet_op_rsp_t rsp;
+    memset(&rsp, 0, sizeof(rsp));
+    rsp.status_code = (err == MESHX_SUCCESS) ? 0x00U : (uint8_t)err;
+    rsp.param = virtual_addr;
     meshx_err_t evt_err = mxcp_send_event(MXCP_EVT_SUBNET_COMMISSION_RSP, (const uint8_t *)&rsp, (uint8_t)sizeof(rsp));
     return (err == MESHX_SUCCESS) ? evt_err : err;
 }

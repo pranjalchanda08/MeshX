@@ -287,3 +287,30 @@ meshx_err_t meshx_crypto_random_fill(uint8_t *buf, size_t len)
     sys_rand_get(buf, len);
     return MESHX_SUCCESS;
 }
+
+/**
+ * @brief Encrypt a single 16-byte block using AES-128-ECB via TinyCrypt.
+ *
+ * @param[in]  key  16-byte AES-128 encryption key.
+ * @param[in]  in   16-byte plaintext input block.
+ * @param[out] out  16-byte ciphertext output block.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG on NULL pointer, or MESHX_FAIL on failure.
+ */
+meshx_err_t meshx_crypto_aes_ecb_encrypt(const meshx_key_t key, const meshx_key_t in, meshx_key_t out)
+{
+    if (!key || !in || !out)
+    {
+        return MESHX_INVALID_ARG;
+    }
+
+    struct tc_aes_key_sched_struct sched;
+    if (tc_aes128_set_encrypt_key(&sched, key) != TC_CRYPTO_SUCCESS)
+    {
+        return MESHX_FAIL;
+    }
+    if (tc_aes_encrypt(out, in, &sched) != TC_CRYPTO_SUCCESS)
+    {
+        return MESHX_FAIL;
+    }
+    return MESHX_SUCCESS;
+}

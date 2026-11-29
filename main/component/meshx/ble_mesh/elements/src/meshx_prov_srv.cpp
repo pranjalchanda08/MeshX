@@ -36,6 +36,7 @@ extern "C" int bt_mesh_node_local_app_key_add(uint16_t net_idx, uint16_t app_idx
 #define MESHX_PROV_SRV_SERVER_EVENT_BMAP    (CONTROL_TASK_MSG_EVT_SYSTEM_STACK_READY)
 
 #define MESHX_TRAIT_MASK_MULTI_ELEMENT       (0x0020) /**< Bit 5: Multi-Gang / Multi-Element per REQ-003 */
+#define MESHX_TRAIT_MASK_KNOWN_BITS          (0x0020) /**< Known trait mask bits; anything outside is treated as non-intentional UUID footer data */
 #define MESHX_PROV_FAIL_REASON_INVALID_FMT   (0x02)   /**< ZGB-T02: PROVISIONING_FAILED (0x02) */
 #define MESHX_UUID_TRAIT_MASK_HIGH_IDX       (10)     /**< Device UUID byte 10: high byte of trait mask */
 #define MESHX_UUID_TRAIT_MASK_LOW_IDX        (11)     /**< Device UUID byte 11: low byte of trait mask */
@@ -282,6 +283,19 @@ static meshx_err_t meshx_prov_control_task_handler(dev_struct_t *pdev, control_t
 
                 /* 3. Bit 5 (0x0020) indicates Multi-Gang / Multi-Element */
                 bool is_multi_element = (trait_mask & MESHX_TRAIT_MASK_MULTI_ELEMENT) != 0;
+
+                /* Skip validation if trait mask contains bits outside the known
+                 * trait mask definition (e.g. UUID footer "MESH-X" data at bytes
+                 * 10..11 that was never intended as a trait mask). Only validate
+                 * when the trait mask consists solely of known bits. */
+                if ((trait_mask & ~MESHX_TRAIT_MASK_KNOWN_BITS) != 0)
+                {
+                    MESHX_LOGW(MODULE_ID_COMMON,
+                               "Prov Srv: Skipping capability integrity check; trait_mask=0x%04x contains unknown bits (likely UUID footer data)",
+                               trait_mask);
+                    break;
+                }
+
                 bool integrity_match  = is_multi_element ? (elem_count > 1) : (elem_count == 1);
 
                 if (!integrity_match)

@@ -12,7 +12,7 @@
 
 #include <meshx_uvp_model.hpp>
 
-/*
+/**
  * @brief Constructor
  *
  * @param parent Pointer to the parent element.
@@ -22,7 +22,7 @@ meshXUVPModel::meshXUVPModel(meshXElementIF *parent)
     set_parent_element(parent);
 }
 
-/*
+/**
  * @brief Get model ID
  *
  * @return Model ID
@@ -32,7 +32,7 @@ uint16_t meshXUVPModel::get_model_id(void) const
     return MESHX_MODEL_ID_UVP;
 }
 
-/*
+/**
  * @brief Get company ID
  *
  * @return Company ID
@@ -101,7 +101,7 @@ meshx_err_t meshXUVPModel::send(uint16_t dst_addr, uint16_t type_id, const void 
     return meshx_uvp_send((void *)p_model, dst_addr, type_id, payload, payload_len, ack_req, app_idx);
 }
 
-/*
+/**
  * @brief Send a UVP message from this model.
  *
  * @param dst_addr      Destination address.
@@ -185,7 +185,16 @@ meshx_err_t meshXUVPModel::send_with_func_id_on_subnet(uint16_t net_idx, uint16_
         memcpy(wire + sizeof(uint16_t), payload, payload_len);
     }
 
-    meshx_err_t err = meshx_uvp_send_on_subnet((void *)p_model, net_idx, dst_addr, type_id, wire, wire_len, ack_req, app_idx);
+    meshx_uvp_subnet_tx_t tx = {
+        .net_idx = net_idx,
+        .dst_addr = dst_addr,
+        .type_id = type_id,
+        .payload = wire,
+        .payload_len = wire_len,
+        .ack_req = ack_req,
+        .app_idx = app_idx,
+    };
+    meshx_err_t err = meshx_uvp_send_on_subnet((void *)p_model, &tx);
 
     if (wire != stack_buf)
     {
@@ -194,7 +203,7 @@ meshx_err_t meshXUVPModel::send_with_func_id_on_subnet(uint16_t net_idx, uint16_
     return err;
 }
 
-/*
+/**
  * @brief Create a platform-specific model instance.
  *
  * @param p_baked_model Pointer to the platform-specific model structure.
@@ -231,7 +240,7 @@ meshx_err_t meshXUVPModel::plat_model_create(MESHX_MODEL *p_baked_model)
     return MESHX_SUCCESS;
 }
 
-/*
+/**
  * @brief Delete a platform-specific model instance.
  *
  * @return MESHX_SUCCESS on success, error code otherwise.
@@ -253,7 +262,7 @@ meshx_err_t meshXUVPModel::plat_model_delete(void)
     return MESHX_SUCCESS;
 }
 
-/*
+/**
  * @brief Handle element state changes.
  *
  * @return MESHX_SUCCESS on success, error code otherwise.
@@ -263,7 +272,7 @@ meshx_err_t meshXUVPModel::element_state_change_handle(void)
     return MESHX_SUCCESS;
 }
 
-/*
+/**
  * @brief Prepare an element message.
  *
  * @param msg_ptr   Pointer to the message pointer.
