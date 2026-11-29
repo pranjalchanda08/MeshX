@@ -163,41 +163,31 @@ meshx_err_t meshx_plat_bind_uvp_opcodes(void *p_model)
 }
 
 /**
- * @brief Send a UVP message.
+ * @brief Send a UVP message over a specific BLE Mesh subnet NetKey index.
  *
- * @param p_model       Pointer to the UVP Vendor Model instance (meshx_model_t*).
- * @param dst_addr      Destination unicast or group address.
- * @param el_idx        Target element index on the destination node.
- * @param type_id       Target element Type ID.
- * @param payload       Pointer to the TLV payload.
- * @param payload_len   Length of the TLV payload.
+ * @param[in] p_model     Pointer to the UVP Vendor Model instance (meshx_model_t*).
+ * @param[in] tx          Pointer to the transmit descriptor containing net_idx,
+ *                        dst_addr, type_id, payload, payload_len, ack_req, app_idx.
  *
  * @return MESHX_SUCCESS on success, or error code.
  */
-meshx_err_t meshx_uvp_send_on_subnet(void *p_model,
-                                     uint16_t net_idx,
-                                     uint16_t dst_addr,
-                                     uint16_t type_id,
-                                     const void *payload,
-                                     uint16_t payload_len,
-                                     bool ack_req,
-                                     uint16_t app_idx)
+meshx_err_t meshx_uvp_send_on_subnet(void *p_model, const meshx_uvp_subnet_tx_t *tx)
 {
     esp_ble_mesh_model_t *esp_model = (esp_ble_mesh_model_t *)p_model;
     uint8_t *buffer = NULL;
-    if (!esp_model || (!payload && payload_len > 0))
+    if (!esp_model || !tx || (!tx->payload && tx->payload_len > 0))
     {
         return MESHX_INVALID_ARG;
     }
 
-    if (payload_len > MESHX_UVP_MAX_PAYLOAD)
+    if (tx->payload_len > MESHX_UVP_MAX_PAYLOAD)
     {
-        MESHX_LOGE(MODULE_ID_MODEL_SERVER, "UVP Payload too large (%d > %d)", payload_len, MESHX_UVP_MAX_PAYLOAD);
+        MESHX_LOGE(MODULE_ID_MODEL_SERVER, "UVP Payload too large (%d > %d)", tx->payload_len, MESHX_UVP_MAX_PAYLOAD);
         return MESHX_INVALID_ARG;
     }
 
     /* Allocate buffer for Header + Payload */
-    uint16_t total_len = MESHX_UVP_HEADER_SIZE + payload_len;
+    uint16_t total_len = MESHX_UVP_HEADER_SIZE + tx->payload_len;
     meshx_err_t m_err = MESHX_MALLOC(&buffer, total_len);
     if (m_err != MESHX_SUCCESS || !buffer)
     {
@@ -207,23 +197,23 @@ meshx_err_t meshx_uvp_send_on_subnet(void *p_model,
     /* Populate UVP Header */
     meshx_uvp_header_t *header = (meshx_uvp_header_t *)buffer;
     header->tid = g_uvp_tid++;
-    header->ack_req = ack_req ? 1 : 0;
+    header->ack_req = tx->ack_req ? 1 : 0;
     header->rfu = 0;
-    header->type_id = type_id;
+    header->type_id = tx->type_id;
 
     /* Copy Payload */
-    if (payload_len > 0)
+    if (tx->payload_len > 0)
     {
-        memcpy(buffer + MESHX_UVP_HEADER_SIZE, payload, payload_len);
+        memcpy(buffer + MESHX_UVP_HEADER_SIZE, tx->payload, tx->payload_len);
     }
 
     uint8_t el_idx = esp_model->element_idx;
-    uint16_t tx_net_idx = (net_idx == UINT16_MAX) ? meshx_get_net_key_id() : net_idx;
+    uint16_t tx_net_idx = (tx->net_idx == UINT16_MAX) ? meshx_get_net_key_id() : tx->net_idx;
     /* Prepare Context */
     esp_ble_mesh_msg_ctx_t ctx = {
         .net_idx = tx_net_idx,
-        .app_idx = app_idx,
-        .addr = dst_addr,
+        .app_idx = tx->app_idx,
+        .addr = tx->dst_addr,
         .send_ttl = ESP_BLE_MESH_TTL_DEFAULT,
         .send_cred = 0,
         .send_tag = BIT1,
@@ -232,7 +222,7 @@ meshx_err_t meshx_uvp_send_on_subnet(void *p_model,
     /* Guard: ESP-BLE-MESH panics on model send when node is unprovisioned */
     if (meshx_get_node_addr() == MESHX_ADDR_UNASSIGNED)
     {
-        MESHX_LOGW(MODULE_ID_MODEL_SERVER, "UVP Send: Node unprovisioned, dropping model send to 0x%04X", dst_addr);
+        MESHX_LOGW(MODULE_ID_MODEL_SERVER, "UVP Send: Node unprovisioned, dropping model send to 0x%04X", tx->dst_addr);
         MESHX_FREE(&buffer);
         return MESHX_INVALID_STATE;
     }
@@ -255,7 +245,7 @@ meshx_err_t meshx_uvp_send_on_subnet(void *p_model,
     }
 
     MESHX_LOGD(MODULE_ID_MODEL_SERVER, "UVP Sent -> NET: 0x%03x, DST: 0x%04x, TID: %d, EL: %d, TYPE: 0x%04x",
-               tx_net_idx, dst_addr, tid, el_idx, type_id);
+               tx_net_idx, tx->dst_addr, tid, el_idx, tx->type_id);
 
     return MESHX_SUCCESS;
 }
@@ -281,8 +271,16 @@ meshx_err_t meshx_uvp_send(void *p_model,
                            bool ack_req,
                            uint16_t app_idx)
 {
-    return meshx_uvp_send_on_subnet(p_model, meshx_get_net_key_id(), dst_addr, type_id,
-                                    payload, payload_len, ack_req, app_idx);
+    meshx_uvp_subnet_tx_t tx = {
+        .net_idx = meshx_get_net_key_id(),
+        .dst_addr = dst_addr,
+        .type_id = type_id,
+        .payload = payload,
+        .payload_len = payload_len,
+        .ack_req = ack_req,
+        .app_idx = app_idx,
+    };
+    return meshx_uvp_send_on_subnet(p_model, &tx);
 }
 
 /**

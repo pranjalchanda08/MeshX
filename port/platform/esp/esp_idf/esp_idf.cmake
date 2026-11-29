@@ -19,6 +19,10 @@ function(register_component SRC INC LIBS)
         REQUIRES ${LIBS}
         LDFRAGMENTS ${LDFRAGS}
     )
+
+    if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+        idf_build_set_property(LINK_OPTIONS "-Wl,--wrap=bt_mesh_pb_adv_recv" APPEND)
+    endif()
 endfunction()
 
 # -------------------------------

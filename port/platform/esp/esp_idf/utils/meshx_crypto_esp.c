@@ -259,6 +259,21 @@ cleanup:
 }
 
 /**
+ * @brief mbedTLS-compatible RNG callback adapter backed by hardware RNG.
+ *
+ * @param[in]  ctx  Unused RNG context pointer.
+ * @param[out] buf  Output buffer to fill with random bytes.
+ * @param[in]  len  Number of random bytes to generate.
+ * @return 0 on success.
+ */
+static int esp_mbedtls_rng(void *ctx, unsigned char *buf, size_t len)
+{
+    (void)ctx;
+    meshx_crypto_random_fill(buf, len);
+    return 0;
+}
+
+/**
  * @brief Compute ECDH shared secret over NIST P-256 curve.
  *
  * @param[in]  peer_public_key  64-byte peer public key (X || Y).
@@ -316,7 +331,7 @@ meshx_err_t meshx_crypto_p256_ecdh_compute(const meshx_p256_pubkey_t peer_public
     }
 
     /* Compute shared point P = d * Qp */
-    ret = mbedtls_ecp_mul(&grp, &P, &d, &Qp, NULL, NULL);
+    ret = mbedtls_ecp_mul(&grp, &P, &d, &Qp, esp_mbedtls_rng, NULL);
     if (ret != 0)
     {
         MESHX_LOGE(MODULE_ID_CRYPTO, "P-256 ECDH: ecp_mul failed (%d)", ret);
@@ -364,4 +379,31 @@ meshx_err_t meshx_crypto_random_fill(uint8_t *buf, size_t len)
     }
     esp_fill_random(buf, len);
     return MESHX_SUCCESS;
+}
+
+/**
+ * @brief Encrypt a single 16-byte block using AES-128-ECB via mbedTLS.
+ *
+ * @param[in]  key  16-byte AES-128 encryption key.
+ * @param[in]  in   16-byte plaintext input block.
+ * @param[out] out  16-byte ciphertext output block.
+ * @return MESHX_SUCCESS on success, MESHX_INVALID_ARG on NULL pointer, or MESHX_FAIL on failure.
+ */
+meshx_err_t meshx_crypto_aes_ecb_encrypt(const meshx_key_t key, const meshx_key_t in, meshx_key_t out)
+{
+    if (!key || !in || !out)
+    {
+        return MESHX_INVALID_ARG;
+    }
+
+    mbedtls_aes_context ctx;
+    mbedtls_aes_init(&ctx);
+    int ret = mbedtls_aes_setkey_enc(&ctx, key, 128);
+    if (ret == 0)
+    {
+        ret = mbedtls_aes_crypt_ecb(&ctx, MBEDTLS_AES_ENCRYPT, in, out);
+    }
+    mbedtls_aes_free(&ctx);
+
+    return (ret == 0) ? MESHX_SUCCESS : MESHX_FAIL;
 }

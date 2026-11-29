@@ -15,6 +15,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include "interface/utils/meshx_fal_interface.h"
+#include "interface/ble_mesh/meshx_ble_mesh_cmn_def.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -116,6 +117,18 @@ meshx_err_t meshx_crypto_aes_ccm_decrypt(const uint8_t *key,
                                         const uint8_t *ciphertext, size_t len,
                                         const uint8_t *tag, size_t tag_len,
                                         uint8_t *plaintext);
+
+/**
+ * @brief Encrypt a single 16-byte block using AES-128-ECB.
+ *
+ * @param[in]  key  16-byte AES-128 key.
+ * @param[in]  in   16-byte plaintext block.
+ * @param[out] out  16-byte ciphertext block.
+ * @return MESHX_SUCCESS on success, or error code.
+ */
+meshx_err_t meshx_crypto_aes_ecb_encrypt(const meshx_key_t key,
+                                         const meshx_key_t in,
+                                         meshx_key_t out);
 
 #ifdef __cplusplus
 }
