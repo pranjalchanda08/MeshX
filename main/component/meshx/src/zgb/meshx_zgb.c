@@ -55,6 +55,9 @@
 #define ZGB_PB_ADV_FCS_POLY  0x8DU
 #define ZGB_PB_ADV_FCS_XOR   0xC5U
 
+/* Beacon re-broadcast interval during commission window (5s) */
+#define ZGB_PB_ADV_BEACON_REPEAT_MS 5000U
+
 /* Forward declaration for PB-ADV RX callback (target-side provisionee responder) */
 static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi);
 
@@ -94,6 +97,7 @@ typedef struct {
     meshx_os_timer_t *listen_timer;
     meshx_os_timer_t *retry_timer;
     meshx_os_timer_t *boot_jitter_timer;
+    meshx_os_timer_t *beacon_repeat_timer;
     uint32_t          consecutive_suppressions;
     meshx_key_t       staged_net_key;
     meshx_key_t       staged_app_key;
@@ -159,6 +163,54 @@ static void zgb_retry_timer_cb(const meshx_os_timer_t *p_timer)
 
     /* Re-enter commission mode with fresh listen phase (ZGB-014 / ZGB-T12) */
     meshx_zgb_open_commission_window();
+}
+
+/**
+ * @brief Timer callback for periodic beacon re-broadcast during commission window.
+ *
+ * Re-advertises the Arbitration Beacon and PB-ADV unprovisioned beacon so that
+ * a provisioner can continuously discover this target throughout the commission
+ * window instead of only during the initial 400ms burst.
+ *
+ * @param[in] p_timer Pointer to timer instance.
+ */
+static void zgb_beacon_repeat_timer_cb(const meshx_os_timer_t *p_timer)
+{
+    MESHX_UNUSED(p_timer);
+
+    if (!s_zgb_ctx.commission_window_open || meshx_prov_srv_is_provisioned())
+    {
+        return;
+    }
+
+    meshx_uuid_t self_uuid;
+    if (meshx_get_device_uuid(&self_uuid) != MESHX_SUCCESS)
+    {
+        return;
+    }
+
+    /* Re-broadcast Arbitration Beacon */
+    uint8_t ab_packet[24];
+    ab_packet[0] = 0xE5;
+    ab_packet[1] = 0x02;
+    ab_packet[2] = MESHX_ZGB_AB_VERSION;
+    ab_packet[3] = MESHX_ZGB_AB_FLAG_ELIGIBLE | MESHX_ZGB_AB_FLAG_COMM;
+    memcpy(&ab_packet[4], self_uuid, 16);
+    memset(&ab_packet[20], 0, 4);
+    meshx_plat_ble_adv_mfg_data(ab_packet, sizeof(ab_packet));
+
+    /* Re-broadcast PB-ADV unprovisioned beacon */
+    uint8_t pb_adv_pkt[22];
+    pb_adv_pkt[0] = 0x00U;
+    pb_adv_pkt[1] = 0x00U;
+    pb_adv_pkt[2] = 0x00U;
+    pb_adv_pkt[3] = 0x00U;
+    pb_adv_pkt[4] = 0x00U;
+    pb_adv_pkt[5] = (uint8_t)((ZGB_PB_ADV_BEARER_LINK_OPEN << 2) | ZGB_PB_ADV_GPC_BEARER_CTL);
+    memcpy(&pb_adv_pkt[6], self_uuid, 16);
+    meshx_plat_ble_adv_pb_adv(pb_adv_pkt, sizeof(pb_adv_pkt));
+
+    MESHX_LOGD(MODULE_ID_COMMON, "ZGB: Re-broadcast PB-ADV beacons (commission window open)");
 }
 
 /**
@@ -295,6 +347,17 @@ meshx_err_t meshx_zgb_init(void)
         }
     }
 
+    /* Beacon re-broadcast timer for commission window */
+    err = meshx_os_timer_create("zgb_beacon",
+                                ZGB_PB_ADV_BEACON_REPEAT_MS,
+                                true,
+                                zgb_beacon_repeat_timer_cb,
+                                &s_zgb_ctx.beacon_repeat_timer);
+    if (err != MESHX_SUCCESS)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Failed to create beacon re-broadcast timer: %d", err);
+    }
+
     /* Register generic BLE manufacturer data observer via platform abstraction interface */
     meshx_plat_ble_register_mfg_data_cb(zgb_ble_mfg_data_observer);
 
@@ -412,6 +475,12 @@ meshx_err_t meshx_zgb_open_commission_window(void)
         meshx_plat_ble_adv_pb_adv(pb_adv_pkt, sizeof(pb_adv_pkt));
     }
 
+    /* Start periodic beacon re-broadcast timer for discovery throughout commission window */
+    if (s_zgb_ctx.beacon_repeat_timer != NULL)
+    {
+        meshx_os_timer_start(s_zgb_ctx.beacon_repeat_timer);
+    }
+
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Commission window opened (60s total, 10s listen)");
     return MESHX_SUCCESS;
 }
@@ -524,6 +593,10 @@ meshx_err_t meshx_zgb_perform_self_provision(void)
     {
         meshx_os_timer_stop(s_zgb_ctx.boot_jitter_timer);
     }
+    if (s_zgb_ctx.beacon_repeat_timer != NULL)
+    {
+        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+    }
 
     /* Emit completion events */
     mxcp_evt_prov_comp_t comp_evt;
@@ -567,6 +640,10 @@ meshx_err_t meshx_zgb_abort_commissioning(void)
     if (s_zgb_ctx.boot_jitter_timer != NULL)
     {
         meshx_os_timer_stop(s_zgb_ctx.boot_jitter_timer);
+    }
+    if (s_zgb_ctx.beacon_repeat_timer != NULL)
+    {
+        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
     }
 
     /* Purge staged key material */
@@ -678,6 +755,10 @@ meshx_err_t meshx_zgb_on_external_prov_start(void)
     {
         meshx_os_timer_stop(s_zgb_ctx.boot_jitter_timer);
     }
+    if (s_zgb_ctx.beacon_repeat_timer != NULL)
+    {
+        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+    }
     s_zgb_ctx.state = MESHX_ZGB_STATE_PROVISIONING;
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB Priority Guard: External provisioner arrived. State set to PROVISIONING.");
     return MESHX_SUCCESS;
@@ -702,6 +783,10 @@ meshx_err_t meshx_zgb_on_provision_complete(uint16_t assigned_addr)
     if (s_zgb_ctx.boot_jitter_timer != NULL)
     {
         meshx_os_timer_stop(s_zgb_ctx.boot_jitter_timer);
+    }
+    if (s_zgb_ctx.beacon_repeat_timer != NULL)
+    {
+        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
     }
     s_zgb_ctx.commission_window_open = false;
     s_zgb_ctx.state = MESHX_ZGB_STATE_PROVISIONED;
@@ -883,6 +968,11 @@ static void zgb_handle_ab_election_loss(void)
     if (s_zgb_ctx.commission_timer != NULL)
     {
         meshx_os_timer_stop(s_zgb_ctx.commission_timer);
+    }
+
+    if (s_zgb_ctx.beacon_repeat_timer != NULL)
+    {
+        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
     }
 
     /* Arm retry timer with exponential backoff (60s, 120s, 240s, 600s max) (ZGB-014 / ZGB-T12) */
