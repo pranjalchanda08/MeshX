@@ -26,7 +26,7 @@
  */
 meshx_err_t meshx_sem_create(meshx_sem_t *sem_handle)
 {
-    if (sem_handle == NULL)
+    if (sem_handle == NULL || sem_handle->max_count <= 0 || sem_handle->init_count < 0)
     {
         return MESHX_INVALID_ARG;
     }
