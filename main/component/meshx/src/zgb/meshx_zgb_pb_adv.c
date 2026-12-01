@@ -17,6 +17,7 @@
 #include "meshx_api.h"
 #include "meshx_common.h"
 #include "meshx_os_timer.h"
+#include "interface/rtos/meshx_sem.h"
 #include "meshx_subnet_types.h"
 #include <string.h>
 
@@ -40,6 +41,10 @@
  * @param[in] ms  Delay in milliseconds.
  */
 #define pb_adv_sleep_ms(ms) meshx_task_delay(ms)
+
+/* PB-ADV Timing constants */
+#define PB_ADV_LINK_OPEN_INTERVAL_MS 1000U
+#define PB_ADV_LINK_OPEN_TIMEOUT_MS 60000U
 
 /* PB-ADV Bearer Opcodes (GPC = 0x03) */
 #define PB_ADV_GPC_TRANS_START 0x00U
@@ -71,27 +76,6 @@
 #define PB_ADV_FCS_INIT 0xFFU
 #define PB_ADV_FCS_XOR  0xFFU
 #define PB_ADV_FCS_POLY 0xE0U
-
-/* PB-ADV Bearer Opcodes (GPC = 0x03) */
-#define PB_ADV_GPC_TRANS_START 0x00U
-#define PB_ADV_GPC_TRANS_ACK   0x01U
-#define PB_ADV_GPC_TRANS_CONT  0x02U
-#define PB_ADV_GPC_BEARER_CTL  0x03U
-
-#define PB_ADV_BEARER_LINK_OPEN  0x00U
-#define PB_ADV_BEARER_LINK_ACK   0x01U
-#define PB_ADV_BEARER_LINK_CLOSE 0x02U
-
-/* Provisioning PDU Types */
-#define PROV_PDU_INVITE       0x00U
-#define PROV_PDU_CAPABILITIES 0x01U
-#define PROV_PDU_START        0x02U
-#define PROV_PDU_PUB_KEY      0x03U
-#define PROV_PDU_CONFIRM      0x05U
-#define PROV_PDU_RANDOM       0x06U
-#define PROV_PDU_DATA         0x07U
-#define PROV_PDU_COMPLETE     0x08U
-#define PROV_PDU_FAILED       0x09U
 
 /* -------------------------------------------------------------------------- */
 /* AES-CMAC / s1 / k1 helpers (Mesh Profile 1.0.1 Section 3.8.2)              */
@@ -275,12 +259,17 @@ typedef struct {
     bool link_acked;            /**< Whether Link Ack has been received. */
     bool tx_acked;              /**< Whether the last transmitted PDU was TRANS-ACKed. */
     bool rx_ready;              /**< Whether a complete PDU has been received. */
+    meshx_sem_t link_open_sem;  /**< Semaphore for Link Open completion signaling. */
+    meshx_os_timer_t *link_open_timer;  /**< Periodic Link Open timer. */
+    uint32_t link_open_elapsed;  /**< Elapsed ms since Link Open started. */
+    meshx_err_t link_open_result;  /**< Link Open result code. */
     uint8_t rx_pdu[PB_ADV_RX_PDU_SIZE];         /**< Buffer for received Provisioning PDU data. */
     uint16_t rx_total_len;      /**< Total length of the received PDU. */
     uint8_t rx_fcs;             /**< FCS byte of the received PDU. */
     uint8_t rx_seg_n;           /**< Total number of segments in the received PDU. */
     uint8_t rx_seg_mask;        /**< Bitmask of received segments. */
     uint16_t rx_received_len;   /**< Total bytes received so far. */
+    meshx_uuid_t target_uuid;   /**< Target UUID for Link Open PDU. */
 } pb_adv_ctx_t;
 
 static pb_adv_ctx_t s_pb_ctx = {0};               /**< Active PB-ADV session context. */
@@ -317,18 +306,25 @@ static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
     uint8_t txn = data[4];
     uint8_t gpc = data[5] & 0x03U;
 
+    MESHX_LOGD(MODULE_ID, "PB-ADV RX: link=0x%08lx txn=%u gpc=%u len=%u rssi=%d",
+               (unsigned long)link_id, txn, gpc, len, rssi);
+
     if (gpc == PB_ADV_GPC_BEARER_CTL)
     {
         uint8_t opcode = (data[5] >> 2) & 0x3FU;
+        MESHX_LOGD(MODULE_ID, "PB-ADV RX: BearerCtl opcode=%u", opcode);
         if (opcode == PB_ADV_BEARER_LINK_ACK)
         {
             s_pb_ctx.link_acked = true;
+            MESHX_LOGI(MODULE_ID, "PB-ADV RX: Link Ack received for link=0x%08lx",
+                       (unsigned long)link_id);
         }
         return;
     }
 
     if (gpc == PB_ADV_GPC_TRANS_ACK)
     {
+        MESHX_LOGD(MODULE_ID, "PB-ADV RX: TransAck txn=%u (pending=%u)", txn, s_pb_ctx.tx_pending_txn);
         if (txn == s_pb_ctx.tx_pending_txn)
         {
             s_pb_ctx.tx_acked = true;
@@ -338,6 +334,9 @@ static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
 
     if (gpc == PB_ADV_GPC_TRANS_START && len >= 9U)
     {
+        MESHX_LOGD(MODULE_ID, "PB-ADV RX: TransStart txn=%u seg_n=%u total_len=%u fcs=0x%02x",
+                   txn, (data[5] >> 2) & 0x3FU,
+                   (unsigned)(((uint16_t)data[6] << 8) | data[7]), data[8]);
         if (s_pb_ctx.rx_ready && txn == s_pb_ctx.rx_txn)
         {
             return;
@@ -359,6 +358,8 @@ static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
                 if (pb_adv_fcs(s_pb_ctx.rx_pdu, s_pb_ctx.rx_total_len) == s_pb_ctx.rx_fcs)
                 {
                     s_pb_ctx.rx_ready = true;
+                    MESHX_LOGD(MODULE_ID, "PB-ADV RX: single-segment PDU ready type=0x%02x len=%u",
+                               s_pb_ctx.rx_pdu[0], s_pb_ctx.rx_total_len);
                 }
                 else
                 {
@@ -400,6 +401,9 @@ static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
     }
 }
 
+/* Forward declaration for the raw PB-ADV transmit helper. */
+static meshx_err_t pb_adv_send_raw(const uint8_t *pkt, uint16_t len);
+
 /**
  * @brief Transmit a raw PB-ADV packet via the platform BLE advertising interface.
  *
@@ -407,9 +411,14 @@ static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
  * @param[in] len  Length of @p pkt in bytes.
  * @return None.
  */
-static void pb_adv_send_raw(const uint8_t *pkt, uint16_t len)
+static meshx_err_t pb_adv_send_raw(const uint8_t *pkt, uint16_t len)
 {
-    meshx_plat_ble_adv_pb_adv(pkt, len);
+    meshx_err_t err = meshx_plat_ble_adv_pb_adv(pkt, len);
+    if (err != MESHX_SUCCESS)
+    {
+        MESHX_LOGE(MODULE_ID, "PB-ADV: adv TX failed len=%u err=%d", len, err);
+    }
+    return err;
 }
 
 /**
@@ -443,6 +452,9 @@ static meshx_err_t pb_adv_send_pdu(const uint8_t *pdu, uint16_t pdu_len, uint32_
     uint8_t txn = s_pb_ctx.tx_txn++;
     s_pb_ctx.tx_pending_txn = txn;
     s_pb_ctx.tx_acked = false;
+
+    MESHX_LOGD(MODULE_ID, "PB-ADV TX: pdu_type=0x%02x len=%u txn=%u timeout=%u ms",
+               (pdu_len > 0U) ? pdu[0] : 0xFFU, pdu_len, txn, timeout_ms);
 
     uint8_t seg_n = 0;
     if (pdu_len > 20U)
@@ -496,6 +508,11 @@ static meshx_err_t pb_adv_send_pdu(const uint8_t *pdu, uint16_t pdu_len, uint32_
         MESHX_LOGW(MODULE_ID, "PB-ADV: TX timeout pdu=0x%02x txn=%u",
                    (pdu_len > 0U) ? pdu[0] : PB_ADV_FCS_INIT, txn);
     }
+    else
+    {
+        MESHX_LOGD(MODULE_ID, "PB-ADV TX: pdu_type=0x%02x txn=%u ACKed",
+                   (pdu_len > 0U) ? pdu[0] : 0xFFU, txn);
+    }
     return s_pb_ctx.tx_acked ? MESHX_SUCCESS : MESHX_TIMEOUT;
 }
 
@@ -531,8 +548,12 @@ static meshx_err_t pb_adv_wait_pdu(uint8_t expected_type, uint8_t *out_buf,
             }
             if (pdu_type == expected_type)
             {
+                MESHX_LOGD(MODULE_ID, "PB-ADV RX: got expected pdu_type=0x%02x len=%u",
+                           pdu_type, len);
                 return MESHX_SUCCESS;
             }
+            MESHX_LOGD(MODULE_ID, "PB-ADV RX: unexpected pdu_type=0x%02x (expected=0x%02x), ignored",
+                       pdu_type, expected_type);
         }
         pb_adv_sleep_ms(20);
         elapsed += 20;
@@ -575,6 +596,7 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     }
 
     memset(&s_pb_ctx, 0, sizeof(s_pb_ctx));
+    memcpy(&s_pb_ctx.target_uuid, target_uuid, sizeof(s_pb_ctx.target_uuid));
     uint8_t rand_id[4] = {0};
     meshx_crypto_random_fill(rand_id, sizeof(rand_id));
     s_pb_ctx.link_id = ((uint32_t)rand_id[0] << 24) | ((uint32_t)rand_id[1] << 16) |
@@ -589,7 +611,7 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
                (unsigned long)s_pb_ctx.link_id, unicast_addr);
 
     /* 1. Link Open */
-    uint8_t open_pkt[22];
+    uint8_t open_pkt[PB_ADV_OPEN_PDU_SIZE];
     open_pkt[0] = MESHX_BE_BYTE(s_pb_ctx.link_id, 24);
     open_pkt[1] = MESHX_BE_BYTE(s_pb_ctx.link_id, 16);
     open_pkt[2] = MESHX_BE_BYTE(s_pb_ctx.link_id, 8);
@@ -598,19 +620,31 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     open_pkt[5] = (uint8_t)((PB_ADV_BEARER_LINK_OPEN << 2) | PB_ADV_GPC_BEARER_CTL);
     memcpy(&open_pkt[6], target_uuid, 16);
 
-    uint32_t elapsed = 0;
-    while (!s_pb_ctx.link_acked && elapsed < 5000U)
+    /* Retransmit Link Open until the target answers with Link Ack or the
+     * overall timeout expires. Driven inline so the flow does not depend on
+     * the OS timer / control-task path. */
+    s_pb_ctx.link_open_elapsed = 0U;
+    while (!s_pb_ctx.link_acked && s_pb_ctx.link_open_elapsed < PB_ADV_LINK_OPEN_TIMEOUT_MS)
     {
-        pb_adv_send_raw(open_pkt, sizeof(open_pkt));
-        pb_adv_sleep_ms(200);
-        elapsed += 200;
+        MESHX_LOGI(MODULE_ID, "PB-ADV: Link Open TX #%u link=0x%08lx target=%02x%02x%02x%02x",
+                   (unsigned)(s_pb_ctx.link_open_elapsed / PB_ADV_LINK_OPEN_INTERVAL_MS) + 1U,
+                   (unsigned long)s_pb_ctx.link_id,
+                   target_uuid[0], target_uuid[1], target_uuid[2], target_uuid[3]);
+        (void)pb_adv_send_raw(open_pkt, sizeof(open_pkt));
+
+        s_pb_ctx.link_open_elapsed += PB_ADV_LINK_OPEN_INTERVAL_MS;
+        pb_adv_sleep_ms(PB_ADV_LINK_OPEN_INTERVAL_MS);
     }
+
     if (!s_pb_ctx.link_acked)
     {
-        MESHX_LOGE(MODULE_ID, "PB-ADV: Link Open timeout");
+        MESHX_LOGE(MODULE_ID, "PB-ADV: Link Open timeout after %u ms", s_pb_ctx.link_open_elapsed);
         s_pb_ctx.active = false;
         return MESHX_TIMEOUT;
     }
+    MESHX_LOGI(MODULE_ID, "PB-ADV: Link Open succeeded after %u ms", s_pb_ctx.link_open_elapsed);
+
+    MESHX_LOGI(MODULE_ID, "PB-ADV: Link established, starting provisioning sequence");
 
     /* 2. Provisioning Invite */
     uint8_t invite[2] = {PROV_PDU_INVITE, 0x00U};
@@ -623,6 +657,8 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     if (err != MESHX_SUCCESS || rx_len < 12U) goto fail;
     static uint8_t caps[11];
     memcpy(caps, &rx_buf[1], 11);
+    MESHX_LOGI(MODULE_ID, "PB-ADV: Capabilities received (elements=%u, alg=0x%04x)",
+               rx_buf[1], (unsigned)(((uint16_t)rx_buf[5] << 8) | rx_buf[6]));
 
     /* 3. Provisioning Start (P-256, No OOB Public Key, No OOB Auth) */
     uint8_t start[6] = {PROV_PDU_START, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U};
@@ -647,6 +683,7 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     if (err != MESHX_SUCCESS || rx_len < 65U) goto fail;
     static meshx_p256_pubkey_t dev_pub;
     memcpy(dev_pub, &rx_buf[1], 64);
+    MESHX_LOGI(MODULE_ID, "PB-ADV: Device Public Key received, computing ECDH");
 
     static uint8_t ecdh_secret[32];
     memset(ecdh_secret, 0, sizeof(ecdh_secret));
@@ -689,6 +726,7 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     /* Save target's Confirmation; verify after we have target's Random */
     meshx_key_t conf_dev = {0};
     memcpy(conf_dev, &rx_buf[1], sizeof(conf_dev));
+    MESHX_LOGI(MODULE_ID, "PB-ADV: Device Confirmation received, sending Random");
 
     /* 6. Random */
     uint8_t rand_pdu[17];
@@ -714,6 +752,7 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
         err = MESHX_FAIL;
         goto fail;
     }
+    MESHX_LOGI(MODULE_ID, "PB-ADV: Confirmation verified, sending Provisioning Data");
 
     /* 7. Provisioning Data */
     uint8_t salt_in[48];
@@ -745,10 +784,10 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     uint8_t data_pdu[34];
     data_pdu[0] = PROV_PDU_DATA;
 
-    /* BLE Mesh Provisioning Data nonce: PDU type (1 byte) + session nonce (12 bytes) */
+    /* BLE Mesh Provisioning Data nonce = 13 bytes taken from the session nonce
+     * (k1(ECDH, salt, "prsn")[3..15]). No PDU-type prefix is added. */
     uint8_t ccm_nonce[13];
-    ccm_nonce[0] = PROV_PDU_DATA;
-    memcpy(&ccm_nonce[1], &session_nonce_full[4], 12);
+    memcpy(ccm_nonce, &session_nonce_full[3], sizeof(ccm_nonce));
 
     err = meshx_crypto_aes_ccm_encrypt(session_key, ccm_nonce, 13U,
                                        plain_data, sizeof(plain_data),
