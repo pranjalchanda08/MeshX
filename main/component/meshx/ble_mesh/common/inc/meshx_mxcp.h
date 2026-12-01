@@ -843,6 +843,15 @@ typedef struct {
     uint8_t      element_count;
 } MESHX_PACKED mxcp_cmd_zgb_absorb_t;
 
+/**
+ * @brief Status code carried in mxcp_evt_zgb_absorb_rsp_t.status while the
+ *        asynchronous absorption is still running.
+ *
+ * A value of MXCP_ABSORB_STATUS_RUNNING (0xFE) is emitted immediately after the
+ * request is accepted; the terminal result arrives in a second event.
+ */
+#define MXCP_ABSORB_STATUS_RUNNING 0xFEU
+
 typedef struct {
     uint8_t  status;
     uint16_t assigned_addr;

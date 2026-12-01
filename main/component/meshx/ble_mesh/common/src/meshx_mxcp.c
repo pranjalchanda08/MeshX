@@ -17,6 +17,7 @@
 #include "meshx_config.pb.h"
 #include "meshx_serial.h"
 #include "meshx_os_timer.h"
+#include "interface/rtos/meshx_task.h"
 #include "meshx_builder_api.h"
 #include "interface/crypto/meshx_crypto.h"
 #include "pairing/meshx_manifest.h"
@@ -1160,15 +1161,60 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_bootstrap_abort)
 }
 
 /**
+ * @brief Worker task state for asynchronous ZGB absorption.
+ *
+ * Only one absorption may run at a time. The request is copied into a static
+ * buffer so the MXCP RX task can return immediately after acknowledging.
+ */
+static meshx_task_t              s_absorb_task;
+static mxcp_cmd_zgb_absorb_t     s_absorb_req;
+static volatile bool             s_absorb_busy = false;
+
+/**
+ * @brief Body of the asynchronous ZGB absorption worker task.
+ *
+ * Runs the blocking PB-ADV provisioning sequence off the MXCP RX task and
+ * reports the terminal result through MXCP_EVT_ZGB_ABSORB_RSP.
+ *
+ * @param[in] arg Unused task argument.
+ */
+static void mxcp_zgb_absorb_worker(void *arg)
+{
+    MESHX_UNUSED(arg);
+
+    uint16_t assigned_addr = 0;
+    meshx_err_t err = meshx_zgb_absorb_case1_target(&s_absorb_req.target_uuid,
+                                                    s_absorb_req.trait_mask,
+                                                    s_absorb_req.element_count,
+                                                    &assigned_addr);
+
+    mxcp_evt_zgb_absorb_rsp_t rsp;
+    memset(&rsp, 0, sizeof(rsp));
+    rsp.status        = (uint8_t)err;
+    rsp.assigned_addr = assigned_addr;
+    mxcp_send_event(MXCP_EVT_ZGB_ABSORB_RSP, (const uint8_t *)&rsp, sizeof(rsp));
+
+    MESHX_LOGI(MODULE_ID_COMMON, "ZGB Absorb: worker finished status=%d addr=0x%04x",
+               err, assigned_addr);
+
+    s_absorb_busy = false;
+    (void)meshx_task_delete(&s_absorb_task);
+}
+
+/**
  * @brief Handle MXCP_CMD_ZGB_ABSORB (0x41).
  *
  * Absorbs an unprovisioned Case-1 target node from a provisioned Master (0x0001).
+ *
+ * The request is handed to a dedicated worker task so the MXCP RX task is not
+ * blocked for the duration of PB-ADV provisioning. Two events are emitted:
+ * MXCP_ABSORB_STATUS_RUNNING immediately, then the terminal result.
  *
  * @param[in] payload Pointer to mxcp_cmd_zgb_absorb_t containing target_uuid,
  *                    trait_mask, element_count.
  * @param[in] len     Length of payload in bytes.
  *
- * @return MESHX_SUCCESS on success, or error code on failure.
+ * @return MESHX_SUCCESS when the worker was started, or error code on failure.
  */
 MXCP_CMD_PROTO(mxcp_cmd_fn_zgb_absorb)
 {
@@ -1182,16 +1228,40 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_zgb_absorb)
         return MESHX_INVALID_ARG;
     }
 
-    const mxcp_cmd_zgb_absorb_t *cmd = (const mxcp_cmd_zgb_absorb_t *)payload;
-    uint16_t assigned_addr = 0;
-    meshx_err_t err = meshx_zgb_absorb_case1_target(&cmd->target_uuid,
-                                                    cmd->trait_mask,
-                                                    cmd->element_count,
-                                                    &assigned_addr);
-    rsp.status = (uint8_t)err;
-    rsp.assigned_addr = assigned_addr;
+    if (s_absorb_busy)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "ZGB Absorb: request rejected, absorption already running");
+        rsp.status = (uint8_t)MESHX_ERR_BUSY;
+        mxcp_send_event(MXCP_EVT_ZGB_ABSORB_RSP, (const uint8_t *)&rsp, sizeof(rsp));
+        return MESHX_ERR_BUSY;
+    }
+
+    memcpy(&s_absorb_req, payload, sizeof(s_absorb_req));
+    s_absorb_busy = true;
+
+    memset(&s_absorb_task, 0, sizeof(s_absorb_task));
+    s_absorb_task.task_name  = "zgb_absorb";
+    s_absorb_task.arg        = NULL;
+    s_absorb_task.stack_size = 8192;
+    s_absorb_task.priority   = 5;
+    s_absorb_task.task_cb    = mxcp_zgb_absorb_worker;
+
+    meshx_err_t err = meshx_task_create(&s_absorb_task);
+    if (err != MESHX_SUCCESS)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "ZGB Absorb: failed to start worker task (err=%d)", err);
+        s_absorb_busy = false;
+        rsp.status = (uint8_t)err;
+        mxcp_send_event(MXCP_EVT_ZGB_ABSORB_RSP, (const uint8_t *)&rsp, sizeof(rsp));
+        return err;
+    }
+
+    rsp.status = MXCP_ABSORB_STATUS_RUNNING;
     mxcp_send_event(MXCP_EVT_ZGB_ABSORB_RSP, (const uint8_t *)&rsp, sizeof(rsp));
-    return err;
+    MESHX_LOGI(MODULE_ID_COMMON, "ZGB Absorb: worker started uuid=%02x%02x%02x%02x..",
+               s_absorb_req.target_uuid[0], s_absorb_req.target_uuid[1],
+               s_absorb_req.target_uuid[2], s_absorb_req.target_uuid[3]);
+    return MESHX_SUCCESS;
 }
 
 /**
