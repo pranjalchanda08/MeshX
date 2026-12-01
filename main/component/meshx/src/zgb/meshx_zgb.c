@@ -52,8 +52,8 @@
 
 /* PB-ADV FCS constants */
 #define ZGB_PB_ADV_FCS_INIT  0xFFU
-#define ZGB_PB_ADV_FCS_POLY  0x8DU
-#define ZGB_PB_ADV_FCS_XOR   0xC5U
+#define ZGB_PB_ADV_FCS_POLY  0xE0U
+#define ZGB_PB_ADV_FCS_XOR   0xFFU
 
 /* Beacon re-broadcast interval during commission window (5s) */
 #define ZGB_PB_ADV_BEACON_REPEAT_MS 5000U
@@ -135,12 +135,16 @@ static void zgb_listen_timer_cb(const meshx_os_timer_t *p_timer)
     }
 
     /* No lower-UUID peer observed: win election and commit self-provisioning (ZGB-019 / ZGB-T22) */
+#if MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION
+    MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Auto self-provision disabled; staying unprovisioned as Case-1 absorb target.");
+#else
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Election won! Committing self-provisioning as 0x0001.");
     meshx_err_t err = meshx_zgb_perform_self_provision();
     if (err != MESHX_SUCCESS)
     {
         MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Election win commit failed (%d), rolling back", err);
     }
+#endif
 }
 
 /**
@@ -178,7 +182,7 @@ static void zgb_beacon_repeat_timer_cb(const meshx_os_timer_t *p_timer)
 {
     MESHX_UNUSED(p_timer);
 
-    if (!s_zgb_ctx.commission_window_open || meshx_prov_srv_is_provisioned())
+    if (meshx_prov_srv_is_provisioned())
     {
         return;
     }
@@ -210,7 +214,11 @@ static void zgb_beacon_repeat_timer_cb(const meshx_os_timer_t *p_timer)
     memcpy(&pb_adv_pkt[6], self_uuid, 16);
     meshx_plat_ble_adv_pb_adv(pb_adv_pkt, sizeof(pb_adv_pkt));
 
-    MESHX_LOGD(MODULE_ID_COMMON, "ZGB: Re-broadcast PB-ADV beacons (commission window open)");
+    static uint32_t s_beacon_tx_count = 0;
+    s_beacon_tx_count++;
+    MESHX_LOGD(MODULE_ID_COMMON, "ZGB: PB-ADV beacon TX #%lu uuid=%02x%02x%02x%02x.. (unprovisioned)",
+               (unsigned long)s_beacon_tx_count,
+               self_uuid[0], self_uuid[1], self_uuid[2], self_uuid[3]);
 }
 
 /**
@@ -238,7 +246,7 @@ static void zgb_boot_jitter_timer_cb(const meshx_os_timer_t *p_timer)
 {
     MESHX_UNUSED(p_timer);
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Post-boot 30s jitter timer expired.");
-#if !defined(MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION)
+#if !MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION
     if (!meshx_prov_srv_is_provisioned() && meshx_get_node_addr() == MESHX_ADDR_UNASSIGNED)
     {
         meshx_zgb_open_commission_window();
@@ -595,7 +603,15 @@ meshx_err_t meshx_zgb_perform_self_provision(void)
     }
     if (s_zgb_ctx.beacon_repeat_timer != NULL)
     {
-        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        /* Keep beaconing if still unprovisioned so target remains discoverable */
+        if (!meshx_prov_srv_is_provisioned())
+        {
+            meshx_os_timer_restart(s_zgb_ctx.beacon_repeat_timer);
+        }
+        else
+        {
+            meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        }
     }
 
     /* Emit completion events */
@@ -643,7 +659,15 @@ meshx_err_t meshx_zgb_abort_commissioning(void)
     }
     if (s_zgb_ctx.beacon_repeat_timer != NULL)
     {
-        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        /* Keep beaconing if still unprovisioned so target remains discoverable */
+        if (!meshx_prov_srv_is_provisioned())
+        {
+            meshx_os_timer_restart(s_zgb_ctx.beacon_repeat_timer);
+        }
+        else
+        {
+            meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        }
     }
 
     /* Purge staged key material */
@@ -757,7 +781,15 @@ meshx_err_t meshx_zgb_on_external_prov_start(void)
     }
     if (s_zgb_ctx.beacon_repeat_timer != NULL)
     {
-        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        /* Keep beaconing if still unprovisioned so target remains discoverable */
+        if (!meshx_prov_srv_is_provisioned())
+        {
+            meshx_os_timer_restart(s_zgb_ctx.beacon_repeat_timer);
+        }
+        else
+        {
+            meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        }
     }
     s_zgb_ctx.state = MESHX_ZGB_STATE_PROVISIONING;
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB Priority Guard: External provisioner arrived. State set to PROVISIONING.");
@@ -786,7 +818,15 @@ meshx_err_t meshx_zgb_on_provision_complete(uint16_t assigned_addr)
     }
     if (s_zgb_ctx.beacon_repeat_timer != NULL)
     {
-        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        /* Keep beaconing if still unprovisioned so target remains discoverable */
+        if (!meshx_prov_srv_is_provisioned())
+        {
+            meshx_os_timer_restart(s_zgb_ctx.beacon_repeat_timer);
+        }
+        else
+        {
+            meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        }
     }
     s_zgb_ctx.commission_window_open = false;
     s_zgb_ctx.state = MESHX_ZGB_STATE_PROVISIONED;
@@ -838,9 +878,16 @@ meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
     {
         return MESHX_INVALID_ARG;
     }
+
+    MESHX_LOGI(MODULE_ID_COMMON, "ZGB Absorb: request uuid=%02x%02x%02x%02x%02x%02x%02x%02x.. trait=0x%04X elems=%u",
+               (*target_uuid)[0], (*target_uuid)[1], (*target_uuid)[2], (*target_uuid)[3],
+               (*target_uuid)[4], (*target_uuid)[5], (*target_uuid)[6], (*target_uuid)[7],
+               trait_mask, element_count);
+
     if (!meshx_prov_srv_is_provisioned() || meshx_get_node_addr() != 0x0001)
     {
-        MESHX_LOGE(MODULE_ID_COMMON, "ZGB Absorb: Node must be provisioned Master (0x0001) to absorb targets");
+        MESHX_LOGE(MODULE_ID_COMMON, "ZGB Absorb: Node must be provisioned Master (0x0001) to absorb targets (prov=%d addr=0x%04X)",
+                   meshx_prov_srv_is_provisioned(), meshx_get_node_addr());
         return MESHX_INVALID_STATE;
     }
 
@@ -875,6 +922,8 @@ meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
         MESHX_LOGE(MODULE_ID_COMMON, "ZGB Absorb: Lease commit failed: %d", err);
         return err;
     }
+    MESHX_LOGI(MODULE_ID_COMMON, "ZGB Absorb: lease committed base=0x%04X lease=%lu, starting PB-ADV",
+               base_addr, (unsigned long)lease_id);
 
     /* 4. Provision target over PB-ADV and store derived DevKey into vault */
     uint8_t self_netkey[MESHX_KEY_LEN] = {0};
@@ -883,8 +932,14 @@ meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
     err = meshx_plat_net_key_get(net_idx, self_netkey);
     if (err == MESHX_SUCCESS)
     {
+        MESHX_LOGI(MODULE_ID_COMMON, "ZGB Absorb: netkey loaded (net_idx=0x%04X), invoking PB-ADV provision",
+                   net_idx);
         err = meshx_zgb_pb_adv_provision((const uint8_t *)target_uuid, self_netkey, net_idx, 0U, base_addr, target_dev_key);
         zgb_secure_zero(self_netkey, sizeof(self_netkey));
+    }
+    else
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "ZGB Absorb: netkey get failed net_idx=0x%04X err=%d", net_idx, err);
     }
     if (err != MESHX_SUCCESS)
     {
@@ -972,7 +1027,15 @@ static void zgb_handle_ab_election_loss(void)
 
     if (s_zgb_ctx.beacon_repeat_timer != NULL)
     {
-        meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        /* Keep beaconing if still unprovisioned so target remains discoverable */
+        if (!meshx_prov_srv_is_provisioned())
+        {
+            meshx_os_timer_restart(s_zgb_ctx.beacon_repeat_timer);
+        }
+        else
+        {
+            meshx_os_timer_stop(s_zgb_ctx.beacon_repeat_timer);
+        }
     }
 
     /* Arm retry timer with exponential backoff (60s, 120s, 240s, 600s max) (ZGB-014 / ZGB-T12) */
@@ -1154,8 +1217,10 @@ static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
         return;
     }
 
-    /* Only respond if we are an unprovisioned target in commission window */
-    if (!meshx_zgb_is_commissioning() || meshx_prov_srv_is_provisioned())
+    /* Respond whenever this node is still an unprovisioned Case-1 target.
+     * The 60s commission window only bounds self-founding; beaconing and
+     * PB-ADV absorption remain available until the node is provisioned. */
+    if (meshx_prov_srv_is_provisioned() || meshx_get_node_addr() != MESHX_ADDR_UNASSIGNED)
     {
         return;
     }
@@ -1186,95 +1251,20 @@ static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
         }
         memcpy(pdu_buf, &data[9], chunk);
 
-        if (seg_n == 0U)
+        if (seg_n == 0U && chunk == pdu_len)
         {
             if (zgb_pb_adv_fcs(pdu_buf, pdu_len) != fcs)
             {
                 MESHX_LOGW(MODULE_ID_COMMON, "ZGB: FCS mismatch on Provisioning PDU");
                 return;
             }
-
-            uint8_t pdu_type = pdu_buf[0];
-
-            /* Respond based on PDU type and current state */
-            if (pdu_type == 0x01U) /* PROV_PDU_INVITE */
-            {
-                /* Send Capabilities */
-                uint8_t caps_pdu[12];
-                caps_pdu[0] = 0x02U; /* PROV_PDU_CAPABILITIES */
-                caps_pdu[1] = 1;     /* 1 element */
-                memset(&caps_pdu[2], 0, 10);
-                meshx_plat_ble_adv_pb_adv(caps_pdu, sizeof(caps_pdu));
-                MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Sent PB-ADV Capabilities");
-            }
-            else if (pdu_type == 0x03U) /* PROV_PDU_START */
-            {
-                /* Generate P-256 keypair and send Public Key */
-                meshx_p256_pubkey_t our_pub;
-                meshx_p256_privkey_t our_priv;
-                memset(our_pub, 0, sizeof(our_pub));
-                memset(our_priv, 0, sizeof(our_priv));
-                meshx_err_t err = meshx_crypto_p256_keypair_gen(our_pub, our_priv);
-                if (err != MESHX_SUCCESS)
-                {
-                    MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Keypair gen failed: %d", (int)err);
-                    return;
-                }
-
-                uint8_t pub_pdu[65];
-                pub_pdu[0] = 0x04U; /* PROV_PDU_PUB_KEY */
-                memcpy(&pub_pdu[1], our_pub, 64);
-
-                /* Compute FCS */
-                uint8_t calc_fcs = ZGB_PB_ADV_FCS_INIT;
-                for (size_t i = 0; i < sizeof(pub_pdu); i++)
-                {
-                    calc_fcs ^= pub_pdu[i];
-                    for (int b = 0; b < 8; b++)
-                    {
-                        if (calc_fcs & 0x01U)
-                            calc_fcs = (uint8_t)((calc_fcs >> 1) ^ ZGB_PB_ADV_FCS_POLY);
-                        else
-                            calc_fcs >>= 1;
-                    }
-                }
-                calc_fcs ^= ZGB_PB_ADV_FCS_XOR;
-
-                /* Send Public Key as segmented TRANS_START/CONT */
-                uint8_t seg_n = 0;
-                if (sizeof(pub_pdu) > 20U)
-                    seg_n = (uint8_t)((sizeof(pub_pdu) - 20U + 22U) / 23U);
-
-                uint8_t pkt[29];
-                pkt[0] = (uint8_t)((link_id >> 24) & 0xFF);
-                pkt[1] = (uint8_t)((link_id >> 16) & 0xFF);
-                pkt[2] = (uint8_t)((link_id >> 8) & 0xFF);
-                pkt[3] = (uint8_t)(link_id & 0xFF);
-                pkt[4] = txn + 1;
-                pkt[5] = (uint8_t)((seg_n << 2) | ZGB_PB_ADV_GPC_TRANS_START);
-                pkt[6] = (uint8_t)((sizeof(pub_pdu) >> 8) & 0xFF);
-                pkt[7] = (uint8_t)(sizeof(pub_pdu) & 0xFF);
-                pkt[8] = calc_fcs;
-
-                /* First chunk */
-                uint16_t first_chunk = (sizeof(pub_pdu) > 20U) ? 20U : sizeof(pub_pdu);
-                memcpy(&pkt[9], pub_pdu, first_chunk);
-                meshx_plat_ble_adv_pb_adv(pkt, (uint16_t)(9U + first_chunk));
-
-                /* Continuation segments */
-                uint16_t offset = first_chunk;
-                for (uint8_t s = 1; s <= seg_n; s++)
-                {
-                    uint16_t rem = (uint16_t)(sizeof(pub_pdu) - offset);
-                    uint16_t chunk = (rem > 23U) ? 23U : rem;
-                    pkt[5] = (uint8_t)((s << 2) | ZGB_PB_ADV_GPC_TRANS_CONT);
-                    memcpy(&pkt[6], &pub_pdu[offset], chunk);
-                    meshx_plat_ble_adv_pb_adv(pkt, (uint16_t)(6U + chunk));
-                    offset = (uint16_t)(offset + chunk);
-                }
-                MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Sent PB-ADV Public Key");
-            }
+            MESHX_LOGD(MODULE_ID_COMMON, "ZGB: Provisioning PDU type=0x%02x len=%u (native provisionee)",
+                       pdu_buf[0], pdu_len);
         }
+
+        /* The Provisioning PDU conversation (Capabilities, Public Key, ...) is
+         * owned by the platform provisionee stack. This callback only keeps the
+         * PB-ADV link alive by acknowledging the transaction. */
         /* Send transaction ACK */
         uint8_t ack_pkt[6];
         ack_pkt[0] = (uint8_t)((link_id >> 24) & 0xFF);
