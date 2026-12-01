@@ -43,10 +43,26 @@
 #define CONFIG_MXSP_UART_RX_PIN 3
 #endif
 
+/* Default MXSP/MXCP routing target.
+ *
+ * When the console is the USB-Serial/JTAG CDC channel there is no separate
+ * host link on the board, so MXCP frames must share the console UART with the
+ * TLV log stream. Logs are framed as [0xADDE][len][...] and MXCP as
+ * [0xFE][len][type][payload][chk][0xEF], so both can coexist on one wire.
+ * Builds whose console is a real UART keep MXCP on its own UART.
+ */
+#ifndef MESHX_MXSP_USE_CONSOLE_DEFAULT
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+#define MESHX_MXSP_USE_CONSOLE_DEFAULT true
+#else
+#define MESHX_MXSP_USE_CONSOLE_DEFAULT false
+#endif
+#endif
+
 #include "interface/meshx_platform.h"
 #include "interface/rtos/meshx_sem.h"
 
-static bool g_mxsp_use_console = false;
+static bool g_mxsp_use_console = MESHX_MXSP_USE_CONSOLE_DEFAULT;
 static meshx_sem_t s_console_tx_sem = {
     .sem_name = "cons_tx_sem",
     .max_count = 1,
