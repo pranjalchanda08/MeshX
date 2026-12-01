@@ -642,9 +642,9 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_set_composition)
     }
 
     delay_ms = cmd->reboot_delay_ms ? cmd->reboot_delay_ms : MESHX_COMP_RESET_DEFAULT_DELAY_MS;
-    if (has_mutated && delay_ms < 500)
+    if (has_mutated && delay_ms < MESHX_COMP_RESET_MIN_DELAY_MS)
     {
-        delay_ms = 500;
+        delay_ms = MESHX_COMP_RESET_MIN_DELAY_MS;
     }
     rsp.status = MXCP_COMP_STATUS_SUCCESS;
     rsp.element_count = cmd->element_count;
@@ -1166,6 +1166,10 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_bootstrap_abort)
  * Only one absorption may run at a time. The request is copied into a static
  * buffer so the MXCP RX task can return immediately after acknowledging.
  */
+#define MXCP_ABSORB_TASK_NAME      "zgb_absorb"
+#define MXCP_ABSORB_TASK_STACK     8192U
+#define MXCP_ABSORB_TASK_PRIORITY  5
+
 static meshx_task_t              s_absorb_task;
 static mxcp_cmd_zgb_absorb_t     s_absorb_req;
 static volatile bool             s_absorb_busy = false;
@@ -1240,10 +1244,10 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_zgb_absorb)
     s_absorb_busy = true;
 
     memset(&s_absorb_task, 0, sizeof(s_absorb_task));
-    s_absorb_task.task_name  = "zgb_absorb";
+    s_absorb_task.task_name  = MXCP_ABSORB_TASK_NAME;
     s_absorb_task.arg        = NULL;
-    s_absorb_task.stack_size = 8192;
-    s_absorb_task.priority   = 5;
+    s_absorb_task.stack_size = MXCP_ABSORB_TASK_STACK;
+    s_absorb_task.priority   = MXCP_ABSORB_TASK_PRIORITY;
     s_absorb_task.task_cb    = mxcp_zgb_absorb_worker;
 
     meshx_err_t err = meshx_task_create(&s_absorb_task);

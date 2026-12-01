@@ -108,6 +108,9 @@
 #ifndef MESHX_COMP_RESET_DEFAULT_DELAY_MS
 #define MESHX_COMP_RESET_DEFAULT_DELAY_MS            CONFIG_MESHX_COMP_RESET_DEFAULT_DELAY_MS
 #endif
+#ifndef MESHX_COMP_RESET_MIN_DELAY_MS
+#define MESHX_COMP_RESET_MIN_DELAY_MS                500   /**< Floor for the reboot delay after a composition change */
+#endif
 
 #ifndef CONFIG_MESHX_KR_BURST_INITIAL_DELAY_MS
 #define CONFIG_MESHX_KR_BURST_INITIAL_DELAY_MS       2000  /**< Initial burst timer period for Key Rotation */

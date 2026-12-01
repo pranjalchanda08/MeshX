@@ -46,6 +46,23 @@
 #define PB_ADV_LINK_OPEN_INTERVAL_MS 1000U
 #define PB_ADV_LINK_OPEN_TIMEOUT_MS 60000U
 
+/* Inter-segment and acknowledgment polling intervals */
+#define PB_ADV_SEG_CONT_GAP_MS   80U   /* delay between continuation segments */
+#define PB_ADV_TX_ACK_POLL_MS    25U   /* TransAck poll period after last segment */
+#define PB_ADV_TX_ACK_POLL_COUNT 10U   /* TransAck polls per transmit attempt */
+#define PB_ADV_RX_ACK_GAP_MS     60U   /* settle time after sending TransAck */
+#define PB_ADV_RX_POLL_MS        20U   /* Provisioning PDU receive poll period */
+
+/* Per-PDU transaction timeouts */
+#define PB_ADV_INVITE_TIMEOUT_MS     3000U
+#define PB_ADV_START_TIMEOUT_MS      3000U
+#define PB_ADV_PUB_KEY_TX_TIMEOUT_MS 4000U
+#define PB_ADV_PUB_KEY_RX_TIMEOUT_MS 4000U
+#define PB_ADV_CONFIRM_TIMEOUT_MS    3000U
+#define PB_ADV_RANDOM_TIMEOUT_MS     3000U
+#define PB_ADV_DATA_TIMEOUT_MS       4000U
+#define PB_ADV_COMPLETE_TIMEOUT_MS   5000U
+
 /* PB-ADV Bearer Opcodes (GPC = 0x03) */
 #define PB_ADV_GPC_TRANS_START 0x00U
 #define PB_ADV_GPC_TRANS_ACK   0x01U
@@ -486,8 +503,8 @@ static meshx_err_t pb_adv_send_pdu(const uint8_t *pdu, uint16_t pdu_len, uint32_
         uint16_t offset = first_chunk;
         for (uint8_t s = 1; s <= seg_n; s++)
         {
-            pb_adv_sleep_ms(80);
-            elapsed += 80;
+            pb_adv_sleep_ms(PB_ADV_SEG_CONT_GAP_MS);
+            elapsed += PB_ADV_SEG_CONT_GAP_MS;
             uint16_t rem = (uint16_t)(pdu_len - offset);
             uint16_t chunk = (rem > 23U) ? 23U : rem;
             pkt[5] = (uint8_t)((s << 2) | PB_ADV_GPC_TRANS_CONT);
@@ -496,10 +513,10 @@ static meshx_err_t pb_adv_send_pdu(const uint8_t *pdu, uint16_t pdu_len, uint32_
             offset = (uint16_t)(offset + chunk);
         }
 
-        for (int w = 0; w < 10 && !s_pb_ctx.tx_acked; w++)
+        for (int w = 0; w < PB_ADV_TX_ACK_POLL_COUNT && !s_pb_ctx.tx_acked; w++)
         {
-            pb_adv_sleep_ms(25);
-            elapsed += 25;
+            pb_adv_sleep_ms(PB_ADV_TX_ACK_POLL_MS);
+            elapsed += PB_ADV_TX_ACK_POLL_MS;
         }
     }
 
@@ -534,7 +551,7 @@ static meshx_err_t pb_adv_wait_pdu(uint8_t expected_type, uint8_t *out_buf,
         if (s_pb_ctx.rx_ready)
         {
             pb_adv_send_ack(s_pb_ctx.rx_txn);
-            pb_adv_sleep_ms(60);
+            pb_adv_sleep_ms(PB_ADV_RX_ACK_GAP_MS);
             uint16_t len = s_pb_ctx.rx_total_len;
             uint8_t pdu_type = s_pb_ctx.rx_pdu[0];
             memcpy(out_buf, s_pb_ctx.rx_pdu, len);
@@ -555,8 +572,8 @@ static meshx_err_t pb_adv_wait_pdu(uint8_t expected_type, uint8_t *out_buf,
             MESHX_LOGD(MODULE_ID, "PB-ADV RX: unexpected pdu_type=0x%02x (expected=0x%02x), ignored",
                        pdu_type, expected_type);
         }
-        pb_adv_sleep_ms(20);
-        elapsed += 20;
+        pb_adv_sleep_ms(PB_ADV_RX_POLL_MS);
+        elapsed += PB_ADV_RX_POLL_MS;
     }
     MESHX_LOGW(MODULE_ID, "PB-ADV: RX timeout expected=0x%02x", expected_type);
     return MESHX_TIMEOUT;
@@ -648,12 +665,12 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
 
     /* 2. Provisioning Invite */
     uint8_t invite[2] = {PROV_PDU_INVITE, 0x00U};
-    meshx_err_t err = pb_adv_send_pdu(invite, sizeof(invite), 3000U);
+    meshx_err_t err = pb_adv_send_pdu(invite, sizeof(invite), PB_ADV_INVITE_TIMEOUT_MS);
     if (err != MESHX_SUCCESS) goto fail;
 
     static uint8_t rx_buf[80];
     uint16_t rx_len = 0;
-    err = pb_adv_wait_pdu(PROV_PDU_CAPABILITIES, rx_buf, &rx_len, 3000U);
+    err = pb_adv_wait_pdu(PROV_PDU_CAPABILITIES, rx_buf, &rx_len, PB_ADV_INVITE_TIMEOUT_MS);
     if (err != MESHX_SUCCESS || rx_len < 12U) goto fail;
     static uint8_t caps[11];
     memcpy(caps, &rx_buf[1], 11);
@@ -662,7 +679,7 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
 
     /* 3. Provisioning Start (P-256, No OOB Public Key, No OOB Auth) */
     uint8_t start[6] = {PROV_PDU_START, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U};
-    err = pb_adv_send_pdu(start, sizeof(start), 3000U);
+    err = pb_adv_send_pdu(start, sizeof(start), PB_ADV_START_TIMEOUT_MS);
     if (err != MESHX_SUCCESS) goto fail;
 
     /* 4. Provisioning Public Key (P-256 ECDH) */
@@ -676,10 +693,10 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     static uint8_t pub_pdu[65];
     pub_pdu[0] = PROV_PDU_PUB_KEY;
     memcpy(&pub_pdu[1], our_pub, 64);
-    err = pb_adv_send_pdu(pub_pdu, sizeof(pub_pdu), 4000U);
+    err = pb_adv_send_pdu(pub_pdu, sizeof(pub_pdu), PB_ADV_PUB_KEY_TX_TIMEOUT_MS);
     if (err != MESHX_SUCCESS) goto fail;
 
-    err = pb_adv_wait_pdu(PROV_PDU_PUB_KEY, rx_buf, &rx_len, 4000U);
+    err = pb_adv_wait_pdu(PROV_PDU_PUB_KEY, rx_buf, &rx_len, PB_ADV_PUB_KEY_RX_TIMEOUT_MS);
     if (err != MESHX_SUCCESS || rx_len < 65U) goto fail;
     static meshx_p256_pubkey_t dev_pub;
     memcpy(dev_pub, &rx_buf[1], 64);
@@ -717,10 +734,10 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     uint8_t conf_pdu[17];
     conf_pdu[0] = PROV_PDU_CONFIRM;
     memcpy(&conf_pdu[1], conf_prov, sizeof(conf_prov));
-    err = pb_adv_send_pdu(conf_pdu, sizeof(conf_pdu), 3000U);
+    err = pb_adv_send_pdu(conf_pdu, sizeof(conf_pdu), PB_ADV_CONFIRM_TIMEOUT_MS);
     if (err != MESHX_SUCCESS) goto fail;
 
-    err = pb_adv_wait_pdu(PROV_PDU_CONFIRM, rx_buf, &rx_len, 3000U);
+    err = pb_adv_wait_pdu(PROV_PDU_CONFIRM, rx_buf, &rx_len, PB_ADV_CONFIRM_TIMEOUT_MS);
     if (err != MESHX_SUCCESS || rx_len < 17U) goto fail;
 
     /* Save target's Confirmation; verify after we have target's Random */
@@ -732,10 +749,10 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
     uint8_t rand_pdu[17];
     rand_pdu[0] = PROV_PDU_RANDOM;
     memcpy(&rand_pdu[1], rand_prov, sizeof(rand_prov));
-    err = pb_adv_send_pdu(rand_pdu, sizeof(rand_pdu), 3000U);
+    err = pb_adv_send_pdu(rand_pdu, sizeof(rand_pdu), PB_ADV_RANDOM_TIMEOUT_MS);
     if (err != MESHX_SUCCESS) goto fail;
 
-    err = pb_adv_wait_pdu(PROV_PDU_RANDOM, rx_buf, &rx_len, 3000U);
+    err = pb_adv_wait_pdu(PROV_PDU_RANDOM, rx_buf, &rx_len, PB_ADV_RANDOM_TIMEOUT_MS);
     if (err != MESHX_SUCCESS || rx_len < 17U) goto fail;
     meshx_key_t rand_dev = {0};
     memcpy(rand_dev, &rx_buf[1], sizeof(rand_dev));
@@ -794,10 +811,10 @@ meshx_err_t meshx_zgb_pb_adv_provision(const meshx_uuid_t target_uuid,
                                        &data_pdu[1], &data_pdu[26], 8U);
     if (err != MESHX_SUCCESS) goto fail;
 
-    err = pb_adv_send_pdu(data_pdu, sizeof(data_pdu), 4000U);
+    err = pb_adv_send_pdu(data_pdu, sizeof(data_pdu), PB_ADV_DATA_TIMEOUT_MS);
     if (err != MESHX_SUCCESS) goto fail;
 
-    err = pb_adv_wait_pdu(PROV_PDU_COMPLETE, rx_buf, &rx_len, 5000U);
+    err = pb_adv_wait_pdu(PROV_PDU_COMPLETE, rx_buf, &rx_len, PB_ADV_COMPLETE_TIMEOUT_MS);
     if (err != MESHX_SUCCESS) goto fail;
 
     MESHX_LOGI(MODULE_ID, "PB-ADV: Provisioning Complete for addr=0x%04x!", unicast_addr);
