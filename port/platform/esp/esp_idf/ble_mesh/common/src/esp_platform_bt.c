@@ -272,6 +272,19 @@ meshx_err_t meshx_plat_ble_adv_pb_adv(const uint8_t *pb_adv_data, uint16_t len)
     {
         MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: start_ble_adv err=%d len=%u", (int)err, (unsigned int)len);
     }
+    /* Advertising pauses scanning on the shared radio. Restart scanning so
+     * PB-ADV replies (Link Ack, TransAck, Capabilities, ...) can be received
+     * between retransmissions. */
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+    esp_ble_mesh_ble_scan_param_t scan_param = {
+        .duration = 0,
+    };
+    esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
+    if (scan_err != ESP_OK)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: restart scan err=%d", (int)scan_err);
+    }
+#endif
     return (err == ESP_OK) ? MESHX_SUCCESS : MESHX_FAIL;
 #else
     (void)pb_adv_data;
@@ -298,14 +311,31 @@ meshx_err_t meshx_plat_ble_register_pb_adv_cb(esp_plat_pb_adv_cb_t cb)
         esp_err_t err = esp_ble_mesh_register_ble_callback(esp_plat_ble_mesh_ble_cb);
         if (err == ESP_OK)
         {
-            esp_ble_mesh_ble_scan_param_t scan_param = {
-                .duration = 0,
-            };
-            esp_ble_mesh_start_ble_scanning(&scan_param);
             s_esp_gap_cb_registered = true;
+        }
+        else
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_register_ble_callback failed: %d", err);
         }
 #endif
     }
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+    /* (Re)start BLE scanning so PB-ADV PDUs can be received on every
+     * registration. Scanning may have silently stopped after a prior
+     * advertising burst, so always kick it again here. */
+    esp_ble_mesh_ble_scan_param_t scan_param = {
+        .duration = 0,
+    };
+    esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
+    if (scan_err != ESP_OK)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+    }
+    else
+    {
+        MESHX_LOGD(MODULE_ID_COMMON, "BLE scanning (re)started for PB-ADV RX");
+    }
+#endif
     return MESHX_SUCCESS;
 }
 
@@ -673,6 +703,19 @@ meshx_err_t meshx_plat_ble_adv_pb_adv(const uint8_t *pb_adv_data, uint16_t len)
     {
         MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: start_ble_adv err=%d len=%u", (int)err, (unsigned int)len);
     }
+    /* Advertising pauses scanning on the shared radio. Restart scanning so
+     * PB-ADV replies (Link Ack, TransAck, Capabilities, ...) can be received
+     * between retransmissions. */
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+    esp_ble_mesh_ble_scan_param_t scan_param = {
+        .duration = 0,
+    };
+    esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
+    if (scan_err != ESP_OK)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: restart scan err=%d", (int)scan_err);
+    }
+#endif
     return (err == ESP_OK) ? MESHX_SUCCESS : MESHX_FAIL;
 #else
     (void)pb_adv_data;
@@ -699,14 +742,31 @@ meshx_err_t meshx_plat_ble_register_pb_adv_cb(esp_plat_pb_adv_cb_t cb)
         esp_err_t err = esp_ble_mesh_register_ble_callback(esp_plat_ble_mesh_ble_cb);
         if (err == ESP_OK)
         {
-            esp_ble_mesh_ble_scan_param_t scan_param = {
-                .duration = 0,
-            };
-            esp_ble_mesh_start_ble_scanning(&scan_param);
             s_esp_gap_cb_registered = true;
+        }
+        else
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_register_ble_callback failed: %d", err);
         }
 #endif
     }
+#ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+    /* (Re)start BLE scanning so PB-ADV PDUs can be received on every
+     * registration. Scanning may have silently stopped after a prior
+     * advertising burst, so always kick it again here. */
+    esp_ble_mesh_ble_scan_param_t scan_param = {
+        .duration = 0,
+    };
+    esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
+    if (scan_err != ESP_OK)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+    }
+    else
+    {
+        MESHX_LOGD(MODULE_ID_COMMON, "BLE scanning (re)started for PB-ADV RX");
+    }
+#endif
     return MESHX_SUCCESS;
 }
 
