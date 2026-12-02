@@ -498,6 +498,8 @@ static meshx_err_t pb_adv_send_pdu(const uint8_t *pdu, uint16_t pdu_len, uint32_
         uint16_t first_chunk = (pdu_len > 20U) ? 20U : pdu_len;
         memcpy(&pkt[9], pdu, first_chunk);
         pb_adv_send_raw(pkt, (uint16_t)(9U + first_chunk));
+        MESHX_LOGD(MODULE_ID, "PB-ADV TX seg: txn=%u seg=%u/%u len=%u off=0/%u",
+                   txn, 0U, seg_n, (unsigned int)(9U + first_chunk), pdu_len);
 
         /* Send Continuation segments */
         uint16_t offset = first_chunk;
@@ -510,6 +512,8 @@ static meshx_err_t pb_adv_send_pdu(const uint8_t *pdu, uint16_t pdu_len, uint32_
             pkt[5] = (uint8_t)((s << 2) | PB_ADV_GPC_TRANS_CONT);
             memcpy(&pkt[6], &pdu[offset], chunk);
             pb_adv_send_raw(pkt, (uint16_t)(6U + chunk));
+            MESHX_LOGD(MODULE_ID, "PB-ADV TX seg: txn=%u seg=%u/%u len=%u off=%u/%u",
+                       txn, s, seg_n, (unsigned int)(6U + chunk), offset, pdu_len);
             offset = (uint16_t)(offset + chunk);
         }
 

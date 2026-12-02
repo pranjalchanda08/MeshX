@@ -204,6 +204,13 @@ set(INC_FILES
 if(ENABLE_TESTS AND PLATFORM_TEST_SUPPORTED)
     # Set the compile definition for complete project
     add_definitions(-DCONFIG_ENABLE_UNIT_TEST=1)
+    if(COMMAND zephyr_compile_definitions)
+        # add_definitions() only reaches targets created in this directory, and
+        # the Zephyr application target is created by find_package(Zephyr) at the
+        # top level. Without this the unit test console is compiled out on
+        # Zephyr, so no shell reads the console and MXCP can never be routed.
+        zephyr_compile_definitions(CONFIG_ENABLE_UNIT_TEST=1)
+    endif()
     include_directories("${CMAKE_SOURCE_DIR}/main/component/unit_test/inc")
 
     # Collect all unit test source files

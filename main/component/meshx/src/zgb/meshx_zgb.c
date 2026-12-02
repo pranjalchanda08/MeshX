@@ -1232,6 +1232,9 @@ static void zgb_pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
     uint8_t txn = data[4];
     uint8_t gpc = data[5] & 0x03U;
 
+    MESHX_LOGD(MODULE_ID_COMMON, "ZGB: PB-ADV RX txn=%u gpc=%u sar=%u len=%u",
+               txn, gpc, (unsigned int)((data[5] >> 2) & 0x3FU), len);
+
     /* Transaction-level PDUs (Invite, Start, Confirm, Random, Data) */
     if (gpc == ZGB_PB_ADV_GPC_TRANS_START)
     {
