@@ -18,6 +18,7 @@
 #include <meshx_uvp_model.hpp>
 #include <variants/meshx_uvp_element.hpp>
 #include <meshx_c_header.h>
+#include <pairing/meshx_compat_matrix.h>
 
 #include <map>
 
@@ -419,6 +420,16 @@ static meshx_err_t uvp_txcm_timeout_cb(dev_struct_t *pdev,
 extern "C" meshx_err_t meshx_uvp_dispatcher_init(void)
 {
     MESHX_LOGI(MODULE_ID_COMMON, "Initializing Unified UVP Dispatcher and registering modular handlers");
+
+#if CONFIG_ENABLE_UNIT_TEST
+    /* Register compat matrix unit test callback */
+    meshx_err_t cm_err = meshx_compat_matrix_init();
+    if (cm_err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "Compat matrix unit test init failed: (%d)", cm_err);
+        return cm_err;
+    }
+#endif /* CONFIG_ENABLE_UNIT_TEST */
 
     /* Register all modular UVP opcode handlers */
     meshx_uvp_register_kr_handlers();

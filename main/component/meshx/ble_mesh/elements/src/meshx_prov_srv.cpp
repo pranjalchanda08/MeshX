@@ -127,11 +127,29 @@ static void meshx_arm_oob_watchdog(void)
     }
 }
 
-static void meshx_disarm_oob_watchdog(void)
+/**
+ * @brief Disarm the 30-second OOB authentication watchdog.
+ *
+ * ZGB absorb uses PB-ADV, not OOB input. When an external provisioner
+ * arrives via Link Open, the provisioning server arms a 30s OOB watchdog
+ * that aborts provisioning if no OOB input arrives. Since ZGB absorb does
+ * not use OOB, this watchdog must be disarmed to prevent it from killing
+ * the absorb exchange mid-sequence.
+ *
+ * @return MESHX_SUCCESS on success, MESHX_ERR_NOT_INIT if watchdog was
+ *         never armed, or the error from meshx_os_timer_stop().
+ */
+meshx_err_t meshx_prov_disarm_oob_watchdog(void)
 {
-    if (g_oob_watchdog_timer != NULL) {
-        meshx_os_timer_stop(g_oob_watchdog_timer);
+    if (g_oob_watchdog_timer == NULL) {
+        return MESHX_ERR_NOT_INIT;  /* watchdog never armed */
     }
+    meshx_err_t err = meshx_os_timer_stop(g_oob_watchdog_timer);
+    if (err != MESHX_SUCCESS) {
+        MESHX_LOGE(MODULE_ID_COMMON, "OOB watchdog disarm failed: %d", err);
+        return err;
+    }
+    return MESHX_SUCCESS;
 }
 
 /*
@@ -258,7 +276,11 @@ static meshx_err_t meshx_prov_control_task_handler(dev_struct_t *pdev, control_t
     {
         case CONTROL_TASK_MSG_EVT_PROVISION_STOP:
         {
-            meshx_disarm_oob_watchdog();
+            meshx_err_t disarm_err = meshx_prov_disarm_oob_watchdog();
+            if (disarm_err != MESHX_SUCCESS)
+            {
+                MESHX_LOGW(MODULE_ID_COMMON, "OOB watchdog disarm failed during PROVISION_STOP: %d", disarm_err);
+            }
 
             /* ZGB-T02 / ZGB-005: Capability Integrity Validation.
              * Validate unprovisioned beacon trait mask against actual composition element count
@@ -387,7 +409,11 @@ static meshx_err_t meshx_prov_control_task_handler(dev_struct_t *pdev, control_t
         case CONTROL_TASK_MSG_EVT_IDENTIFY_STOP:
         {
             MESHX_LOGI(MODULE_ID_COMMON, "Identify Stop / Link Close");
-            meshx_disarm_oob_watchdog();
+            meshx_err_t disarm_err = meshx_prov_disarm_oob_watchdog();
+            if (disarm_err != MESHX_SUCCESS)
+            {
+                MESHX_LOGW(MODULE_ID_COMMON, "OOB watchdog disarm failed during IDENTIFY_STOP: %d", disarm_err);
+            }
 
             /* Emit MXCP_EVT_PROV_LINK_CLOSE to Host MCU */
             mxcp_evt_prov_link_close_t close_evt;
@@ -404,10 +430,16 @@ static meshx_err_t meshx_prov_control_task_handler(dev_struct_t *pdev, control_t
             break;
         }
         case CONTROL_TASK_MSG_EVT_NODE_RESET:
-            meshx_disarm_oob_watchdog();
+        {
+            meshx_err_t disarm_err = meshx_prov_disarm_oob_watchdog();
+            if (disarm_err != MESHX_SUCCESS)
+            {
+                MESHX_LOGW(MODULE_ID_COMMON, "OOB watchdog disarm failed during NODE_RESET: %d", disarm_err);
+            }
             MESHX_LOGW(MODULE_ID_COMMON, "Node Reset Event");
             meshx_handle_node_reset(pdev);
             break;
+        }
         case CONTROL_TASK_MSG_EVT_SET_NAME_COMP:
         case CONTROL_TASK_MSG_EVT_EN_NODE_PROV:
         case CONTROL_TASK_MSG_EVT_PROV_REG_COMP:

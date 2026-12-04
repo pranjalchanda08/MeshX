@@ -38,6 +38,7 @@
 #if CONFIG_MESHX_ISLAND_SUBNET_COEXISTENCE
 #include "meshx_island_subnet_coex.h"
 #endif /* CONFIG_MESHX_ISLAND_SUBNET_COEXISTENCE */
+#include "unit_test.h"
 
 /* UVP Management Virtual Address */
 #ifndef MESHX_MGMT_VIRTUAL_ADDR
@@ -75,9 +76,31 @@ extern void meshx_platform_serial_write(const uint8_t *data, uint16_t len);
 
 #if CONFIG_ENABLE_UVP_PROVISIONER
 static mxcp_kr_context_t s_kr_ctx;
+
+#if CONFIG_ENABLE_UNIT_TEST
+static meshx_err_t meshx_mxcp_unit_test_cb_handler(int cmd_id, int argc, char **argv);
+
+/**
+ * @brief Initialize MXCP unit test callback registration.
+ *
+ * Called from meshx_serial_init() during system startup.
+ *
+ * @return MESHX_SUCCESS on success.
+ */
+meshx_err_t meshx_mxcp_unit_test_init(void)
+{
+    meshx_err_t err = register_unit_test(MODULE_ID_TXCM, &meshx_mxcp_unit_test_cb_handler);
+    if (err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "MXCP unit_test reg failed: (%d)", err);
+        return err;
+    }
+    return MESHX_SUCCESS;
+}
+#endif /* CONFIG_ENABLE_UNIT_TEST */
+#endif /* CONFIG_ENABLE_UVP_PROVISIONER */
 static meshx_os_timer_t *s_kr_burst_timer = NULL;
 static meshx_os_timer_t *s_kr_overlap_timer = NULL;
-#endif /* CONFIG_ENABLE_UVP_PROVISIONER */
 
 /*
  * @brief Forward declarations for MXCP command handler functions.
@@ -2672,3 +2695,66 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_subnet_commission_pair)
 }
 
 #endif /* CONFIG_MESHX_ISLAND_SUBNET_COEXISTENCE */
+
+#if CONFIG_ENABLE_UNIT_TEST && CONFIG_ENABLE_UVP_PROVISIONER
+/**
+ * @brief Unit test callback for the MXCP module.
+ *
+ * cmd_id MXCP_UT_CMD_FRAME_CONSTANTS: MXCP SOF/EOF constants verification
+ * cmd_id MXCP_UT_CMD_TYPE_ID: MXCP_TYPE_ID macro extraction
+ * cmd_id MXCP_UT_CMD_FRAME_SIZE: MXCP frame size bounds
+ */
+static meshx_err_t meshx_mxcp_unit_test_cb_handler(int cmd_id, int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+
+    switch (cmd_id)
+    {
+        case MXCP_UT_CMD_FRAME_CONSTANTS:
+        {
+            /* Verify frame constants */
+            if (MXCP_SOF != 0xFE || MXCP_EOF != 0xEF)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "MXCP UT1 FAIL: SOF=0x%02X EOF=0x%02X", MXCP_SOF, MXCP_EOF);
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "MXCP UT1 PASS: frame constants verified");
+            break;
+        }
+        case MXCP_UT_CMD_TYPE_ID:
+        {
+            /* Verify MXCP_TYPE_ID extracts lower 7 bits (direction is bit 7) */
+            uint8_t type_cmd = MXCP_MAKE_TYPE(MXCP_TYPE_DIR_CMD, MXCP_UT_CMD_ID_TEST);
+            uint8_t type_evt = MXCP_MAKE_TYPE(MXCP_TYPE_DIR_EVT, MXCP_UT_EVT_ID_TEST);
+            if (MXCP_TYPE_ID(type_cmd) != MXCP_UT_CMD_ID_TEST || MXCP_TYPE_ID(type_evt) != MXCP_UT_EVT_ID_TEST)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "MXCP UT2 FAIL: type_id extraction");
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "MXCP UT2 PASS: TYPE_ID macro verified");
+            break;
+        }
+        case MXCP_UT_CMD_FRAME_SIZE:
+        {
+            /* Verify frame size bounds */
+            if (MXCP_FRAME_MAX_SIZE < MXCP_FRAME_HDR_SIZE + MXCP_FRAME_TRAILER_SIZE)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "MXCP UT3 FAIL: frame size bounds");
+                return MESHX_FAIL;
+            }
+            if (MXCP_PAYLOAD_MAX_SIZE != 255)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "MXCP UT3 FAIL: payload max size");
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "MXCP UT3 PASS: frame size bounds verified");
+            break;
+        }
+        default:
+            MESHX_LOGE(MODULE_ID_COMMON, "MXCP UT: Unknown cmd_id %d", cmd_id);
+            return MESHX_NOT_FOUND;
+    }
+    return MESHX_SUCCESS;
+}
+#endif /* CONFIG_ENABLE_UNIT_TEST && CONFIG_ENABLE_UVP_PROVISIONER */
