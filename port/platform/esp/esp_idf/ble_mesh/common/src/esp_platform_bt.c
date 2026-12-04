@@ -276,13 +276,19 @@ meshx_err_t meshx_plat_ble_adv_pb_adv(const uint8_t *pb_adv_data, uint16_t len)
      * PB-ADV replies (Link Ack, TransAck, Capabilities, ...) can be received
      * between retransmissions. */
 #ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+    esp_ble_mesh_stop_ble_scanning();  /* clear stale state after advertising */
     esp_ble_mesh_ble_scan_param_t scan_param = {
         .duration = 0,
     };
     esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
     if (scan_err != ESP_OK)
     {
-        MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: restart scan err=%d", (int)scan_err);
+        /* ESP_ERR_INVALID_STATE (0x103): scanning already active after an
+         * advertising burst, which is expected — treat as success. */
+        if (scan_err != 0x103)
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: restart scan err=%d", (int)scan_err);
+        }
     }
 #endif
     return (err == ESP_OK) ? MESHX_SUCCESS : MESHX_FAIL;
@@ -329,7 +335,11 @@ meshx_err_t meshx_plat_ble_register_pb_adv_cb(esp_plat_pb_adv_cb_t cb)
     esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
     if (scan_err != ESP_OK)
     {
-        MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+        /* ESP_ERR_INVALID_STATE (0x103): scanning already active, which is fine */
+        if (scan_err != 0x103)
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+        }
     }
     else
     {
@@ -639,7 +649,11 @@ meshx_err_t meshx_plat_ble_register_mfg_data_cb(meshx_plat_ble_mfg_data_cb_t cb)
             esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
             if (scan_err != ESP_OK)
             {
-                MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+                /* ESP_ERR_INVALID_STATE (0x103): scanning already active, which is fine */
+                if (scan_err != 0x103)
+                {
+                    MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+                }
             }
             s_esp_gap_cb_registered = true;
         }
@@ -707,13 +721,19 @@ meshx_err_t meshx_plat_ble_adv_pb_adv(const uint8_t *pb_adv_data, uint16_t len)
      * PB-ADV replies (Link Ack, TransAck, Capabilities, ...) can be received
      * between retransmissions. */
 #ifdef CONFIG_BLE_MESH_SUPPORT_BLE_SCAN
+    esp_ble_mesh_stop_ble_scanning();  /* clear stale state after advertising */
     esp_ble_mesh_ble_scan_param_t scan_param = {
         .duration = 0,
     };
     esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
     if (scan_err != ESP_OK)
     {
-        MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: restart scan err=%d", (int)scan_err);
+        /* ESP_ERR_INVALID_STATE (0x103): scanning already active after an
+         * advertising burst, which is expected — treat as success. */
+        if (scan_err != 0x103)
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "pb_adv: restart scan err=%d", (int)scan_err);
+        }
     }
 #endif
     return (err == ESP_OK) ? MESHX_SUCCESS : MESHX_FAIL;
@@ -760,7 +780,11 @@ meshx_err_t meshx_plat_ble_register_pb_adv_cb(esp_plat_pb_adv_cb_t cb)
     esp_err_t scan_err = esp_ble_mesh_start_ble_scanning(&scan_param);
     if (scan_err != ESP_OK)
     {
-        MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+        /* ESP_ERR_INVALID_STATE (0x103): scanning already active, which is fine */
+        if (scan_err != 0x103)
+        {
+            MESHX_LOGW(MODULE_ID_COMMON, "esp_ble_mesh_start_ble_scanning failed: %d", scan_err);
+        }
     }
     else
     {

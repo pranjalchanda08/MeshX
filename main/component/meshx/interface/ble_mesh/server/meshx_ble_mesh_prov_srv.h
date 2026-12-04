@@ -933,6 +933,17 @@ meshx_err_t meshx_plat_prov_enable(meshx_prov_bearer_t bearers);
 meshx_err_t meshx_plat_prov_disable(meshx_prov_bearer_t bearers);
 
 /**
+ * @brief Disarm the 30-second OOB authentication watchdog.
+ *
+ * Called by ZGB absorb so the watchdog armed on Link Open does not
+ * abort the PB-ADV provisioning exchange while waiting for OOB input
+ * that will never arrive.
+ *
+ * @return MESHX_SUCCESS on success.
+ */
+meshx_err_t meshx_prov_disarm_oob_watchdog(void);
+
+/**
  * @brief Set the unprovisioned device name on the platform.
  *
  * @param[in] name Null-terminated device name string.
