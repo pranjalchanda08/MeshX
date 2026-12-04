@@ -322,6 +322,35 @@ meshx_err_t meshx_freshness_vector_compute(meshx_freshness_vector_t *out_vector)
  */
 meshx_err_t meshx_sparse_addr_merge_chunk(uint16_t chunk_idx, const uint8_t chunk_data[MESHX_CHUNK_BYTE_SIZE]);
 
+/**
+ * @brief Group Allocator unit test command IDs.
+ */
+#define GROUP_ALLOC_UT_CMD_DERIVE_FROM_ANCHOR   1
+#define GROUP_ALLOC_UT_CMD_RESOLVE_ANCHOR       2
+#define GROUP_ALLOC_UT_CMD_SPARSE_ADDR          3
+
+/**
+ * @brief Group Allocator unit test anchor addresses.
+ */
+#define GROUP_ALLOC_UT_ANCHOR_1                 0x0001
+#define GROUP_ALLOC_UT_ANCHOR_2                 0x0002
+#define GROUP_ALLOC_UT_ANCHOR_MAX               0x07FF
+#define GROUP_ALLOC_UT_ANCHOR_WRAP              0x0800
+
+/**
+ * @brief Group Allocator unit test peer addresses.
+ */
+#define GROUP_ALLOC_UT_ADDR_LOCAL               MESHX_UNICAST_ADDR_START
+#define GROUP_ALLOC_UT_ADDR_PEER                0x0003
+
+/**
+ * @brief Group Allocator unit test expected group addresses.
+ */
+#define GROUP_ALLOC_UT_GROUP_ANCHOR_1           0xC001
+#define GROUP_ALLOC_UT_GROUP_ANCHOR_2           0xC002
+#define GROUP_ALLOC_UT_GROUP_MAX                0xC3FF
+#define GROUP_ALLOC_UT_GROUP_WRAP               0xC000
+
 #ifdef __cplusplus
 }
 #endif
