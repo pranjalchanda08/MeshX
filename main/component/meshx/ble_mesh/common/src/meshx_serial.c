@@ -54,6 +54,10 @@ extern int32_t meshx_platform_serial_read(uint8_t *data, uint16_t len, uint32_t 
 extern void meshx_platform_reset(void);
 extern void meshx_platform_set_mxsp_use_console(bool enable);
 
+#if CONFIG_ENABLE_UNIT_TEST && CONFIG_ENABLE_UVP_PROVISIONER
+extern meshx_err_t meshx_mxcp_unit_test_init(void);
+#endif /* CONFIG_ENABLE_UNIT_TEST && CONFIG_ENABLE_UVP_PROVISIONER */
+
 /*
  * @brief Feed a single byte into the MXCP frame parser state machine.
  *
@@ -264,6 +268,15 @@ meshx_err_t meshx_serial_init(void)
 #if CONFIG_MESHX_ENABLE_GPIO_TEST_API
     meshx_gpio_register_hosted_event_cb(meshx_gpio_hosted_event_handler);
 #endif /* CONFIG_MESHX_ENABLE_GPIO_TEST_API */
+
+#if CONFIG_ENABLE_UNIT_TEST && CONFIG_ENABLE_UVP_PROVISIONER
+    meshx_err_t mxcp_ut_err = meshx_mxcp_unit_test_init();
+    if (mxcp_ut_err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "MXCP unit_test init failed: (%d)", mxcp_ut_err);
+        return mxcp_ut_err;
+    }
+#endif /* CONFIG_ENABLE_UNIT_TEST && CONFIG_ENABLE_UVP_PROVISIONER */
 
     return MESHX_SUCCESS;
 }

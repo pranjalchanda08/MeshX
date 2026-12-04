@@ -30,6 +30,11 @@ extern "C" {
 #define UT_GET_ARG(_x, _type, _argv)   (_type) atoi( _argv [_x] )
 
 /**
+ * @brief Common module unit test command IDs.
+ */
+#define UT_CMD_ID_SERIAL_ROUTING   1
+
+/**
  * @brief Callback function for unit test modules.
  *
  * This function is used to define the callback function signature for unit test modules.

@@ -92,7 +92,7 @@ static int ut_command_handler(int argc, char **argv)
  */
 static meshx_err_t common_unit_test_cb_handler(int cmd_id, int argc, char **argv)
 {
-    if (cmd_id == 1)
+    if (cmd_id == UT_CMD_ID_SERIAL_ROUTING)
     { // Serial multiplex routing control
         if (argc < 1)
         {
@@ -147,6 +147,10 @@ meshx_err_t init_unit_test_console()
         return err;
     }
 
+    /* Other modules register their own unit test callbacks in their init functions
+     * (e.g. meshx_nvs_init, meshx_sparse_addr_map_init, meshx_uvp_dispatcher_init,
+     * meshx_mxcp_unit_test_init). This avoids double-registration and keeps each
+     * module's test logic co-located with its implementation. */
     return meshx_shell_start();
 }
 

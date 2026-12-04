@@ -48,6 +48,9 @@ typedef enum {
     MODULE_ID_PWM_PROPERTY_TEST             = 0x14,
     MODULE_ID_GPIO_PLATFORM_TEST            = 0x15,
     MODULE_ID_GPIO_ELEMENT_TEST             = 0x16,
+    MODULE_ID_GROUP_ALLOCATOR               = 0x17,
+    MODULE_ID_COMPAT_MATRIX                 = 0x18,
+    MODULE_ID_UVP_DISPATCHER                = 0x19,
     MODULE_ID_MAX
 } module_id_t;
 

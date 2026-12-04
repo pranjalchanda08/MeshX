@@ -11,6 +11,29 @@
 #include "meshx_compat_matrix.h"
 #include "meshx_element_lut.h"
 #include "meshx_common.h"
+#include "unit_test.h"
+
+#if CONFIG_ENABLE_UNIT_TEST
+static meshx_err_t meshx_compat_matrix_unit_test_cb_handler(int cmd_id, int argc, char **argv);
+
+/**
+ * @brief Initialize the Compat Matrix module and register its unit test callback.
+ *
+ * @return MESHX_SUCCESS on success.
+ */
+meshx_err_t meshx_compat_matrix_init(void)
+{
+#if CONFIG_ENABLE_UNIT_TEST
+    meshx_err_t err = register_unit_test(MODULE_ID_COMPAT_MATRIX, &meshx_compat_matrix_unit_test_cb_handler);
+    if (err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "Compat Matrix unit_test reg failed: (%d)", err);
+        return err;
+    }
+#endif /* CONFIG_ENABLE_UNIT_TEST */
+    return MESHX_SUCCESS;
+}
+#endif /* CONFIG_ENABLE_UNIT_TEST */
 
 /*
  * @brief Validate semantic compatibility between source and destination element descriptors.
@@ -112,3 +135,86 @@ meshx_err_t meshx_verify_trait_compatibility(meshx_trait_type_t source_trait,
 
     return MESHX_ERR_INCOMPATIBLE_TRAIT;
 }
+
+#if CONFIG_ENABLE_UNIT_TEST
+/**
+ * @brief Unit test callback for the Compat Matrix module.
+ *
+ * cmd_id 1: meshx_compat_validate role collision (producer->producer should fail)
+ * cmd_id 2: meshx_compat_validate valid pair (producer->consumer with matching func_id)
+ * cmd_id 3: meshx_compat_validate missing func_id (should fail)
+ */
+static meshx_err_t meshx_compat_matrix_unit_test_cb_handler(int cmd_id, int argc, char **argv)
+{
+    meshx_err_t err;
+    (void)argc;
+    (void)argv;
+
+    /* Build minimal element descriptors for testing */
+    meshx_element_descriptor_t src_desc = {0};
+    meshx_element_descriptor_t dst_desc = {0};
+    uint16_t test_func_id = COMPAT_UT_FUNC_ID_PRIMARY;
+
+    switch (cmd_id)
+    {
+        case COMPAT_UT_CMD_ROLE_COLLISION:
+        {
+            /* Producer -> Producer: role collision, expect MESHX_ERR_ROLE_COLLISION */
+            src_desc.role = MESHX_ROLE_PRODUCER;
+            dst_desc.role = MESHX_ROLE_PRODUCER;
+            src_desc.func_count = 1;
+            src_desc.func_ids[0] = test_func_id;
+            dst_desc.func_count = 1;
+            dst_desc.func_ids[0] = test_func_id;
+            err = meshx_compat_validate(&src_desc, &dst_desc, test_func_id);
+            if (err != MESHX_ERR_ROLE_COLLISION)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Compat UT1 FAIL: expected ROLE_COLLISION, got %d", err);
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "Compat UT1 PASS: role collision rejected");
+            break;
+        }
+        case COMPAT_UT_CMD_VALID_PAIR:
+        {
+            /* Producer -> Consumer with matching func_id, expect MESHX_SUCCESS */
+            src_desc.role = MESHX_ROLE_PRODUCER;
+            dst_desc.role = MESHX_ROLE_CONSUMER;
+            src_desc.func_count = 1;
+            src_desc.func_ids[0] = test_func_id;
+            dst_desc.func_count = 1;
+            dst_desc.func_ids[0] = test_func_id;
+            err = meshx_compat_validate(&src_desc, &dst_desc, test_func_id);
+            if (err != MESHX_SUCCESS)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Compat UT2 FAIL: expected SUCCESS, got %d", err);
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "Compat UT2 PASS: valid producer->consumer pair accepted");
+            break;
+        }
+        case COMPAT_UT_CMD_MISSING_FUNC_ID:
+        {
+            /* Producer -> Consumer but func_id missing on dst, expect MESHX_ERR_UNSUPPORTED_FUNC_ID */
+            src_desc.role = MESHX_ROLE_PRODUCER;
+            dst_desc.role = MESHX_ROLE_CONSUMER;
+            src_desc.func_count = 1;
+            src_desc.func_ids[0] = test_func_id;
+            dst_desc.func_count = 1;
+            dst_desc.func_ids[0] = COMPAT_UT_FUNC_ID_SECONDARY; /* different func_id */
+            err = meshx_compat_validate(&src_desc, &dst_desc, test_func_id);
+            if (err != MESHX_ERR_UNSUPPORTED_FUNC_ID)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Compat UT3 FAIL: expected UNSUPPORTED_FUNC_ID, got %d", err);
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "Compat UT3 PASS: missing func_id rejected");
+            break;
+        }
+        default:
+            MESHX_LOGE(MODULE_ID_COMMON, "Compat UT: Unknown cmd_id %d", cmd_id);
+            return MESHX_NOT_FOUND;
+    }
+    return MESHX_SUCCESS;
+}
+#endif /* CONFIG_ENABLE_UNIT_TEST */

@@ -63,6 +63,19 @@ extern "C" {
 #define MXCP_TYPE_IS_EVT(t)      (((t) & 0x80) != 0)
 #define MXCP_TYPE_ID(t)          ((t) & MXCP_TYPE_ID_MASK)
 
+/**
+ * @brief MXCP unit test command IDs.
+ */
+#define MXCP_UT_CMD_FRAME_CONSTANTS   1
+#define MXCP_UT_CMD_TYPE_ID           2
+#define MXCP_UT_CMD_FRAME_SIZE        3
+
+/**
+ * @brief MXCP unit test command/event IDs.
+ */
+#define MXCP_UT_CMD_ID_TEST           0x34
+#define MXCP_UT_EVT_ID_TEST           MXCP_EVT_VIRTUAL_TOPO_STATUS
+
 /* Local Provisioning Enums & Structs */
 #define MXCP_PROV_BEARER_PB_ADV   0x01
 #define MXCP_PROV_BEARER_PB_GATT  0x02

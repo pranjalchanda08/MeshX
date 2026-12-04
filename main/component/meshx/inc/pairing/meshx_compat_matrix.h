@@ -59,6 +59,28 @@ meshx_err_t meshx_verify_trait_compatibility(meshx_trait_type_t source_trait,
                                              meshx_trait_type_t sink_trait,
                                              uint16_t func_id);
 
+/**
+ * @brief Compat Matrix unit test command IDs.
+ */
+#define COMPAT_UT_CMD_ROLE_COLLISION    1
+#define COMPAT_UT_CMD_VALID_PAIR        2
+#define COMPAT_UT_CMD_MISSING_FUNC_ID   3
+
+/**
+ * @brief Compat Matrix unit test function IDs.
+ */
+#define COMPAT_UT_FUNC_ID_PRIMARY       0x0001
+#define COMPAT_UT_FUNC_ID_SECONDARY     0x0002
+
+#if CONFIG_ENABLE_UNIT_TEST
+/**
+ * @brief Initialize the Compat Matrix module and register its unit test callback.
+ *
+ * @return MESHX_SUCCESS on success.
+ */
+meshx_err_t meshx_compat_matrix_init(void);
+#endif /* CONFIG_ENABLE_UNIT_TEST */
+
 #ifdef __cplusplus
 }
 #endif
