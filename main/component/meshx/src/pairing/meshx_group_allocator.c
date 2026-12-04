@@ -12,12 +12,19 @@
 #include "meshx_nvs.h"
 #include "meshx_common.h"
 #include "interface/rtos/meshx_rtos_utils.h"
+#include "unit_test.h"
 
 #define MESHX_PROVISIONER_DEFAULT_ADDR  0x0001
 #define MESHX_BITS_PER_ADDR_STATE       2
 #define MESHX_STATES_PER_BYTE           (8 / MESHX_BITS_PER_ADDR_STATE) /* 4 addresses per byte */
 #define MESHX_CHUNKS_PER_MASK_WORD      32
 #define MESHX_STATE_BITMASK             0x03
+
+#if CONFIG_ENABLE_UNIT_TEST
+#define MESHX_GROUP_ALLOC_UT_KEY        "MESHX_UT_GA"
+
+static meshx_err_t meshx_group_allocator_unit_test_cb_handler(int cmd_id, int argc, char **argv);
+#endif
 
 /**
  * @brief Calculate group address from anchor node's unicast address.
@@ -186,6 +193,15 @@ meshx_err_t meshx_sparse_addr_map_init(void)
     /* Reserve address 0x0000 (unassigned) and 0x0001 (provisioner local/gateway) */
     meshx_sparse_addr_set_state(MESHX_ADDR_UNASSIGNED, MESHX_ADDR_STATE_ASSIGNED);
     meshx_sparse_addr_set_state(MESHX_PROVISIONER_DEFAULT_ADDR, MESHX_ADDR_STATE_ASSIGNED);
+
+#if CONFIG_ENABLE_UNIT_TEST
+    meshx_err_t ut_err = register_unit_test(MODULE_ID_GROUP_ALLOCATOR, &meshx_group_allocator_unit_test_cb_handler);
+    if (ut_err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "Group Allocator unit_test reg failed: (%d)", ut_err);
+        return ut_err;
+    }
+#endif /* CONFIG_ENABLE_UNIT_TEST */
 
     return MESHX_SUCCESS;
 }
@@ -853,3 +869,104 @@ meshx_err_t meshx_sparse_addr_merge_chunk(uint16_t chunk_idx, const uint8_t chun
     MESHX_LOGD(MODULE_ID_COMMON, "Chunk Merge: Chunk %u successfully merged via bitwise union", chunk_idx);
     return MESHX_SUCCESS;
 }
+
+#if CONFIG_ENABLE_UNIT_TEST
+/**
+ * @brief Unit test callback for the Group Allocator / Sparse Bitmap module.
+ *
+ * cmd_id 1: meshx_group_derive_from_anchor self-test
+ * cmd_id 2: meshx_group_resolve_anchor_topology self-test
+ * cmd_id 3: meshx_sparse_addr_get_state / set_state self-test
+ */
+static meshx_err_t meshx_group_allocator_unit_test_cb_handler(int cmd_id, int argc, char **argv)
+{
+    meshx_err_t err = MESHX_SUCCESS;
+    (void)argc;
+    (void)argv;
+
+    switch (cmd_id)
+    {
+        case GROUP_ALLOC_UT_CMD_DERIVE_FROM_ANCHOR:
+        {
+            /* Group addr = MESHX_DYNAMIC_GROUP_START + (anchor & MESHX_DYNAMIC_GROUP_MASK) */
+            uint16_t g1 = meshx_group_derive_from_anchor(GROUP_ALLOC_UT_ANCHOR_1);
+            uint16_t g2 = meshx_group_derive_from_anchor(GROUP_ALLOC_UT_ANCHOR_2);
+            uint16_t g3 = meshx_group_derive_from_anchor(GROUP_ALLOC_UT_ANCHOR_MAX);
+            uint16_t g4 = meshx_group_derive_from_anchor(GROUP_ALLOC_UT_ANCHOR_WRAP);
+            if (g1 != GROUP_ALLOC_UT_GROUP_ANCHOR_1 || g2 != GROUP_ALLOC_UT_GROUP_ANCHOR_2 ||
+                g3 != GROUP_ALLOC_UT_GROUP_MAX || g4 != GROUP_ALLOC_UT_GROUP_WRAP)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT1 FAIL: g1=0x%04X g2=0x%04X g3=0x%04X g4=0x%04X",
+                           g1, g2, g3, g4);
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "Group Alloc UT1 PASS: derive_from_anchor formula verified");
+            break;
+        }
+        case GROUP_ALLOC_UT_CMD_RESOLVE_ANCHOR:
+        {
+            /* 1:N topology: Producer is anchor */
+            uint16_t a = meshx_group_resolve_anchor_topology(GROUP_ALLOC_UT_ADDR_LOCAL, GROUP_ALLOC_UT_ADDR_PEER,
+                                                             MESHX_ROLE_PRODUCER, MESHX_ROLE_CONSUMER,
+                                                             MESHX_TOPOLOGY_1_TO_N);
+            if (a != GROUP_ALLOC_UT_ADDR_LOCAL)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT2 FAIL: 1:N anchor=0x%04X, expected 0x%04X",
+                           a, GROUP_ALLOC_UT_ADDR_LOCAL);
+                return MESHX_FAIL;
+            }
+            /* N:1 topology: Consumer is anchor */
+            uint16_t b = meshx_group_resolve_anchor_topology(GROUP_ALLOC_UT_ADDR_LOCAL, GROUP_ALLOC_UT_ADDR_PEER,
+                                                             MESHX_ROLE_CONSUMER, MESHX_ROLE_PRODUCER,
+                                                             MESHX_TOPOLOGY_N_TO_1);
+            if (b != GROUP_ALLOC_UT_ADDR_PEER)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT2 FAIL: N:1 anchor=0x%04X, expected 0x%04X",
+                           b, GROUP_ALLOC_UT_ADDR_PEER);
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "Group Alloc UT2 PASS: resolve_anchor_topology verified");
+            break;
+        }
+        case GROUP_ALLOC_UT_CMD_SPARSE_ADDR:
+        {
+            meshx_sparse_addr_map_init();
+            /* Address MESHX_UNICAST_ADDR_START should be FREE initially (only 0x0000 and 0x0001 reserved) */
+            uint8_t st = meshx_sparse_addr_get_state(GROUP_ALLOC_UT_ADDR_LOCAL);
+            if (st != MESHX_ADDR_STATE_FREE)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT3 FAIL: 0x%04X state=%u, expected FREE(0)",
+                           GROUP_ALLOC_UT_ADDR_LOCAL, st);
+                return MESHX_FAIL;
+            }
+            /* Set to ASSIGNED and verify */
+            err = meshx_sparse_addr_set_state(GROUP_ALLOC_UT_ADDR_LOCAL, MESHX_ADDR_STATE_ASSIGNED);
+            if (err != MESHX_SUCCESS)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT3 FAIL: set_state err=%d", err);
+                return err;
+            }
+            st = meshx_sparse_addr_get_state(GROUP_ALLOC_UT_ADDR_LOCAL);
+            if (st != MESHX_ADDR_STATE_ASSIGNED)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT3 FAIL: after set state=%u, expected ASSIGNED(2)", st);
+                return MESHX_FAIL;
+            }
+            /* Roll back to FREE */
+            meshx_sparse_addr_set_state(GROUP_ALLOC_UT_ADDR_LOCAL, MESHX_ADDR_STATE_FREE);
+            st = meshx_sparse_addr_get_state(GROUP_ALLOC_UT_ADDR_LOCAL);
+            if (st != MESHX_ADDR_STATE_FREE)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT3 FAIL: after reset state=%u, expected FREE(0)", st);
+                return MESHX_FAIL;
+            }
+            MESHX_LOGI(MODULE_ID_COMMON, "Group Alloc UT3 PASS: sparse_addr get/set state verified");
+            break;
+        }
+        default:
+            MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT: Unknown cmd_id %d", cmd_id);
+            return MESHX_NOT_FOUND;
+    }
+    return MESHX_SUCCESS;
+}
+#endif /* CONFIG_ENABLE_UNIT_TEST */
