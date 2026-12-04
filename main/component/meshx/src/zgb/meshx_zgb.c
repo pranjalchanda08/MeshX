@@ -26,7 +26,7 @@
 #include <string.h>
 
 #define MESHX_ZGB_COMMISSION_TIMEOUT_MS  60000U /* 60s commission window */
-#define MESHX_ZGB_LISTEN_TIMEOUT_MS      10000U /* 10s listen phase before founding (ZGB-019) */
+#define MESHX_ZGB_LISTEN_TIMEOUT_MS      40000U /* 40s listen phase: covers full 25-35s boot jitter spread */
 #define MESHX_ZGB_BOOT_JITTER_BASE_MS    25000U /* 25s base */
 #define MESHX_ZGB_BOOT_JITTER_RANGE_MS   10001U /* 0..10000ms jitter (25s..35s = 30s +/- 5s) */
 #define MESHX_ZGB_MAX_PEERS              8
@@ -166,7 +166,11 @@ static void zgb_retry_timer_cb(const meshx_os_timer_t *p_timer)
     }
 
     /* Re-enter commission mode with fresh listen phase (ZGB-014 / ZGB-T12) */
-    meshx_zgb_open_commission_window();
+    meshx_err_t retry_err = meshx_zgb_open_commission_window();
+    if (retry_err != MESHX_SUCCESS)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Failed to re-enter commission window on retry: %d", retry_err);
+    }
 }
 
 /**
@@ -182,17 +186,39 @@ static void zgb_beacon_repeat_timer_cb(const meshx_os_timer_t *p_timer)
 {
     MESHX_UNUSED(p_timer);
 
-    if (meshx_prov_srv_is_provisioned())
-    {
-        return;
-    }
-
     meshx_uuid_t self_uuid;
     if (meshx_get_device_uuid(&self_uuid) != MESHX_SUCCESS)
     {
         return;
     }
 
+    uint16_t self_addr = meshx_get_node_addr();
+
+    /* Case A: Master 0x0001 - continuously beacon "I am provisioned master" so
+     * latecomers detect an existing master and absorb instead of founding
+     * another 0x0001 (micro-island prevention). */
+    if (meshx_prov_srv_is_provisioned() && self_addr == 0x0001)
+    {
+        uint8_t ab_packet[24];
+        ab_packet[0] = 0xE5;
+        ab_packet[1] = 0x02;
+        ab_packet[2] = MESHX_ZGB_AB_VERSION;
+        ab_packet[3] = MESHX_ZGB_AB_FLAG_ELIGIBLE | MESHX_ZGB_AB_FLAG_PROV;
+        memcpy(&ab_packet[4], self_uuid, 16);
+        memset(&ab_packet[20], 0, 4);
+        meshx_plat_ble_adv_mfg_data(ab_packet, sizeof(ab_packet));
+        MESHX_LOGD(MODULE_ID_COMMON, "ZGB: Master beacon TX uuid=%02x%02x%02x%02x.. (provisioned 0x0001)",
+                   self_uuid[0], self_uuid[1], self_uuid[2], self_uuid[3]);
+        return;
+    }
+
+    /* Case B: Provisioned but not 0x0001 - stop beaconing */
+    if (meshx_prov_srv_is_provisioned())
+    {
+        return;
+    }
+
+    /* Case C: Unprovisioned node in commission window - beacon as before */
     /* Re-broadcast Arbitration Beacon */
     uint8_t ab_packet[24];
     ab_packet[0] = 0xE5;
@@ -232,6 +258,28 @@ static void zgb_commission_timer_cb(const meshx_os_timer_t *p_timer)
 {
     MESHX_UNUSED(p_timer);
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Commission window timed out (60s).");
+#if MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION
+    /* Absorb target: commission window served its election purpose.
+     * Transition to passive absorb-target mode: stop listen/commission timers,
+     * clear the open flag, but KEEP beaconing + scanning active indefinitely
+     * so an external provisioner can absorb this node at any time. */
+    if (!meshx_prov_srv_is_provisioned())
+    {
+        MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Commission window expired; entering passive absorb-target mode (beaconing + scanning stay active).");
+        s_zgb_ctx.commission_window_open = false;
+        s_zgb_ctx.state = MESHX_ZGB_STATE_UNPROVISIONED;
+        if (s_zgb_ctx.listen_timer != NULL)
+        {
+            meshx_os_timer_stop(s_zgb_ctx.listen_timer);
+        }
+        if (s_zgb_ctx.commission_timer != NULL)
+        {
+            meshx_os_timer_stop(s_zgb_ctx.commission_timer);
+        }
+        /* Keep beacon_repeat_timer running so target remains discoverable. */
+        return;
+    }
+#endif
     meshx_zgb_abort_commissioning();
 }
 
@@ -249,14 +297,22 @@ static void zgb_boot_jitter_timer_cb(const meshx_os_timer_t *p_timer)
 #if !MESHX_ZGB_DISABLE_AUTO_SELF_PROVISION
     if (!meshx_prov_srv_is_provisioned() && meshx_get_node_addr() == MESHX_ADDR_UNASSIGNED)
     {
-        meshx_zgb_open_commission_window();
+        meshx_err_t open_err = meshx_zgb_open_commission_window();
+        if (open_err != MESHX_SUCCESS)
+        {
+            MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Failed to open commission window after boot jitter: %d", open_err);
+        }
     }
 #else
     /* Auto self-provision disabled, but still open commission window so the
      * node can be absorbed via Case-1 PB-ADV by an external provisioner. */
     if (!meshx_prov_srv_is_provisioned() && meshx_get_node_addr() == MESHX_ADDR_UNASSIGNED)
     {
-        meshx_zgb_open_commission_window();
+        meshx_err_t open_err = meshx_zgb_open_commission_window();
+        if (open_err != MESHX_SUCCESS)
+        {
+            MESHX_LOGE(MODULE_ID_COMMON, "ZGB: Failed to open commission window for Case-1 absorb: %d", open_err);
+        }
         MESHX_LOGI(MODULE_ID_COMMON, "ZGB: Auto self-provision disabled; commission window opened for Case-1 absorb.");
     }
     else
@@ -450,6 +506,12 @@ meshx_err_t meshx_zgb_open_commission_window(void)
     /* Register PB-ADV RX callback so the target can receive Link Open from a provisioner.
      * On both Zephyr and ESP-IDF this also starts BLE scanning for PB-ADV PDUs. */
     meshx_plat_ble_register_pb_adv_cb(zgb_pb_adv_rx_cb);
+
+    /* Enable platform PB-ADV provisioning so the target's provisioning stack can
+     * respond to Invite/Capabilities/Public Key/etc. during Case-1 absorb.
+     * The OOB watchdog armed on Link Open is disarmed in meshx_zgb_on_external_prov_start()
+     * so it does not abort the absorb exchange mid-sequence. */
+    meshx_plat_prov_enable(MESHX_PROV_ADV);
 
     /* Get device UUID for beacon payloads */
     meshx_uuid_t self_uuid;
@@ -792,6 +854,14 @@ meshx_err_t meshx_zgb_on_external_prov_start(void)
         }
     }
     s_zgb_ctx.state = MESHX_ZGB_STATE_PROVISIONING;
+    /* ZGB absorb uses PB-ADV, not OOB input. Disarm the 30s OOB watchdog
+     * armed by the provisioning server on Link Open so it does not abort
+     * the absorb exchange mid-sequence. */
+    meshx_err_t disarm_err = meshx_prov_disarm_oob_watchdog();
+    if (disarm_err != MESHX_SUCCESS)
+    {
+        MESHX_LOGW(MODULE_ID_COMMON, "OOB watchdog disarm failed during absorb: %d", disarm_err);
+    }
     MESHX_LOGI(MODULE_ID_COMMON, "ZGB Priority Guard: External provisioner arrived. State set to PROVISIONING.");
     return MESHX_SUCCESS;
 }
@@ -962,41 +1032,6 @@ meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
  * @param[in] peer_uuid  16-byte UUID of the peer broadcasting an arbitration beacon.
  * @return MESHX_SUCCESS if tracked without triggering split-brain, or MESHX_ERR_COLLISION.
  */
-static meshx_err_t zgb_check_split_brain_peer(const meshx_uuid_t *peer_uuid)
-{
-    int free_idx = -1;
-    int match_idx = -1;
-    for (int i = 0; i < MESHX_ZGB_MAX_PEERS; i++)
-    {
-        if (s_zgb_ctx.peers[i].active && memcmp(s_zgb_ctx.peers[i].uuid, peer_uuid, 16) == 0)
-        {
-            match_idx = i;
-            break;
-        }
-        if (!s_zgb_ctx.peers[i].active && free_idx < 0)
-        {
-            free_idx = i;
-        }
-    }
-
-    if (match_idx >= 0)
-    {
-        s_zgb_ctx.peers[match_idx].count++;
-        if (s_zgb_ctx.peers[match_idx].count >= MESHX_ZGB_SPLIT_BRAIN_CONFIRM_CNT)
-        {
-            MESHX_LOGW(MODULE_ID_COMMON, "ZGB: Split-brain confirmed over 3 stable ABs! Triggering healing.");
-            return meshx_zgb_handle_split_brain(peer_uuid);
-        }
-    }
-    else if (free_idx >= 0)
-    {
-        s_zgb_ctx.peers[free_idx].active = true;
-        memcpy(s_zgb_ctx.peers[free_idx].uuid, peer_uuid, 16);
-        s_zgb_ctx.peers[free_idx].count = 1;
-    }
-    return MESHX_SUCCESS;
-}
-
 /**
  * @brief Case 3: Process incoming ZGB Arbitration Beacon (AB) or commissioning beacon.
  *
@@ -1138,7 +1173,10 @@ meshx_err_t meshx_zgb_process_arbitration_beacon(const meshx_uuid_t *peer_uuid,
 
             if (memcmp(self_hash, peer_netkey_fp, 4) != 0)
             {
-                return zgb_check_split_brain_peer(peer_uuid);
+                /* Different NetKey + same addr 0x0001 = split-brain. Heal immediately
+                 * on first detection instead of waiting for 3 confirmations. */
+                MESHX_LOGW(MODULE_ID_COMMON, "ZGB: Split-brain detected - peer claims 0x0001 with different NetKey. Healing immediately.");
+                return meshx_zgb_handle_split_brain(peer_uuid);
             }
         }
     }
