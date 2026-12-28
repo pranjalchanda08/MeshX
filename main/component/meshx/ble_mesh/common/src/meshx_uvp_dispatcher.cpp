@@ -18,7 +18,6 @@
 #include <meshx_uvp_model.hpp>
 #include <variants/meshx_uvp_element.hpp>
 #include <meshx_c_header.h>
-#include <pairing/meshx_compat_matrix.h>
 
 #include <map>
 

@@ -87,3 +87,6 @@ modules/
 .env.local
 tools/mcp/.env.local
 
+# Generated test artifacts and reports
+artifacts/
+

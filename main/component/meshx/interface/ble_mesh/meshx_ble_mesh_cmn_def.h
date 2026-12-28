@@ -28,7 +28,9 @@
 #define MESHX_ADDR_BROADCAST(_addr) (_addr == 0xFFFF)
 #define MESHX_ADDR_IS_GROUP(_addr) ((_addr) >= 0xC000 && (_addr) <= 0xFF00)
 
+#ifndef MESHX_ADDR_GROUP_START
 #define MESHX_ADDR_GROUP_START 0xC000
+#endif
 #define MESHX_ADDR_GROUP_MASK  0x03FF
 #define MESHX_ADDR_UNASSIGNED  0x0000
 #define MESHX_KEY_UNUSED       0xFFFF
@@ -44,7 +46,9 @@
 
 #define MESHX_MODEL_ID_SIG_START 0x1000
 #define MESHX_CID_SIG 0xFFFF
+#ifndef MESHX_VND_MODEL_CID_MESHX
 #define MESHX_VND_MODEL_CID_MESHX 0x02E5 // Example MeshX CID
+#endif
 
 #define MESHX_UUID_FOOTER "MESH-X"
 
