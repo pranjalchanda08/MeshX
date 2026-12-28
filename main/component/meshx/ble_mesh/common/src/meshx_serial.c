@@ -16,10 +16,12 @@
 
 #include "meshx_serial.h"
 #include "meshx_mxcp.h"
+#include <stdbool.h>
 #include <string.h>
 #include "interface/rtos/meshx_task.h"
 #include "interface/rtos/meshx_rtos_utils.h"
 #include "interface/logging/meshx_log.h"
+#include "interface/meshx_platform.h"
 #if CONFIG_MESHX_ENABLE_GPIO_TEST_API
 #include "interface/gpio/meshx_gpio.h"
 #include "interface/gpio/meshx_gpio_types.h"
@@ -35,6 +37,7 @@
 #define MESHX_UART_RX_BUF_SIZE MXCP_FRAME_MAX_SIZE
 #define MESHX_UART_RX_BLOCK_TIMEOUT_MS 20
 #define MESHX_UART_RX_POLL_TIMEOUT_MS 0
+#define MESHX_UART_RX_IDLE_YIELD_DELAY_MS 50
 #define MESHX_UART_RX_BURST_MAX_READS 4
 
 mxsp_ctx_t mxsp_ctx;
@@ -177,8 +180,16 @@ bool meshx_serial_is_hosted_mode_enabled(void)
 static void mxsp_uart_rx_task(void *pvParameters)
 {
     uint8_t rx_buf[MESHX_UART_RX_BUF_SIZE];
-    while (1)
+    while (true)
     {
+        /* When MXCP shares the console channel and hosted mode is inactive,
+         * yield RX to meshx_shell so shell commands (e.g. `ut`) are not stolen
+         * byte-by-byte by the binary MXCP parser. */
+        if (meshx_platform_get_mxsp_use_console() && !mxsp_ctx.hosted_mode_enabled)
+        {
+            meshx_task_delay(MESHX_UART_RX_IDLE_YIELD_DELAY_MS);
+            continue;
+        }
         /* Block for the first byte of the next frame/burst. */
         int32_t len = meshx_platform_serial_read(rx_buf, sizeof(rx_buf), MESHX_UART_RX_BLOCK_TIMEOUT_MS);
         if (len <= 0)
