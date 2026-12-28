@@ -20,9 +20,33 @@ extern void meshx_serial_set_hosted_mode(bool enabled);
 
 #if CONFIG_ENABLE_UNIT_TEST
 
-#define UT_CMD_MIN_ARGS 4
+#define UT_CMD_MIN_ARGS       4
+#define UT_MODULE_ID_UNKNOWN  0xFFU
+#define UT_CMD_ID_UNKNOWN     (-1)
 
 static unit_test_callback_t callback_list[MODULE_ID_MAX];
+
+/**
+ * @brief Emits a structured plaintext unit test verdict over the shell console.
+ *
+ * Writes a single `UT_RESULT:` line via meshx_shell_printf() so host runners
+ * can parse pass/fail status even when binary logging is enabled.
+ *
+ * @param[in] module_id Target module ID (or UT_MODULE_ID_UNKNOWN when unparsed).
+ * @param[in] cmd_id    Unit test command ID (or UT_CMD_ID_UNKNOWN when unparsed).
+ * @param[in] err       Result code to report and forward to the caller.
+ *
+ * @return The same @p err code passed in.
+ */
+static meshx_err_t ut_emit_result(unsigned int module_id, int cmd_id, meshx_err_t err)
+{
+    meshx_shell_printf("UT_RESULT: module=0x%02X cmd=%d status=%s code=%d\r\n",
+                       module_id,
+                       cmd_id,
+                       (err == MESHX_SUCCESS) ? "PASS" : "FAIL",
+                       (int)err);
+    return err;
+}
 
 /**
  * @brief Handles unit test commands by invoking the appropriate callback based on the module ID.
@@ -48,7 +72,7 @@ static int ut_command_handler(int argc, char **argv)
     if (argc < UT_CMD_MIN_ARGS)
     {
         MESHX_LOGE(MODULE_ID_COMMON, "Insufficient arguments");
-        return MESHX_INVALID_ARG;
+        return ut_emit_result(UT_MODULE_ID_UNKNOWN, UT_CMD_ID_UNKNOWN, MESHX_INVALID_ARG);
     }
 
     int cmd_id = UT_GET_ARG(2, uint16_t, argv);
@@ -58,7 +82,7 @@ static int ut_command_handler(int argc, char **argv)
     if (parsed_argc > (argc - UT_CMD_MIN_ARGS))
     {
         MESHX_LOGE(MODULE_ID_COMMON, "Insufficient module arguments");
-        return MESHX_INVALID_ARG;
+        return ut_emit_result((unsigned int)module_id, cmd_id, MESHX_INVALID_ARG);
     }
 
     for (size_t i = 0; i < parsed_argc; i++)
@@ -69,16 +93,17 @@ static int ut_command_handler(int argc, char **argv)
     if (module_id >= MODULE_ID_MAX)
     {
         MESHX_LOGE(MODULE_ID_COMMON, "Module ID %d unknown", module_id);
-        return MESHX_INVALID_ARG;
+        return ut_emit_result((unsigned int)module_id, cmd_id, MESHX_INVALID_ARG);
     }
 
     if (NULL != callback_list[module_id].callback)
     {
-        return callback_list[module_id].callback(cmd_id, parsed_argc, (argv + UT_CMD_MIN_ARGS));
+        meshx_err_t err = callback_list[module_id].callback(cmd_id, parsed_argc, (argv + UT_CMD_MIN_ARGS));
+        return ut_emit_result((unsigned int)module_id, cmd_id, err);
     }
 
     MESHX_LOGE(MODULE_ID_COMMON, "No unit test registered for module ID %d", module_id);
-    return MESHX_NOT_FOUND;
+    return ut_emit_result((unsigned int)module_id, cmd_id, MESHX_NOT_FOUND);
 }
 
 /**

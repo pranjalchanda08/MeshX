@@ -24,21 +24,31 @@ except ImportError:
 UT_CMD_MIN_ARGS = 4
 DEFAULT_BAUD = 115200
 READ_TIMEOUT_S = 3.0
+SERIAL_POLL_TIMEOUT_S = 0.2
 DUT_SETTLE_S = 0.5
 
 # Module IDs (from module_id.h)
 MODULE_ID_COMMON = 0x08
+MODULE_ID_TXCM = 0x09
 MODULE_ID_COMPONENT_MESHX_NVS = 0x03
-MODULE_ID_ELEMENT_ROOT = 0x0A
+MODULE_ID_GROUP_ALLOCATOR = 0x17
+MODULE_ID_COMPAT_MATRIX = 0x18
 
 # Unit test command IDs (from unit_test.h)
 UT_CMD_ID_SERIAL_ROUTING = 1
 
 # Predefined on-device unit test matrix: (module_id, cmd_id, args, expected_substring)
 SUITE = [
-    (MODULE_ID_COMMON, UT_CMD_ID_SERIAL_ROUTING, ["1"], "Serial routing target updated"),  # COMMON serial mux
-    (MODULE_ID_COMPONENT_MESHX_NVS, UT_CMD_ID_SERIAL_ROUTING, [], None),  # MESHX_NVS stub
-    (MODULE_ID_ELEMENT_ROOT, UT_CMD_ID_SERIAL_ROUTING, [], None),  # ELEMENT_ROOT stub
+    (MODULE_ID_COMMON, UT_CMD_ID_SERIAL_ROUTING, ["0"], None),  # Stay in console mode
+    (MODULE_ID_GROUP_ALLOCATOR, 1, [], None),
+    (MODULE_ID_GROUP_ALLOCATOR, 2, [], None),
+    (MODULE_ID_GROUP_ALLOCATOR, 3, [], None),
+    (MODULE_ID_COMPAT_MATRIX, 1, [], None),
+    (MODULE_ID_COMPAT_MATRIX, 2, [], None),
+    (MODULE_ID_COMPAT_MATRIX, 3, [], None),
+    (MODULE_ID_TXCM, 1, [], None),
+    (MODULE_ID_TXCM, 2, [], None),
+    (MODULE_ID_TXCM, 3, [], None),
 ]
 
 
@@ -52,6 +62,10 @@ def parse_verdict(line):
     line = line.strip()
     if not line:
         return None, None
+    if "UT_RESULT:" in line:
+        if "status=PASS" in line:
+            return "pass", line[line.index("UT_RESULT:"):]
+        return "fail", line[line.index("UT_RESULT:"):]
     if "Unit Test:" in line:
         return "info", line
     if "SUCCESS" in line or "success" in line.lower():
@@ -59,6 +73,18 @@ def parse_verdict(line):
     if "FAIL" in line or "ERROR" in line or "NOT_FOUND" in line:
         return "fail", line
     return "info", line
+
+
+def open_serial_no_reset(port, baud, timeout):
+    """Open serial port without asserting DTR/RTS so ESP32-C3 USB-JTAG stays running."""
+    ser = serial.Serial()
+    ser.port = port
+    ser.baudrate = baud
+    ser.timeout = timeout
+    ser.dtr = False
+    ser.rts = False
+    ser.open()
+    return ser
 
 
 def run_case(ser, module_id, cmd_id, args, timeout=READ_TIMEOUT_S):
@@ -82,8 +108,7 @@ def run_case(ser, module_id, cmd_id, args, timeout=READ_TIMEOUT_S):
             v, detail = parse_verdict(line)
             if v in ("pass", "fail"):
                 verdict = v
-                if v == "pass":
-                    break
+                break
         time.sleep(0.01)
 
     return {
@@ -140,7 +165,7 @@ def main():
                     help="JUnit XML output path")
     opts = ap.parse_args()
 
-    with serial.Serial(opts.port, opts.baud, timeout=READ_TIMEOUT_S) as ser:
+    with open_serial_no_reset(opts.port, opts.baud, timeout=SERIAL_POLL_TIMEOUT_S) as ser:
         time.sleep(DUT_SETTLE_S)  # let DUT settle
         ser.reset_input_buffer()
 
@@ -151,7 +176,11 @@ def main():
                 ap.error("--module and --cmd required when not using --suite")
             cases = [(opts.module, opts.cmd, opts.args, None)]
 
-        results = [run_case(ser, m, c, a) for m, c, a, _ in cases]
+        results = []
+        for m, c, a, _ in cases:
+            res = run_case(ser, m, c, a)
+            print(f"  [ut 0x{m:02X} cmd {c}] {res['verdict'].upper()} - {res['detail']}")
+            results.append(res)
 
     total, passed, failed = write_junit(results, opts.junit)
     print(f"Unit tests: {passed}/{total} passed, {failed} failed -> {opts.junit}")
