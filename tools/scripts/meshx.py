@@ -969,37 +969,58 @@ def _run_parallel_op(op_name, op_func, target_factory, args, ports):
         raise TargetFlashException(f"{op_name} failed on ports: {list(errors.keys())}")
 
 
-def _dispatch_erase_flash_actions(args, build_root, ports, target_factory):
+def _build_target_ops(args, build_root, ports, target_factory):
+    primary_port = ports[0] if ports else None
+    ops = []
+    if args.config:
+        ops.append(("Configure", lambda: target_factory(primary_port).configure(build_root, args)))
+    if args.clean:
+        ops.append(("Clean", lambda: clean(args, build_root)))
+    if args.build:
+        ops.append(("Build", lambda: build(args, build_root)))
     if args.erase in ["firmware", "chip", "all"]:
-        _run_parallel_op("Erase", lambda t, a: t.erase(a, build_root), target_factory, args, ports)
+        ops.append(("Erase", lambda: _run_parallel_op("Erase", lambda t, a: t.erase(a, build_root), target_factory, args, ports)))
     if args.erase in ["cfg", "all"]:
-        _run_parallel_op("Erase Config", lambda t, a: t.erase_cfg(a, build_root), target_factory, args, ports)
-
+        ops.append(("Erase Config", lambda: _run_parallel_op("Erase Config", lambda t, a: t.erase_cfg(a, build_root), target_factory, args, ports)))
     if args.flash in ["firmware", "all"]:
-        _run_parallel_op("Flash Firmware", lambda t, a: t.flash(a, build_root), target_factory, args, ports)
+        ops.append(("Flash Firmware", lambda: _run_parallel_op("Flash Firmware", lambda t, a: t.flash(a, build_root), target_factory, args, ports)))
     if args.flash in ["cfg", "all"]:
-        _run_parallel_op("Flash Config", lambda t, a: t.flash_cfg(a, build_root), target_factory, args, ports)
+        ops.append(("Flash Config", lambda: _run_parallel_op("Flash Config", lambda t, a: t.flash_cfg(a, build_root), target_factory, args, ports)))
+    if args.reset:
+        ops.append(("Reset", lambda: _run_parallel_op("Reset", lambda t, a: t.reset(a, build_root), target_factory, args, ports)))
+    if args.run:
+        def _do_run():
+            run_args = copy(args)
+            run_args.port = primary_port
+            target_factory(primary_port).run(run_args, build_root)
+        ops.append(("Run", _do_run))
+    return ops
 
 
 def _dispatch_target_actions(args, build_root, ports, target_factory):
-    primary_port = ports[0] if ports else None
-    if args.config:
-        target_factory(primary_port).configure(build_root, args)
+    ops = _build_target_ops(args, build_root, ports, target_factory)
+    if not ops:
+        return
 
-    if args.clean:
-        clean(args, build_root)
-    if args.build:
-        build(args, build_root)
-
-    _dispatch_erase_flash_actions(args, build_root, ports, target_factory)
-
-    if args.reset:
-        _run_parallel_op("Reset", lambda t, a: t.reset(a, build_root), target_factory, args, ports)
-
-    if args.run:
-        run_args = copy(args)
-        run_args.port = primary_port
-        target_factory(primary_port).run(run_args, build_root)
+    results = []
+    try:
+        for name, fn in ops:
+            try:
+                fn()
+                results.append((name, "SUCCESS"))
+            except Exception as exc:
+                results.append((name, f"FAILED ({exc})"))
+                raise
+    finally:
+        print("\n" + "=" * 60)
+        print("[SUMMARY] Operations:")
+        for name, status in results:
+            print(f"  - {name + ':':<16} {status}")
+        completed = {name for name, _ in results}
+        for name, _ in ops:
+            if name not in completed:
+                print(f"  - {name + ':':<16} SKIPPED")
+        print("=" * 60)
 
 
 def main():
