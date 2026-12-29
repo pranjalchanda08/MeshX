@@ -859,6 +859,7 @@ def _create_arg_parser():
     target_group.add_argument('-H', '--host', choices=PLAT_LIST, default=plat_default, help=f"Target host. Default is {plat_default}")
     target_group.add_argument('-P', '--port', nargs='+', default=None, help="Target port(s), space or comma separated for multi-parallel flashing (e.g., -P COM3 COM4 or -P=COM3,COM4)")
     target_group.add_argument('-C', '--config', action="store_true", help="target configs")
+    target_group.add_argument('--tui', action="store_true", help="Launch MeshX OEM Product & BSP Configurator TUI")
     target_group.add_argument('-F', '--flash', choices=["firmware", "cfg", "all"], nargs='?', const="all", default=None, help="flash ESP target (default: all)")
     target_group.add_argument('-E', '--erase', choices=["firmware", "chip", "cfg", "all"], default=None, help="Erase target")
     target_group.add_argument('-R', '--run', action="store_true", help="Run target")
@@ -1014,6 +1015,17 @@ def main():
         print("Available BSPs:")
         for bsp in BSP_LIST:
             print(f" - {bsp}")
+        return
+
+    if args.tui:
+        from pathlib import Path
+        check_python_tool_installed([
+            {"package": "textual", "import_module": "textual", "auto_install": True},
+            {"package": "pyyaml", "import_module": "yaml", "auto_install": True},
+        ])
+        from tui.app import run_tui
+        initial_prod = args.prod_name[0] if args.prod_name else None
+        run_tui(repo_root=Path(os.getcwd()), bsp=args.bsp, host=args.host, product=initial_prod)
         return
 
     if args.build or args.config:
