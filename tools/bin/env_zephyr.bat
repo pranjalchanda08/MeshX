@@ -2,15 +2,38 @@
 :: ============================================================================
 :: MeshX Zephyr Environment Setup & Automation Script (Windows Batch)
 ::
-:: Strictly anchors all dependencies inside the workspace (third_party/ and tools/):
-::   - ZEPHYR_BASE:           %PROJECT_ROOT%\third_party\zephyr
-::   - ZEPHYR_SDK_INSTALL_DIR: %PROJECT_ROOT%\third_party\zephyr-sdk (or tools\zephyr-sdk)
-::   - West Workspace:        %PROJECT_ROOT%\.west
-::   - Hardware Modules:      %PROJECT_ROOT%\modules
-::   - Local Tools:           %PROJECT_ROOT%\tools\bin
+:: Strictly anchors workspace config inside the repository (third_party/, tools/):
+::   - ZEPHYR_BASE:            %PROJECT_ROOT%\third_party\zephyr (or external path)
+::   - ZEPHYR_SDK_INSTALL_DIR: %USERPROFILE%\zephyr-sdk-<ver> (or external/workspace path)
+::   - West Workspace:         %PROJECT_ROOT%\.west
+::   - Hardware Modules:       %PROJECT_ROOT%\modules
+::   - Local Tools:            %PROJECT_ROOT%\tools\bin
 ::
 :: Usage:
 ::   call tools\bin\env_zephyr.bat [optional_sdk_source_path]
+::
+:: Prerequisites:
+::   - Python 3.10+ (with pip)
+::   - git (for cloning ZEPHYR_BASE / west modules)
+::   - curl and 7-Zip (or tar with .7z support) for Zephyr SDK download/extract
+::
+:: Automatic User-Space Setup (no admin required):
+::   - Python packages: west, kconfiglib, pyelftools, cmake, ninja (pip --user)
+::   - ZEPHYR_BASE:     searches env/standard paths/third_party\zephyr;
+::                      prompts to shallow-clone into third_party\zephyr if missing
+::   - Zephyr SDK:      searches env/standard paths/%USERPROFILE%\zephyr-sdk-*;
+::                      if missing, queries latest release on GitHub (fallback 0.16.8),
+::                      warns on 1.x+ with Zephyr 3.x, and prompts to install into
+::                      %USERPROFILE%\zephyr-sdk-<version> (runs setup.cmd /c)
+::   - West modules:    fetches hal_espressif (+ blobs), tinycrypt, hal_rpi_pico, cmsis
+::
+:: Optional Environment Variables:
+::   ZEPHYR_BASE=<path>          Use an existing Zephyr RTOS checkout
+::   ZEPHYR_BRANCH=<branch>      Branch to clone if ZEPHYR_BASE is missing (default: v3.7-branch)
+::   ZEPHYR_AUTO_INSTALL=1       Clone ZEPHYR_BASE without prompting (unattended)
+::   ZEPHYR_SDK_INSTALL_DIR=<p>  Use an existing Zephyr SDK directory
+::   ZEPHYR_SDK_VERSION=<ver>    Pin SDK version (skips GitHub latest lookup; e.g. 0.16.8)
+::   ZEPHYR_SDK_AUTO_INSTALL=1   Download & install Zephyr SDK without prompting
 :: ============================================================================
 
 for %%I in ("%~dp0..\..") do set "PROJECT_ROOT=%%~fI"
@@ -113,18 +136,36 @@ if %errorlevel% neq 0 (
 )
 
 :: ----------------------------------------------------------------------------
-:: 3. Auto-Install Required Python Packages (west, kconfiglib, pyelftools)
+:: 3. Auto-Install Required Python Packages (west, kconfiglib, pyelftools, cmake, ninja)
 :: ----------------------------------------------------------------------------
 where west >nul 2>&1
 if %errorlevel% neq 0 (
     echo [INFO] Installing 'west' meta-tool via pip...
-    python -m pip install west
+    python -m pip install --user west
 )
 
 python -c "import kconfiglib" >nul 2>&1
 if %errorlevel% neq 0 (
     echo [INFO] Installing Kconfiglib ^& Zephyr dependencies...
-    python -m pip install kconfiglib pyelftools
+    python -m pip install --user kconfiglib pyelftools
+)
+
+where cmake >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [INFO] CMake not found. Installing via pip...
+    python -m pip install --user cmake
+    for /f "delims=" %%I in ('python -c "import cmake; print(cmake.CMAKE_BIN_DIR)" 2^>nul') do (
+        if exist "%%I\cmake.exe" set "PATH=%%I;%PATH%"
+    )
+)
+
+where ninja >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [INFO] Ninja not found. Installing via pip...
+    python -m pip install --user ninja
+    for /f "delims=" %%I in ('python -c "import ninja; print(ninja.BIN_DIR)" 2^>nul') do (
+        if exist "%%I\ninja.exe" set "PATH=%%I;%PATH%"
+    )
 )
 
 :: ----------------------------------------------------------------------------
@@ -151,6 +192,7 @@ if not defined ZEPHYR_BASE (
     )
 )
 
+if not defined ZEPHYR_BASE call :prompt_clone_zephyr
 if not defined ZEPHYR_BASE goto :no_zephyr_base
 goto :zephyr_base_ok
 
@@ -212,14 +254,30 @@ if "%~1" neq "" (
 if not defined ZEPHYR_SDK_INSTALL_DIR (
     if exist "D:\Zephyr_Project\zephyr-sdk\sdk_version" (
         set "ZEPHYR_SDK_INSTALL_DIR=D:\Zephyr_Project\zephyr-sdk"
+    ) else if exist "%USERPROFILE%\zephyr-sdk\sdk_version" (
+        set "ZEPHYR_SDK_INSTALL_DIR=%USERPROFILE%\zephyr-sdk"
     ) else if exist "%THIRD_PARTY_DIR%\zephyr-sdk\sdk_version" (
         set "ZEPHYR_SDK_INSTALL_DIR=%THIRD_PARTY_DIR%\zephyr-sdk"
     ) else if exist "%TOOLS_DIR%\zephyr-sdk\sdk_version" (
         set "ZEPHYR_SDK_INSTALL_DIR=%TOOLS_DIR%\zephyr-sdk"
     ) else if exist "%PROJECT_ROOT%\..\zephyr-sdk\sdk_version" (
         for %%I in ("%PROJECT_ROOT%\..\zephyr-sdk") do set "ZEPHYR_SDK_INSTALL_DIR=%%~fI"
+    ) else (
+        for /d %%D in ("%USERPROFILE%\zephyr-sdk-*") do (
+            if not defined ZEPHYR_SDK_INSTALL_DIR (
+                if exist "%%~fD\sdk_version" set "ZEPHYR_SDK_INSTALL_DIR=%%~fD"
+            )
+        )
     )
 )
+
+set "DEFAULT_ZEPHYR_SDK_VERSION=0.16.8"
+set "ZEPHYR_SDK_RELEASES_API=https://api.github.com/repos/zephyrproject-rtos/sdk-ng/releases/latest"
+set "ZEPHYR_SDK_API_TIMEOUT_SEC=10"
+set "ZEPHYR_SDK_TARGET_ARCHS=riscv64-zephyr-elf xtensa-espressif_esp32_zephyr-elf arm-zephyr-eabi"
+
+:: Offer user-space Zephyr SDK installation if still missing
+if not defined ZEPHYR_SDK_INSTALL_DIR call :prompt_install_zephyr_sdk
 
 :: Register Zephyr SDK with CMake if present
 if defined ZEPHYR_SDK_INSTALL_DIR (
@@ -351,4 +409,209 @@ echo.
 if exist "%TOOLS_BIN_DIR%\env.bat" (
     call "%TOOLS_BIN_DIR%\env.bat"
 )
+goto :eof
+
+:: ----------------------------------------------------------------------------
+:: Helper Subroutines for User-Space Zephyr SDK Auto-Installation
+:: ----------------------------------------------------------------------------
+:prompt_install_zephyr_sdk
+set "_target_sdk_version=%ZEPHYR_SDK_VERSION%"
+if "%ZEPHYR_SDK_AUTO_INSTALL%"=="1" (
+    call :install_zephyr_sdk_user "%_target_sdk_version%"
+    set "_target_sdk_version="
+    goto :eof
+)
+echo.
+echo [WARN] Zephyr SDK was not found in standard locations.
+if not defined _target_sdk_version (
+    echo [INFO] Checking latest Zephyr SDK release...
+    call :resolve_latest_sdk _target_sdk_version
+)
+call :warn_sdk_compat "%_target_sdk_version%"
+set "_zephyr_sdk_reply="
+set /p "_zephyr_sdk_reply=Download & install Zephyr SDK v%_target_sdk_version% to %USERPROFILE%\zephyr-sdk-%_target_sdk_version% (user permissions, no admin)? [y/N]: "
+if /i "%_zephyr_sdk_reply%"=="y" call :install_zephyr_sdk_user "%_target_sdk_version%"
+if /i "%_zephyr_sdk_reply%"=="yes" call :install_zephyr_sdk_user "%_target_sdk_version%"
+if /i not "%_zephyr_sdk_reply%"=="y" if /i not "%_zephyr_sdk_reply%"=="yes" echo [INFO] Skipping automatic Zephyr SDK installation.
+set "_zephyr_sdk_reply="
+set "_target_sdk_version="
+goto :eof
+
+:resolve_latest_sdk
+set "_out_var=%~1"
+set "_resolved_ver="
+set "_py_cmd="
+where python >nul 2>&1 && set "_py_cmd=python"
+if not defined _py_cmd (
+    where python3 >nul 2>&1 && set "_py_cmd=python3"
+)
+if defined _py_cmd (
+    where curl >nul 2>&1
+    if %errorlevel% equ 0 (
+        for /f "usebackq delims=" %%V in (`curl -fsSL --max-time %ZEPHYR_SDK_API_TIMEOUT_SEC% "%ZEPHYR_SDK_RELEASES_API%" 2^>nul ^| %_py_cmd% -c "import json,sys; print(json.load(sys.stdin).get('tag_name','').lstrip('v'))" 2^>nul`) do (
+            set "_resolved_ver=%%V"
+        )
+    )
+)
+if defined _resolved_ver (
+    set "%_out_var%=%_resolved_ver%"
+) else (
+    echo [WARN] Could not query GitHub releases; falling back to v%DEFAULT_ZEPHYR_SDK_VERSION%.
+    set "%_out_var%=%DEFAULT_ZEPHYR_SDK_VERSION%"
+)
+set "_out_var="
+set "_resolved_ver="
+set "_py_cmd="
+goto :eof
+
+:warn_sdk_compat
+set "_chk_ver=%~1"
+if "%_chk_ver:~0,2%" neq "0." (
+    if exist "%ZEPHYR_BASE%\VERSION" (
+        findstr /C:"VERSION_MAJOR = 3" "%ZEPHYR_BASE%\VERSION" >nul 2>&1
+        if %errorlevel% equ 0 (
+            echo [WARN] Latest SDK v%_chk_ver% may be incompatible with Zephyr 3.x ^(use ZEPHYR_SDK_VERSION=%DEFAULT_ZEPHYR_SDK_VERSION% if builds fail^).
+        )
+    )
+)
+set "_chk_ver="
+goto :eof
+
+:install_zephyr_sdk_user
+set "_sdk_ver=%~1"
+if not defined _sdk_ver (
+    call :resolve_latest_sdk _sdk_ver
+)
+set "_sdk_dest=%USERPROFILE%\zephyr-sdk-%_sdk_ver%"
+if exist "%_sdk_dest%\sdk_version" (
+    echo [INFO] Zephyr SDK v%_sdk_ver% already exists at: %_sdk_dest%
+    set "ZEPHYR_SDK_INSTALL_DIR=%_sdk_dest%"
+    goto :install_sdk_cleanup
+)
+
+where curl >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [ERROR] 'curl' is required to download the Zephyr SDK.
+    goto :install_sdk_cleanup
+)
+
+set "_use_minimal=0"
+if "%_sdk_ver:~0,2%"=="0." (
+    set "_archive_name=zephyr-sdk-%_sdk_ver%_windows-x86_64_minimal.7z"
+    set "_use_minimal=1"
+) else (
+    set "_archive_name=zephyr-sdk-%_sdk_ver%_windows-x86_64_gnu.7z"
+)
+set "_dl_url=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v%_sdk_ver%/%_archive_name%"
+set "_tmp_archive=%USERPROFILE%\%_archive_name%"
+
+echo [INFO] Downloading Zephyr SDK v%_sdk_ver% (user install, no admin)...
+echo        URL:  %_dl_url%
+echo        Dest: %_sdk_dest%
+
+curl -fSL "%_dl_url%" -o "%_tmp_archive%"
+if %errorlevel% neq 0 (
+    echo [ERROR] Failed to download Zephyr SDK from %_dl_url%
+    if exist "%_tmp_archive%" del /q "%_tmp_archive%"
+    goto :install_sdk_cleanup
+)
+
+echo [INFO] Extracting %_archive_name% into %USERPROFILE%...
+set "_extracted=0"
+where 7z >nul 2>&1
+if %errorlevel% equ 0 (
+    7z x -y -o"%USERPROFILE%" "%_tmp_archive%" >nul
+    if %errorlevel% equ 0 set "_extracted=1"
+) else (
+    where tar >nul 2>&1
+    if %errorlevel% equ 0 (
+        tar -xf "%_tmp_archive%" -C "%USERPROFILE%"
+        if %errorlevel% equ 0 set "_extracted=1"
+    )
+)
+if "%_extracted%"=="0" (
+    echo [ERROR] Failed to extract %_tmp_archive% ^(install 7-Zip or ensure tar supports .7z^).
+    if exist "%_tmp_archive%" del /q "%_tmp_archive%"
+    goto :install_sdk_cleanup
+)
+if exist "%_tmp_archive%" del /q "%_tmp_archive%"
+
+if not exist "%_sdk_dest%\setup.cmd" (
+    echo [ERROR] Expected setup script not found at %_sdk_dest%\setup.cmd
+    goto :install_sdk_cleanup
+)
+
+set "_setup_args=/c"
+if "%_use_minimal%"=="1" (
+    for %%T in (%ZEPHYR_SDK_TARGET_ARCHS%) do call :append_setup_target "%%T"
+)
+echo [INFO] Running %_sdk_dest%\setup.cmd %_setup_args%...
+pushd "%_sdk_dest%"
+call setup.cmd %_setup_args%
+set "_setup_rc=%errorlevel%"
+popd
+if %_setup_rc% neq 0 (
+    echo [ERROR] Zephyr SDK setup.cmd failed with exit code %_setup_rc%.
+    goto :install_sdk_cleanup
+)
+
+set "ZEPHYR_SDK_INSTALL_DIR=%_sdk_dest%"
+echo [INFO] Zephyr SDK v%_sdk_ver% installed at %ZEPHYR_SDK_INSTALL_DIR%
+
+:install_sdk_cleanup
+set "_sdk_ver="
+set "_sdk_dest="
+set "_use_minimal="
+set "_archive_name="
+set "_dl_url="
+set "_tmp_archive="
+set "_extracted="
+set "_setup_args="
+set "_setup_rc="
+goto :eof
+
+:append_setup_target
+set "_setup_args=%_setup_args% /t %~1"
+goto :eof
+
+:prompt_clone_zephyr
+if defined ZEPHYR_BRANCH (
+    set "_zephyr_branch=%ZEPHYR_BRANCH%"
+) else (
+    set "_zephyr_branch=v3.7-branch"
+)
+set "_zephyr_dest=%THIRD_PARTY_DIR%\zephyr"
+if "%ZEPHYR_AUTO_INSTALL%"=="1" (
+    call :clone_zephyr_repo "%_zephyr_branch%" "%_zephyr_dest%"
+    set "_zephyr_branch="
+    set "_zephyr_dest="
+    goto :eof
+)
+echo.
+echo [WARN] Zephyr RTOS (ZEPHYR_BASE) was not detected in environment or workspace.
+set "_zephyr_clone_reply="
+set /p "_zephyr_clone_reply=Clone Zephyr RTOS (%_zephyr_branch%) into %_zephyr_dest%? [y/N]: "
+if /i "%_zephyr_clone_reply%"=="y" call :clone_zephyr_repo "%_zephyr_branch%" "%_zephyr_dest%"
+if /i "%_zephyr_clone_reply%"=="yes" call :clone_zephyr_repo "%_zephyr_branch%" "%_zephyr_dest%"
+if /i not "%_zephyr_clone_reply%"=="y" if /i not "%_zephyr_clone_reply%"=="yes" echo [INFO] Skipping Zephyr RTOS clone.
+set "_zephyr_clone_reply="
+set "_zephyr_branch="
+set "_zephyr_dest="
+goto :eof
+
+:clone_zephyr_repo
+where git >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [ERROR] 'git' is required to clone Zephyr RTOS.
+    goto :eof
+)
+echo [INFO] Cloning Zephyr RTOS (%~1) into %~2...
+git clone --depth 1 --branch "%~1" https://github.com/zephyrproject-rtos/zephyr.git "%~2"
+if %errorlevel% equ 0 (
+    set "ZEPHYR_BASE=%~2"
+    echo [INFO] ZEPHYR_BASE set to: %~2
+) else (
+    echo [ERROR] Failed to clone Zephyr RTOS into %~2.
+)
+goto :eof
 

@@ -3,8 +3,36 @@
 # MeshX Zephyr Environment Setup Script (Linux Bash)
 #
 # Must be sourced, not executed directly.
+#
 # Usage:
 #   source tools/bin/env_zephyr.sh [optional_sdk_source_path]
+#
+# Prerequisites:
+#   - Python 3.10+ (with pip)
+#   - git (for cloning ZEPHYR_BASE / west modules)
+#   - tar, xz-utils, and curl or wget (for Zephyr SDK download/extract)
+#
+# Automatic User-Space Setup (no sudo required for SDK/Python tools):
+#   - Python packages: west, kconfiglib, pyelftools, cmake, ninja (pip --user)
+#   - ZEPHYR_BASE:     searches env/standard paths/third_party/zephyr;
+#                      prompts to shallow-clone into third_party/zephyr if missing
+#   - Zephyr SDK:      searches env/standard paths/$HOME/zephyr-sdk-*;
+#                      if missing, queries latest release on GitHub (fallback 0.16.8),
+#                      warns on 1.x+ with Zephyr 3.x, and prompts to install into
+#                      $HOME/zephyr-sdk-<version> (runs ./setup.sh -c)
+#   - West modules:    fetches hal_espressif (+ blobs), tinycrypt, hal_rpi_pico, cmsis
+#
+# Optional Environment Variables:
+#   ZEPHYR_BASE=<path>          Use an existing Zephyr RTOS checkout
+#   ZEPHYR_BRANCH=<branch>      Branch to clone if ZEPHYR_BASE is missing (default: v3.7-branch)
+#   ZEPHYR_AUTO_INSTALL=1       Clone ZEPHYR_BASE without prompting (unattended)
+#   ZEPHYR_SDK_INSTALL_DIR=<p>  Use an existing Zephyr SDK directory
+#   ZEPHYR_SDK_VERSION=<ver>    Pin SDK version (skips GitHub latest lookup; e.g. 0.16.8)
+#   ZEPHYR_SDK_AUTO_INSTALL=1   Download & install Zephyr SDK without prompting
+#
+# Notes:
+#   - Interactive prompts are skipped in non-interactive shells unless *_AUTO_INSTALL=1.
+#   - USB flashing udev rules require sudo; the script prints the command after SDK install.
 # ============================================================================
 
 # Exit if not sourced
@@ -129,6 +157,40 @@ if [ -z "$ZEPHYR_BASE" ]; then
     fi
 fi
 
+DEFAULT_ZEPHYR_BRANCH="${ZEPHYR_BRANCH:-v3.7-branch}"
+
+if [ -z "$ZEPHYR_BASE" ]; then
+    _zephyr_clone_dest="$THIRD_PARTY_DIR/zephyr"
+    _do_clone=0
+    if [ "${ZEPHYR_AUTO_INSTALL:-0}" = "1" ]; then
+        _do_clone=1
+    elif [ -t 0 ]; then
+        echo ""
+        echo "[WARN] Zephyr RTOS (ZEPHYR_BASE) was not detected in environment or workspace."
+        read -r -p "Clone Zephyr RTOS (${DEFAULT_ZEPHYR_BRANCH}) into ${_zephyr_clone_dest}? [y/N]: " _zephyr_clone_reply
+        case "$_zephyr_clone_reply" in
+            [yY]|[yY][eE][sS]) _do_clone=1 ;;
+            *) _do_clone=0 ;;
+        esac
+        unset _zephyr_clone_reply
+    fi
+
+    if [ "$_do_clone" -eq 1 ]; then
+        if ! command -v git &>/dev/null; then
+            echo "[ERROR] 'git' is required to clone Zephyr RTOS."
+        else
+            echo "[INFO] Cloning Zephyr RTOS (${DEFAULT_ZEPHYR_BRANCH}) into ${_zephyr_clone_dest}..."
+            if git clone --depth 1 --branch "$DEFAULT_ZEPHYR_BRANCH" https://github.com/zephyrproject-rtos/zephyr.git "$_zephyr_clone_dest"; then
+                export ZEPHYR_BASE="$_zephyr_clone_dest"
+                echo "[INFO] ZEPHYR_BASE set to: $ZEPHYR_BASE"
+            else
+                echo "[ERROR] Failed to clone Zephyr RTOS into $_zephyr_clone_dest."
+            fi
+        fi
+    fi
+    unset _zephyr_clone_dest _do_clone
+fi
+
 if [ -z "$ZEPHYR_BASE" ]; then
     echo ""
     echo "============================================================================"
@@ -158,6 +220,148 @@ python3 -c "import os; z=os.environ.get('ZEPHYR_BASE',''); r=os.environ.get('PRO
 # ----------------------------------------------------------------------------
 # 4. Locate Zephyr SDK Toolchain (External System Path or Workspace Fallback)
 # ----------------------------------------------------------------------------
+DEFAULT_ZEPHYR_SDK_VERSION="0.16.8"
+ZEPHYR_SDK_RELEASES_API="https://api.github.com/repos/zephyrproject-rtos/sdk-ng/releases/latest"
+ZEPHYR_SDK_TARGET_ARCHS="riscv64-zephyr-elf xtensa-espressif_esp32_zephyr-elf arm-zephyr-eabi"
+ZEPHYR_SDK_API_TIMEOUT_SEC=10
+
+resolve_latest_zephyr_sdk_version() {
+    local api_json=""
+    local latest_ver=""
+
+    if command -v curl &>/dev/null; then
+        api_json="$(curl -fsSL --max-time "$ZEPHYR_SDK_API_TIMEOUT_SEC" "$ZEPHYR_SDK_RELEASES_API" 2>/dev/null || true)"
+    elif command -v wget &>/dev/null; then
+        api_json="$(wget -qO- --timeout="$ZEPHYR_SDK_API_TIMEOUT_SEC" "$ZEPHYR_SDK_RELEASES_API" 2>/dev/null || true)"
+    fi
+
+    if [ -n "$api_json" ] && command -v python3 &>/dev/null; then
+        latest_ver="$(printf '%s' "$api_json" | python3 -c "import json, sys; tag = json.load(sys.stdin).get('tag_name', ''); print(tag.lstrip('v'))" 2>/dev/null || true)"
+    fi
+
+    if [ -n "$latest_ver" ]; then
+        printf '%s' "$latest_ver"
+        return 0
+    fi
+
+    printf '%s' "$DEFAULT_ZEPHYR_SDK_VERSION"
+    return 1
+}
+
+install_zephyr_sdk_user() {
+    local sdk_version="$1"
+    if [ -z "$sdk_version" ]; then
+        if ! sdk_version="$(resolve_latest_zephyr_sdk_version)"; then
+            echo "[WARN] Could not query latest Zephyr SDK release; falling back to v${sdk_version}."
+        fi
+    fi
+    local sdk_dest="$HOME/zephyr-sdk-${sdk_version}"
+    local os_name
+    local raw_arch
+    local sdk_arch
+    local archive_name
+    local download_url
+    local tmp_archive
+    local use_minimal=0
+    local setup_args=("-c")
+
+    os_name="$(uname -s 2>/dev/null)"
+    if [ "$os_name" != "Linux" ]; then
+        echo "[WARN] Automatic SDK install is only supported on Linux (detected: $os_name)."
+        return 1
+    fi
+
+    raw_arch="$(uname -m 2>/dev/null)"
+    case "$raw_arch" in
+        x86_64|amd64) sdk_arch="x86_64" ;;
+        aarch64|arm64) sdk_arch="aarch64" ;;
+        *)
+            echo "[ERROR] Unsupported Linux architecture for auto-install: $raw_arch"
+            return 1
+            ;;
+    esac
+
+    if ! command -v tar &>/dev/null; then
+        echo "[ERROR] 'tar' is required to extract the Zephyr SDK."
+        return 1
+    fi
+    if ! command -v curl &>/dev/null && ! command -v wget &>/dev/null; then
+        echo "[ERROR] Either 'curl' or 'wget' is required to download the Zephyr SDK."
+        return 1
+    fi
+
+    # SDK 1.x+ ships _gnu bundles; 0.16.x/0.17.x ship _minimal bundles.
+    case "$sdk_version" in
+        0.*)
+            archive_name="zephyr-sdk-${sdk_version}_linux-${sdk_arch}_minimal.tar.xz"
+            use_minimal=1
+            ;;
+        *)
+            archive_name="zephyr-sdk-${sdk_version}_linux-${sdk_arch}_gnu.tar.xz"
+            ;;
+    esac
+
+    download_url="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${sdk_version}/${archive_name}"
+    tmp_archive="$HOME/${archive_name}"
+
+    if [ -f "$sdk_dest/sdk_version" ]; then
+        echo "[INFO] Zephyr SDK v${sdk_version} already exists at: $sdk_dest"
+        export ZEPHYR_SDK_INSTALL_DIR="$sdk_dest"
+        return 0
+    fi
+
+    echo "[INFO] Downloading Zephyr SDK v${sdk_version} (user install, no sudo)..."
+    echo "       URL:  $download_url"
+    echo "       Dest: $sdk_dest"
+
+    if command -v curl &>/dev/null; then
+        if ! curl -fSL --progress-bar "$download_url" -o "$tmp_archive"; then
+            echo "[ERROR] Failed to download Zephyr SDK from $download_url"
+            rm -f "$tmp_archive"
+            return 1
+        fi
+    else
+        if ! wget -O "$tmp_archive" "$download_url"; then
+            echo "[ERROR] Failed to download Zephyr SDK from $download_url"
+            rm -f "$tmp_archive"
+            return 1
+        fi
+    fi
+
+    echo "[INFO] Extracting $archive_name into $HOME..."
+    if ! tar -xJf "$tmp_archive" -C "$HOME"; then
+        echo "[ERROR] Failed to extract $tmp_archive (ensure 'xz-utils' is installed)."
+        rm -f "$tmp_archive"
+        return 1
+    fi
+    rm -f "$tmp_archive"
+
+    if [ ! -f "$sdk_dest/setup.sh" ]; then
+        echo "[ERROR] Expected setup script not found at $sdk_dest/setup.sh"
+        return 1
+    fi
+
+    if [ "$use_minimal" -eq 1 ]; then
+        local target
+        for target in $ZEPHYR_SDK_TARGET_ARCHS; do
+            setup_args+=("-t" "$target")
+        done
+    fi
+
+    echo "[INFO] Running $sdk_dest/setup.sh ${setup_args[*]}..."
+    if ! (cd "$sdk_dest" && ./setup.sh "${setup_args[@]}"); then
+        echo "[ERROR] Zephyr SDK setup.sh failed."
+        return 1
+    fi
+
+    export ZEPHYR_SDK_INSTALL_DIR="$sdk_dest"
+    echo "[INFO] Zephyr SDK v${sdk_version} installed at $ZEPHYR_SDK_INSTALL_DIR"
+    echo "[NOTE] Optional: for USB OpenOCD flashing without root, copy udev rules with sudo:"
+    echo "       sudo cp \"$sdk_dest/sysroots/${sdk_arch}-pokysdk-linux/usr/share/openocd/contrib/60-openocd.rules\" /etc/udev/rules.d/"
+    echo "       sudo udevadm control --reload"
+    return 0
+}
+
 if [ -z "$ZEPHYR_SDK_INSTALL_DIR" ] && [ -n "$ZEPHYR_SDK_INSTALL" ]; then
     export ZEPHYR_SDK_INSTALL_DIR="$ZEPHYR_SDK_INSTALL"
 fi
@@ -196,6 +400,42 @@ if [ -z "$ZEPHYR_SDK_INSTALL_DIR" ]; then
             fi
         done
     fi
+fi
+
+# Offer user-space Zephyr SDK installation if still missing
+if [ -z "$ZEPHYR_SDK_INSTALL_DIR" ]; then
+    _target_sdk_version="${ZEPHYR_SDK_VERSION:-}"
+    if [ "${ZEPHYR_SDK_AUTO_INSTALL:-0}" = "1" ]; then
+        install_zephyr_sdk_user "$_target_sdk_version"
+    elif [ -t 0 ]; then
+        echo ""
+        echo "[WARN] Zephyr SDK was not found in standard locations."
+        if [ -z "$_target_sdk_version" ]; then
+            echo "[INFO] Checking latest Zephyr SDK release..."
+            if ! _target_sdk_version="$(resolve_latest_zephyr_sdk_version)"; then
+                echo "[WARN] Could not query GitHub releases; falling back to v${_target_sdk_version}."
+            fi
+        fi
+        case "$_target_sdk_version" in
+            0.*) ;;
+            *)
+                if [ -f "$ZEPHYR_BASE/VERSION" ] && grep -q "VERSION_MAJOR = 3" "$ZEPHYR_BASE/VERSION" 2>/dev/null; then
+                    echo "[WARN] Latest SDK v${_target_sdk_version} may be incompatible with Zephyr 3.x (use ZEPHYR_SDK_VERSION=${DEFAULT_ZEPHYR_SDK_VERSION} if builds fail)."
+                fi
+                ;;
+        esac
+        read -r -p "Download & install Zephyr SDK v${_target_sdk_version} to \$HOME/zephyr-sdk-${_target_sdk_version} (user permissions, no sudo)? [y/N]: " _zephyr_sdk_reply
+        case "$_zephyr_sdk_reply" in
+            [yY]|[yY][eE][sS])
+                install_zephyr_sdk_user "$_target_sdk_version"
+                ;;
+            *)
+                echo "[INFO] Skipping automatic Zephyr SDK installation."
+                ;;
+        esac
+        unset _zephyr_sdk_reply
+    fi
+    unset _target_sdk_version
 fi
 
 # Register Zephyr SDK with CMake if present
