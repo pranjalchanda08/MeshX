@@ -103,7 +103,6 @@ class MeshXConfigApp(App):
                 yield Button("Flash", id="act-flash")
                 yield Button("Erase", id="act-erase")
                 yield Button("Monitor", id="act-monitor")
-                yield Button("Menuconfig", id="act-menuconfig")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -362,8 +361,8 @@ class MeshXConfigApp(App):
             self.run_worker(self._run_validate_async(), exclusive=True)
         elif bid in async_actions:
             self.run_worker(self._execute_meshx_action(async_actions[bid]), exclusive=True)
-        elif bid in ("act-monitor", "act-menuconfig"):
-            self._run_interactive_action("monitor" if bid == "act-monitor" else "menuconfig")
+        elif bid == "act-monitor":
+            self._run_interactive_action("monitor")
 
 
 def run_tui(

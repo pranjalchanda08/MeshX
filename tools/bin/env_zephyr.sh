@@ -13,12 +13,12 @@
 #   - tar, xz-utils, and curl or wget (for Zephyr SDK download/extract)
 #
 # Automatic User-Space Setup (no sudo required for SDK/Python tools):
-#   - Python packages: west, kconfiglib, pyelftools, cmake, ninja (pip --user)
+#   - Python packages: west, kconfiglib, pyelftools, intelhex, cmake, ninja (pip --user)
 #   - ZEPHYR_BASE:     searches env/standard paths/third_party/zephyr;
 #                      prompts to shallow-clone into third_party/zephyr if missing
 #   - Zephyr SDK:      searches env/standard paths/$HOME/zephyr-sdk-*;
-#                      if missing, queries latest release on GitHub (fallback 0.16.8),
-#                      warns on 1.x+ with Zephyr 3.x, and prompts to install into
+#                      if missing, prompts to install DEFAULT_ZEPHYR_SDK_VERSION
+#                      (0.16.8, compatible with Zephyr 3.7) into
 #                      $HOME/zephyr-sdk-<version> (runs ./setup.sh -c)
 #   - West modules:    fetches hal_espressif (+ blobs), tinycrypt, hal_rpi_pico, cmsis
 #
@@ -27,7 +27,7 @@
 #   ZEPHYR_BRANCH=<branch>      Branch to clone if ZEPHYR_BASE is missing (default: v3.7-branch)
 #   ZEPHYR_AUTO_INSTALL=1       Clone ZEPHYR_BASE without prompting (unattended)
 #   ZEPHYR_SDK_INSTALL_DIR=<p>  Use an existing Zephyr SDK directory
-#   ZEPHYR_SDK_VERSION=<ver>    Pin SDK version (skips GitHub latest lookup; e.g. 0.16.8)
+#   ZEPHYR_SDK_VERSION=<ver>    Override default SDK version (default: 0.16.8)
 #   ZEPHYR_SDK_AUTO_INSTALL=1   Download & install Zephyr SDK without prompting
 #
 # Notes:
@@ -100,9 +100,9 @@ if ! command -v west &>/dev/null; then
     hash -r 2>/dev/null || true
 fi
 
-if ! python3 -c "import kconfiglib" &>/dev/null; then
-    echo "[INFO] Installing Kconfiglib & Zephyr dependencies via pip ($PIP_ARGS)..."
-    python3 -m pip install $PIP_ARGS kconfiglib pyelftools || echo "[WARN] pip install kconfiglib failed."
+if ! python3 -c "import kconfiglib, elftools, intelhex" &>/dev/null; then
+    echo "[INFO] Installing Kconfiglib, pyelftools, intelhex & Zephyr dependencies via pip ($PIP_ARGS)..."
+    python3 -m pip install $PIP_ARGS kconfiglib pyelftools intelhex || echo "[WARN] pip install Zephyr Python dependencies failed."
 fi
 
 # Auto-install CMake if missing
@@ -221,40 +221,10 @@ python3 -c "import os; z=os.environ.get('ZEPHYR_BASE',''); r=os.environ.get('PRO
 # 4. Locate Zephyr SDK Toolchain (External System Path or Workspace Fallback)
 # ----------------------------------------------------------------------------
 DEFAULT_ZEPHYR_SDK_VERSION="0.16.8"
-ZEPHYR_SDK_RELEASES_API="https://api.github.com/repos/zephyrproject-rtos/sdk-ng/releases/latest"
 ZEPHYR_SDK_TARGET_ARCHS="riscv64-zephyr-elf xtensa-espressif_esp32_zephyr-elf arm-zephyr-eabi"
-ZEPHYR_SDK_API_TIMEOUT_SEC=10
-
-resolve_latest_zephyr_sdk_version() {
-    local api_json=""
-    local latest_ver=""
-
-    if command -v curl &>/dev/null; then
-        api_json="$(curl -fsSL --max-time "$ZEPHYR_SDK_API_TIMEOUT_SEC" "$ZEPHYR_SDK_RELEASES_API" 2>/dev/null || true)"
-    elif command -v wget &>/dev/null; then
-        api_json="$(wget -qO- --timeout="$ZEPHYR_SDK_API_TIMEOUT_SEC" "$ZEPHYR_SDK_RELEASES_API" 2>/dev/null || true)"
-    fi
-
-    if [ -n "$api_json" ] && command -v python3 &>/dev/null; then
-        latest_ver="$(printf '%s' "$api_json" | python3 -c "import json, sys; tag = json.load(sys.stdin).get('tag_name', ''); print(tag.lstrip('v'))" 2>/dev/null || true)"
-    fi
-
-    if [ -n "$latest_ver" ]; then
-        printf '%s' "$latest_ver"
-        return 0
-    fi
-
-    printf '%s' "$DEFAULT_ZEPHYR_SDK_VERSION"
-    return 1
-}
 
 install_zephyr_sdk_user() {
-    local sdk_version="$1"
-    if [ -z "$sdk_version" ]; then
-        if ! sdk_version="$(resolve_latest_zephyr_sdk_version)"; then
-            echo "[WARN] Could not query latest Zephyr SDK release; falling back to v${sdk_version}."
-        fi
-    fi
+    local sdk_version="${1:-$DEFAULT_ZEPHYR_SDK_VERSION}"
     local sdk_dest="$HOME/zephyr-sdk-${sdk_version}"
     local os_name
     local raw_arch
@@ -404,23 +374,17 @@ fi
 
 # Offer user-space Zephyr SDK installation if still missing
 if [ -z "$ZEPHYR_SDK_INSTALL_DIR" ]; then
-    _target_sdk_version="${ZEPHYR_SDK_VERSION:-}"
+    _target_sdk_version="${ZEPHYR_SDK_VERSION:-$DEFAULT_ZEPHYR_SDK_VERSION}"
     if [ "${ZEPHYR_SDK_AUTO_INSTALL:-0}" = "1" ]; then
         install_zephyr_sdk_user "$_target_sdk_version"
     elif [ -t 0 ]; then
         echo ""
         echo "[WARN] Zephyr SDK was not found in standard locations."
-        if [ -z "$_target_sdk_version" ]; then
-            echo "[INFO] Checking latest Zephyr SDK release..."
-            if ! _target_sdk_version="$(resolve_latest_zephyr_sdk_version)"; then
-                echo "[WARN] Could not query GitHub releases; falling back to v${_target_sdk_version}."
-            fi
-        fi
         case "$_target_sdk_version" in
             0.*) ;;
             *)
                 if [ -f "$ZEPHYR_BASE/VERSION" ] && grep -q "VERSION_MAJOR = 3" "$ZEPHYR_BASE/VERSION" 2>/dev/null; then
-                    echo "[WARN] Latest SDK v${_target_sdk_version} may be incompatible with Zephyr 3.x (use ZEPHYR_SDK_VERSION=${DEFAULT_ZEPHYR_SDK_VERSION} if builds fail)."
+                    echo "[WARN] SDK v${_target_sdk_version} may be incompatible with Zephyr 3.x (use ZEPHYR_SDK_VERSION=${DEFAULT_ZEPHYR_SDK_VERSION} if builds fail)."
                 fi
                 ;;
         esac
@@ -474,12 +438,16 @@ fi
 # ----------------------------------------------------------------------------
 # 6. Status Report
 # ----------------------------------------------------------------------------
+_zephyr_env_ready=1
+_missing_items=""
 echo ""
 echo "[STATUS] Environment Configuration:"
 echo "  - ZEPHYR_BASE:            $ZEPHYR_BASE"
 if [ -n "$ZEPHYR_SDK_INSTALL_DIR" ]; then
     echo "  - ZEPHYR_SDK_INSTALL_DIR: $ZEPHYR_SDK_INSTALL_DIR"
 else
+    _zephyr_env_ready=0
+    _missing_items="${_missing_items} ZEPHYR_SDK_INSTALL_DIR"
     echo "  - ZEPHYR_SDK_INSTALL_DIR: NOT FOUND"
     echo "    ----------------------------------------------------------------------"
     echo "    How to download and set up the Zephyr SDK:"
@@ -500,24 +468,35 @@ fi
 if command -v west &>/dev/null; then
     echo "  - west:                   AVAILABLE"
 else
+    _zephyr_env_ready=0
+    _missing_items="${_missing_items} west"
     echo "  - west:                   NOT FOUND"
 fi
 
 if command -v cmake &>/dev/null; then
     echo "  - cmake:                  AVAILABLE"
 else
+    _zephyr_env_ready=0
+    _missing_items="${_missing_items} cmake"
     echo "  - cmake:                  NOT FOUND [Install via: sudo apt install cmake]"
 fi
 
 if command -v ninja &>/dev/null; then
     echo "  - ninja:                  AVAILABLE"
 else
+    _zephyr_env_ready=0
+    _missing_items="${_missing_items} ninja"
     echo "  - ninja:                  NOT FOUND [Install via: sudo apt install ninja-build]"
 fi
 
 echo "============================================================"
-echo "MeshX Zephyr Environment Ready!"
-echo "To build: meshx.py -b -H zephyr -B esp32c3_devkitm -N single_relay"
+if [ "$_zephyr_env_ready" -eq 1 ]; then
+    echo "MeshX Zephyr Environment Ready!"
+    echo "To build: meshx.py -b -H zephyr -B esp32c3_devkitm -N single_relay"
+else
+    echo "[WARN] MeshX Zephyr Environment NOT Ready! Missing:${_missing_items}"
+    echo "Resolve the missing item(s) above and re-run: source tools/bin/env_zephyr.sh"
+fi
 echo "============================================================"
 echo ""
 
@@ -527,3 +506,9 @@ echo ""
 if [ -f "$TOOLS_BIN_DIR/env.sh" ]; then
     source "$TOOLS_BIN_DIR/env.sh"
 fi
+
+if [ "$_zephyr_env_ready" -ne 1 ]; then
+    unset _zephyr_env_ready _missing_items
+    return 1
+fi
+unset _zephyr_env_ready _missing_items
