@@ -416,6 +416,73 @@ static meshx_err_t uvp_txcm_timeout_cb(dev_struct_t *pdev,
 }
 #endif
 
+#if CONFIG_ENABLE_UNIT_TEST
+#define UVP_DISP_UT_CMD_UNKNOWN_OPCODE  1
+#define UVP_DISP_UT_CMD_NULL_HANDLER    2
+#define UVP_DISP_UT_CMD_NULL_DISPATCH   3
+#define UVP_DISP_UT_UNKNOWN_FUNC_ID     0xFFFEU
+#define UVP_DISP_UT_UNKNOWN_OPCODE      0xFEU
+#define UVP_DISP_UT_DUMMY_PAYLOAD_BYTE  0x00U
+
+/**
+ * @brief Unit test callback for the UVP Dispatcher module (MODULE_ID_UVP_DISPATCHER).
+ *
+ * Verifies unknown-opcode rejection, NULL-handler rejection during registration,
+ * and NULL-argument guards in meshx_uvp_dispatch_handler().
+ *
+ * @param[in] cmd_id Unit test command ID (UVP_DISP_UT_CMD_*).
+ * @param[in] argc   Argument count (unused).
+ * @param[in] argv   Argument vector (unused).
+ *
+ * @return MESHX_SUCCESS if the check passes, MESHX_FAIL on assertion failure,
+ *         or MESHX_NOT_FOUND for an unknown command ID.
+ */
+static meshx_err_t meshx_uvp_dispatcher_unit_test_cb_handler(int cmd_id, int argc, char **argv)
+{
+    MESHX_UNUSED(argc);
+    MESHX_UNUSED(argv);
+
+    switch (cmd_id)
+    {
+        case UVP_DISP_UT_CMD_UNKNOWN_OPCODE:
+        {
+            control_task_uvp_meta_t meta = {};
+            meshx_uvp_ctx_t ctx = {};
+            const uint8_t payload[1] = { UVP_DISP_UT_DUMMY_PAYLOAD_BYTE };
+            meshx_err_t err = meshx_uvp_dispatch_handler(
+                UVP_DISP_UT_UNKNOWN_FUNC_ID,
+                UVP_DISP_UT_UNKNOWN_OPCODE,
+                &meta,
+                &ctx,
+                payload,
+                sizeof(payload));
+            return (err == MESHX_NOT_FOUND) ? MESHX_SUCCESS : MESHX_FAIL;
+        }
+        case UVP_DISP_UT_CMD_NULL_HANDLER:
+        {
+            meshx_err_t err = meshx_uvp_register_handler(
+                UVP_DISP_UT_UNKNOWN_FUNC_ID,
+                UVP_DISP_UT_UNKNOWN_OPCODE,
+                nullptr);
+            return (err == MESHX_INVALID_ARG) ? MESHX_SUCCESS : MESHX_FAIL;
+        }
+        case UVP_DISP_UT_CMD_NULL_DISPATCH:
+        {
+            meshx_err_t err = meshx_uvp_dispatch_handler(
+                UVP_DISP_UT_UNKNOWN_FUNC_ID,
+                UVP_DISP_UT_UNKNOWN_OPCODE,
+                nullptr,
+                nullptr,
+                nullptr,
+                0);
+            return (err == MESHX_INVALID_ARG) ? MESHX_SUCCESS : MESHX_FAIL;
+        }
+        default:
+            return MESHX_NOT_FOUND;
+    }
+}
+#endif /* CONFIG_ENABLE_UNIT_TEST */
+
 extern "C" meshx_err_t meshx_uvp_dispatcher_init(void)
 {
     MESHX_LOGI(MODULE_ID_COMMON, "Initializing Unified UVP Dispatcher and registering modular handlers");
@@ -427,6 +494,38 @@ extern "C" meshx_err_t meshx_uvp_dispatcher_init(void)
     {
         MESHX_LOGE(MODULE_ID_COMMON, "Compat matrix unit test init failed: (%d)", cm_err);
         return cm_err;
+    }
+
+    /* Initialize sparse address map so MODULE_ID_GROUP_ALLOCATOR registers its UT callback */
+    meshx_err_t ga_err = meshx_sparse_addr_map_init();
+    if (ga_err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "Group allocator unit test init failed: (%d)", ga_err);
+        return ga_err;
+    }
+
+    /* Register Element LUT unit test callback (MODULE_ID_ELEMENT_ROOT) */
+    meshx_err_t lut_err = meshx_element_lut_unit_test_init();
+    if (lut_err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "Element LUT unit test init failed: (%d)", lut_err);
+        return lut_err;
+    }
+
+    /* Register Subnet CRC unit test callback (MODULE_ID_SUBNET_CRC) */
+    meshx_err_t crc_err = meshx_subnet_crc_unit_test_init();
+    if (crc_err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "Subnet CRC unit test init failed: (%d)", crc_err);
+        return crc_err;
+    }
+
+    /* Register UVP Dispatcher unit test callback (MODULE_ID_UVP_DISPATCHER) */
+    meshx_err_t uvp_ut_err = register_unit_test(MODULE_ID_UVP_DISPATCHER, &meshx_uvp_dispatcher_unit_test_cb_handler);
+    if (uvp_ut_err)
+    {
+        MESHX_LOGE(MODULE_ID_COMMON, "UVP dispatcher unit test reg failed: (%d)", uvp_ut_err);
+        return uvp_ut_err;
     }
 #endif /* CONFIG_ENABLE_UNIT_TEST */
 

@@ -560,6 +560,15 @@ meshx_err_t meshx_subnet_crc16(const uint8_t *data, size_t len, uint16_t *out_cr
  */
 meshx_err_t meshx_subnet_crc32(const uint8_t *data, size_t len, uint32_t *out_crc);
 
+#if CONFIG_ENABLE_UNIT_TEST
+/**
+ * @brief Register the Subnet CRC unit test callback with MODULE_ID_SUBNET_CRC.
+ *
+ * @return MESHX_SUCCESS on success, or an error code from register_unit_test().
+ */
+meshx_err_t meshx_subnet_crc_unit_test_init(void);
+#endif /* CONFIG_ENABLE_UNIT_TEST */
+
 #ifdef __cplusplus
 }
 #endif

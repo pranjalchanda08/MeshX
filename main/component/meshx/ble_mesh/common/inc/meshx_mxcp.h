@@ -74,12 +74,21 @@ extern "C" {
  * @brief MXCP unit test command/event IDs.
  */
 #define MXCP_UT_CMD_ID_TEST           0x34
-#define MXCP_UT_EVT_ID_TEST           MXCP_EVT_VIRTUAL_TOPO_STATUS
+#define MXCP_UT_EVT_ID_TEST           MXCP_EVT_BIND_STATUS
 
 /* Local Provisioning Enums & Structs */
 #define MXCP_PROV_BEARER_PB_ADV   0x01
 #define MXCP_PROV_BEARER_PB_GATT  0x02
 #define MXCP_PROV_BEARER_BOTH     (MXCP_PROV_BEARER_PB_ADV | MXCP_PROV_BEARER_PB_GATT)
+
+/**
+ * @brief Status code carried in mxcp_evt_zgb_absorb_rsp_t.status while the
+ *        asynchronous absorption is still running.
+ *
+ * A value of MXCP_ABSORB_STATUS_RUNNING (0xFE) is emitted immediately after the
+ * request is accepted; the terminal result arrives in a second event.
+ */
+#define MXCP_ABSORB_STATUS_RUNNING 0xFEU
 
 /**
  * @brief MXCP GPIO Response Payload Sizes
@@ -855,15 +864,6 @@ typedef struct {
     uint16_t     trait_mask;
     uint8_t      element_count;
 } MESHX_PACKED mxcp_cmd_zgb_absorb_t;
-
-/**
- * @brief Status code carried in mxcp_evt_zgb_absorb_rsp_t.status while the
- *        asynchronous absorption is still running.
- *
- * A value of MXCP_ABSORB_STATUS_RUNNING (0xFE) is emitted immediately after the
- * request is accepted; the terminal result arrives in a second event.
- */
-#define MXCP_ABSORB_STATUS_RUNNING 0xFEU
 
 typedef struct {
     uint8_t  status;

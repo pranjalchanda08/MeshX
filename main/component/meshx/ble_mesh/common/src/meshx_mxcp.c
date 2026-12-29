@@ -48,6 +48,11 @@
 #define MESHX_DEFAULT_ELEM_COUNT 1U
 #define MESHX_NODE_RESET_UART_FLUSH_DELAY_MS 50U /**< Delay (ms) to allow UART TX buffer to flush frame before hardware reset */
 
+/* Asynchronous ZGB absorption worker task parameters */
+#define MXCP_ABSORB_TASK_NAME      "zgb_absorb"
+#define MXCP_ABSORB_TASK_STACK     8192U
+#define MXCP_ABSORB_TASK_PRIORITY  5
+
 #if CONFIG_ENABLE_UVP_PROVISIONER
 /*
  * Redundancy state tracking
@@ -101,6 +106,16 @@ meshx_err_t meshx_mxcp_unit_test_init(void)
 #endif /* CONFIG_ENABLE_UVP_PROVISIONER */
 static meshx_os_timer_t *s_kr_burst_timer = NULL;
 static meshx_os_timer_t *s_kr_overlap_timer = NULL;
+
+/**
+ * @brief Worker task state for asynchronous ZGB absorption.
+ *
+ * Only one absorption may run at a time. The request is copied into a static
+ * buffer so the MXCP RX task can return immediately after acknowledging.
+ */
+static meshx_task_t              s_absorb_task;
+static mxcp_cmd_zgb_absorb_t     s_absorb_req;
+static volatile bool             s_absorb_busy = false;
 
 /*
  * @brief Forward declarations for MXCP command handler functions.
@@ -1182,20 +1197,6 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_bootstrap_abort)
     mxcp_send_event(MXCP_EVT_PROV_STATE_IND, (const uint8_t *)&ind, sizeof(ind));
     return err;
 }
-
-/**
- * @brief Worker task state for asynchronous ZGB absorption.
- *
- * Only one absorption may run at a time. The request is copied into a static
- * buffer so the MXCP RX task can return immediately after acknowledging.
- */
-#define MXCP_ABSORB_TASK_NAME      "zgb_absorb"
-#define MXCP_ABSORB_TASK_STACK     8192U
-#define MXCP_ABSORB_TASK_PRIORITY  5
-
-static meshx_task_t              s_absorb_task;
-static mxcp_cmd_zgb_absorb_t     s_absorb_req;
-static volatile bool             s_absorb_busy = false;
 
 /**
  * @brief Body of the asynchronous ZGB absorption worker task.

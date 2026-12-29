@@ -51,6 +51,7 @@ typedef enum {
     MODULE_ID_GROUP_ALLOCATOR               = 0x17,
     MODULE_ID_COMPAT_MATRIX                 = 0x18,
     MODULE_ID_UVP_DISPATCHER                = 0x19,
+    MODULE_ID_SUBNET_CRC                    = 0x1A,
     MODULE_ID_MAX
 } module_id_t;
 
