@@ -24,31 +24,47 @@ except ImportError:
 UT_CMD_MIN_ARGS = 4
 DEFAULT_BAUD = 115200
 READ_TIMEOUT_S = 3.0
+WRITE_TIMEOUT_S = 1.0
 SERIAL_POLL_TIMEOUT_S = 0.2
 DUT_SETTLE_S = 0.5
 
 # Module IDs (from module_id.h)
+MODULE_ID_COMPONENT_MESHX_NVS = 0x03
 MODULE_ID_COMMON = 0x08
 MODULE_ID_TXCM = 0x09
-MODULE_ID_COMPONENT_MESHX_NVS = 0x03
+MODULE_ID_ELEMENT_ROOT = 0x0A
 MODULE_ID_GROUP_ALLOCATOR = 0x17
 MODULE_ID_COMPAT_MATRIX = 0x18
+MODULE_ID_UVP_DISPATCHER = 0x19
+MODULE_ID_SUBNET_CRC = 0x1A
 
-# Unit test command IDs (from unit_test.h)
+# Unit test command IDs (from unit_test.h / module headers)
 UT_CMD_ID_SERIAL_ROUTING = 1
+UT_CMD_ID_1 = 1
+UT_CMD_ID_2 = 2
+UT_CMD_ID_3 = 3
 
 # Predefined on-device unit test matrix: (module_id, cmd_id, args, expected_substring)
 SUITE = [
     (MODULE_ID_COMMON, UT_CMD_ID_SERIAL_ROUTING, ["0"], None),  # Stay in console mode
-    (MODULE_ID_GROUP_ALLOCATOR, 1, [], None),
-    (MODULE_ID_GROUP_ALLOCATOR, 2, [], None),
-    (MODULE_ID_GROUP_ALLOCATOR, 3, [], None),
-    (MODULE_ID_COMPAT_MATRIX, 1, [], None),
-    (MODULE_ID_COMPAT_MATRIX, 2, [], None),
-    (MODULE_ID_COMPAT_MATRIX, 3, [], None),
-    (MODULE_ID_TXCM, 1, [], None),
-    (MODULE_ID_TXCM, 2, [], None),
-    (MODULE_ID_TXCM, 3, [], None),
+    (MODULE_ID_ELEMENT_ROOT, UT_CMD_ID_1, [], None),
+    (MODULE_ID_ELEMENT_ROOT, UT_CMD_ID_2, [], None),
+    (MODULE_ID_ELEMENT_ROOT, UT_CMD_ID_3, [], None),
+    (MODULE_ID_GROUP_ALLOCATOR, UT_CMD_ID_1, [], None),
+    (MODULE_ID_GROUP_ALLOCATOR, UT_CMD_ID_2, [], None),
+    (MODULE_ID_GROUP_ALLOCATOR, UT_CMD_ID_3, [], None),
+    (MODULE_ID_COMPAT_MATRIX, UT_CMD_ID_1, [], None),
+    (MODULE_ID_COMPAT_MATRIX, UT_CMD_ID_2, [], None),
+    (MODULE_ID_COMPAT_MATRIX, UT_CMD_ID_3, [], None),
+    (MODULE_ID_TXCM, UT_CMD_ID_1, [], None),
+    (MODULE_ID_TXCM, UT_CMD_ID_2, [], None),
+    (MODULE_ID_TXCM, UT_CMD_ID_3, [], None),
+    (MODULE_ID_UVP_DISPATCHER, UT_CMD_ID_1, [], None),
+    (MODULE_ID_UVP_DISPATCHER, UT_CMD_ID_2, [], None),
+    (MODULE_ID_UVP_DISPATCHER, UT_CMD_ID_3, [], None),
+    (MODULE_ID_SUBNET_CRC, UT_CMD_ID_1, [], None),
+    (MODULE_ID_SUBNET_CRC, UT_CMD_ID_2, [], None),
+    (MODULE_ID_SUBNET_CRC, UT_CMD_ID_3, [], None),
 ]
 
 
@@ -81,6 +97,7 @@ def open_serial_no_reset(port, baud, timeout):
     ser.port = port
     ser.baudrate = baud
     ser.timeout = timeout
+    ser.write_timeout = WRITE_TIMEOUT_S
     ser.dtr = False
     ser.rts = False
     ser.open()
@@ -89,8 +106,18 @@ def open_serial_no_reset(port, baud, timeout):
 
 def run_case(ser, module_id, cmd_id, args, timeout=READ_TIMEOUT_S):
     frame = build_ut_frame(module_id, cmd_id, args)
-    ser.write(frame.encode("utf-8"))
-    ser.flush()
+    try:
+        ser.write(frame.encode("utf-8"))
+        ser.flush()
+    except Exception as exc:
+        return {
+            "module_id": module_id,
+            "cmd_id": cmd_id,
+            "args": args,
+            "verdict": "fail",
+            "detail": f"write failed: {exc}",
+            "lines": [],
+        }
 
     deadline = time.time() + timeout
     lines = []

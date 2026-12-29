@@ -77,14 +77,16 @@ Each module registers its own callback in its init function, following the NVS/O
 | Module | Source file | Init function | Module ID | Test commands |
 |---|---|---|---|---|
 | NVS | `main/component/meshx/src/nvs/meshx_nvs.c` | `meshx_nvs_init()` | 0x03 | 1=open, 2=set, 3=get, 4=commit, 5=remove, 6=erase, 7=close, 8=schema_set, 9=schema_get |
-| Group Allocator | `main/component/meshx/src/pairing/meshx_group_allocator.c` | `meshx_sparse_addr_map_init()` | 0x17 | 1=derive_from_anchor, 2=resolve_anchor_topology, 3=sparse_addr get/set |
+| Group Allocator | `main/component/meshx/src/pairing/meshx_group_allocator.c` | `meshx_sparse_addr_map_init()` (called from `meshx_uvp_dispatcher_init()`) | 0x17 | 1=derive_from_anchor, 2=resolve_anchor_topology, 3=sparse_addr get/set |
 | Compat Matrix | `main/component/meshx/src/pairing/meshx_compat_matrix.c` | `meshx_compat_matrix_init()` | 0x18 | 1=role collision, 2=valid pair, 3=missing func_id |
-| UVP Dispatcher | `main/component/meshx/ble_mesh/common/src/meshx_uvp_dispatcher.cpp` | `meshx_uvp_dispatcher_init()` | 0x19 | calls compat_matrix_init() |
+| UVP Dispatcher | `main/component/meshx/ble_mesh/common/src/meshx_uvp_dispatcher.cpp` | `meshx_uvp_dispatcher_init()` | 0x19 | 1=unknown opcode rejected, 2=null handler rejected, 3=null dispatch rejected |
+| Element LUT | `main/component/meshx/ble_mesh/elements/src/meshx_element_lut.c` | `meshx_element_lut_unit_test_init()` (called from `meshx_uvp_dispatcher_init()`) | 0x0A | 1=variant LUT, 2=variant compat LUT, 3=trait compat LUT |
+| Subnet CRC | `main/component/meshx/src/island/meshx_subnet_crc.c` | `meshx_subnet_crc_unit_test_init()` (called from `meshx_uvp_dispatcher_init()`) | 0x1A | 1=CRC-16-CCITT vector, 2=CRC-32 IEEE vector, 3=NULL arg guards |
 | MXCP / TXCM | `main/component/meshx/ble_mesh/common/src/meshx_mxcp.c` | `meshx_mxcp_unit_test_init()` (called from `meshx_serial_init()`) | 0x09 | 1=SOF/EOF constants, 2=TYPE_ID macro, 3=frame size bounds |
 | OS Timer | `main/component/meshx/src/os/meshx_os_timer.c` | `meshx_os_timer_init()` | 0x02 | (existing) |
 | Common | `main/component/unit_test/src/unit_test.c` | `init_unit_test_console()` | 0x08 | 1=serial mux routing |
 
-New module IDs added to `module_id.h`: GROUP_ALLOCATOR=0x17, COMPAT_MATRIX=0x18, UVP_DISPATCHER=0x19.
+New module IDs added to `module_id.h`: GROUP_ALLOCATOR=0x17, COMPAT_MATRIX=0x18, UVP_DISPATCHER=0x19, SUBNET_CRC=0x1A.
 
 ### Module IDs still needing real hooks (stubs not registered — available for future work)
 

@@ -915,14 +915,14 @@ static meshx_err_t meshx_group_allocator_unit_test_cb_handler(int cmd_id, int ar
                            a, GROUP_ALLOC_UT_ADDR_LOCAL);
                 return MESHX_FAIL;
             }
-            /* N:1 topology: Consumer is anchor */
+            /* N:1 topology: Consumer (local) is anchor */
             uint16_t b = meshx_group_resolve_anchor_topology(GROUP_ALLOC_UT_ADDR_LOCAL, GROUP_ALLOC_UT_ADDR_PEER,
                                                              MESHX_ROLE_CONSUMER, MESHX_ROLE_PRODUCER,
                                                              MESHX_TOPOLOGY_N_TO_1);
-            if (b != GROUP_ALLOC_UT_ADDR_PEER)
+            if (b != GROUP_ALLOC_UT_ADDR_LOCAL)
             {
                 MESHX_LOGE(MODULE_ID_COMMON, "Group Alloc UT2 FAIL: N:1 anchor=0x%04X, expected 0x%04X",
-                           b, GROUP_ALLOC_UT_ADDR_PEER);
+                           b, GROUP_ALLOC_UT_ADDR_LOCAL);
                 return MESHX_FAIL;
             }
             MESHX_LOGI(MODULE_ID_COMMON, "Group Alloc UT2 PASS: resolve_anchor_topology verified");
