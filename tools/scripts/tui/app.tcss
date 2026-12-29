@@ -1,0 +1,336 @@
+/* MeshX OEM Configurator — Systematic Soft Slate Theme */
+
+Screen {
+    layout: vertical;
+    background: #131720;
+    color: #d8dee9;
+}
+
+Header {
+    background: #1a202c;
+    color: #9bb8c9;
+}
+
+Footer {
+    background: #1a202c;
+    color: #8899ad;
+}
+
+#top-bar {
+    height: auto;
+    padding: 1 2 0 2;
+    background: #181d27;
+    border-bottom: solid #2a3242;
+}
+
+.bar-row {
+    height: 3;
+    margin-bottom: 1;
+    align: left middle;
+}
+
+.bar-label {
+    width: auto;
+    height: 3;
+    content-align: left middle;
+    padding: 0 1 0 0;
+    color: #9ab3c4;
+}
+
+#bsp-select, #prod-select {
+    width: 24;
+    height: 3;
+    margin-right: 2;
+}
+
+#host-select, #build-type-select {
+    width: 14;
+    height: 3;
+    margin-right: 2;
+}
+
+#port-select {
+    width: 14;
+    height: 3;
+    margin-right: 1;
+}
+
+#port-refresh {
+    width: auto;
+    min-width: 10;
+}
+
+#main-tabs {
+    height: 1fr;
+    padding: 0 1;
+}
+
+Tabs {
+    background: #181d27;
+}
+
+Tab {
+    color: #8c96a8;
+    padding: 0 2;
+}
+
+Tab.-active {
+    color: #a6c8d9;
+}
+
+.card {
+    background: #181d27;
+    border: round #2b3445;
+    padding: 1 2;
+    margin: 1 1 0 1;
+    height: auto;
+}
+
+.section-title {
+    color: #a6c8d9;
+    margin-bottom: 1;
+}
+
+.hint-text {
+    color: #7b8496;
+    margin-top: 1;
+    height: auto;
+}
+
+.btn-row {
+    height: 3;
+    margin-top: 1;
+    align: left middle;
+}
+
+.inline-label {
+    width: auto;
+    height: 3;
+    content-align: left middle;
+    padding: 0 1;
+    color: #9ab3c4;
+}
+
+#el-count-select {
+    width: 10;
+    height: 3;
+    margin-right: 2;
+}
+
+/* Uniform 3-row height for all interactive controls (outlined style) */
+Button {
+    height: 3;
+    background: transparent;
+    color: #c8d3e3;
+    border: round #354156;
+    min-width: 10;
+    padding: 0 2;
+    margin-right: 1;
+    content-align: center middle;
+}
+
+Button:hover, Button:focus {
+    background: #1f2736;
+    border: round #5a6f91;
+    color: #eceff4;
+}
+
+Button.-primary {
+    background: transparent;
+    border: round #4c7ea8;
+    color: #9ec5e6;
+}
+
+Button.-primary:hover, Button.-primary:focus {
+    background: #1c2c3b;
+    border: round #6ea4d1;
+    color: #eceff4;
+}
+
+Button.-success {
+    background: transparent;
+    border: round #4b8a6d;
+    color: #9cd1b8;
+}
+
+Button.-success:hover, Button.-success:focus {
+    background: #1b2e26;
+    border: round #68b08e;
+    color: #eceff4;
+}
+
+Button.-error {
+    background: transparent;
+    border: round #8f4756;
+    color: #e099a7;
+}
+
+Button.-error:hover, Button.-error:focus {
+    background: #301d22;
+    border: round #b55e70;
+    color: #eceff4;
+}
+
+.field-row {
+    height: 3;
+    margin-bottom: 1;
+    align: left middle;
+}
+
+.field-row Label {
+    width: 14;
+    height: 3;
+    content-align: left middle;
+    color: #a8b2c3;
+}
+
+.field-row Input, .field-row Select {
+    width: 1fr;
+    max-width: 36;
+    height: 3;
+    margin-right: 2;
+}
+
+Input {
+    background: #11151d;
+    border: round #2b3445;
+    color: #eceff4;
+    height: 3;
+}
+
+Input:focus {
+    border: round #88c0d0;
+}
+
+SelectCurrent {
+    background: #11151d;
+    border: round #2b3445;
+}
+
+DataTable {
+    background: #131720;
+    border: round #2b3445;
+    height: 7;
+    margin-bottom: 0;
+}
+
+#elements-table {
+    height: 5;
+}
+
+DataTable > .datatable--header {
+    background: #1f2633;
+    color: #a6c8d9;
+}
+
+DataTable > .datatable--even-row {
+    background: #161b25;
+}
+
+DataTable > .datatable--cursor {
+    background: #2b3a4e;
+    color: #eceff4;
+}
+
+.flags-row {
+    height: 1;
+    margin-bottom: 1;
+    align: left middle;
+}
+
+.flags-row Label {
+    width: 14;
+    height: 1;
+    content-align: left middle;
+    color: #a8b2c3;
+}
+
+Checkbox {
+    background: transparent;
+    border: none;
+    height: 1;
+    padding: 0 2 0 0;
+    margin: 0;
+}
+
+Switch {
+    background: transparent;
+    margin-right: 2;
+}
+
+#kconfig-scroll {
+    height: 1fr;
+    padding: 0 1;
+}
+
+.kconfig-row {
+    height: 3;
+    border-bottom: solid #222938;
+    align: left middle;
+    padding: 0 1;
+}
+
+.kconfig-label {
+    width: 34;
+    height: 3;
+    content-align: left middle;
+    color: #e5e9f0;
+}
+
+.kconfig-input {
+    width: 14;
+    margin-right: 2;
+}
+
+.kconfig-desc {
+    width: 1fr;
+    height: 3;
+    content-align: left middle;
+    color: #7b8496;
+}
+
+#logs-view {
+    background: #11151d;
+    border: round #2b3445;
+    padding: 1;
+    height: 1fr;
+}
+
+#bottom-bar {
+    height: auto;
+    padding: 0 2 1 2;
+    background: #181d27;
+    border-top: solid #2a3242;
+}
+
+#status-line {
+    height: 2;
+    padding-top: 1;
+    color: #a3be8c;
+}
+
+#action-row {
+    height: 3;
+    margin-top: 1;
+    align: left middle;
+}
+
+#action-row Button {
+    min-width: 8;
+    padding: 0 1;
+    margin-right: 1;
+}
+
+ModalScreen {
+    align: center middle;
+    background: rgba(10, 12, 18, 0.72);
+}
+
+.modal-box {
+    width: 72;
+    height: auto;
+    max-height: 90%;
+    background: #181d27;
+    border: round #88c0d0;
+    padding: 1 2;
+}

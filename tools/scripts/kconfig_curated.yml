@@ -1,0 +1,137 @@
+# Curated OEM Kconfig features mapped across ESP-IDF (sdkconfig) and Zephyr (prj.conf).
+categories:
+  - name: "BLE Mesh"
+    items:
+      - id: mesh_relay
+        label: "BLE Mesh Relay"
+        description: "Enable forwarding of BLE Mesh network PDUs."
+        type: bool
+        default: true
+        esp: CONFIG_BT_MESH_RELAY
+        zephyr: CONFIG_BT_MESH_RELAY
+
+      - id: mesh_friend
+        label: "BLE Mesh Friend"
+        description: "Support Low Power Node (LPN) friendship."
+        type: bool
+        default: false
+        esp: CONFIG_BT_MESH_FRIEND
+        zephyr: CONFIG_BT_MESH_FRIEND
+
+      - id: mesh_gatt_proxy
+        label: "BLE Mesh GATT Proxy"
+        description: "Allow phone/gateway provisioning & proxy over GATT."
+        type: bool
+        default: true
+        esp: CONFIG_BT_MESH_GATT_PROXY
+        zephyr: CONFIG_BT_MESH_GATT_PROXY
+
+      - id: mesh_pb_adv
+        label: "Provisioning Bearer (PB-ADV)"
+        description: "Enable advertising-based provisioning."
+        type: bool
+        default: true
+        esp: CONFIG_BT_MESH_PB_ADV
+        zephyr: CONFIG_BT_MESH_PB_ADV
+
+      - id: mesh_pb_gatt
+        label: "Provisioning Bearer (PB-GATT)"
+        description: "Enable GATT-based provisioning."
+        type: bool
+        default: true
+        esp: CONFIG_BT_MESH_PB_GATT
+        zephyr: CONFIG_BT_MESH_PB_GATT
+
+      - id: mesh_cfg_cli
+        label: "Configuration Client"
+        description: "Include BLE Mesh Config Client model."
+        type: bool
+        default: true
+        esp: CONFIG_BT_MESH_CFG_CLI
+        zephyr: CONFIG_BT_MESH_CFG_CLI
+
+  - name: "Buffers & Capacity"
+    items:
+      - id: subnet_count
+        label: "Subnet Count"
+        description: "Max number of Mesh subnets."
+        type: int
+        default: 4
+        esp: CONFIG_BLE_MESH_SUBNET_COUNT
+        zephyr: CONFIG_BT_MESH_SUBNET_COUNT
+
+      - id: app_key_count
+        label: "AppKey Count"
+        description: "Max number of application keys."
+        type: int
+        default: 4
+        esp: CONFIG_BLE_MESH_APP_KEY_COUNT
+        zephyr: CONFIG_BT_MESH_APP_KEY_COUNT
+
+      - id: model_group_count
+        label: "Model Group Count"
+        description: "Max group subscriptions per model."
+        type: int
+        default: 4
+        esp: CONFIG_BLE_MESH_MODEL_GROUP_COUNT
+        zephyr: CONFIG_BT_MESH_MODEL_GROUP_COUNT
+
+      - id: tx_seg_max
+        label: "TX Max Segments"
+        description: "Maximum segments per outgoing segmented message."
+        type: int
+        default: 16
+        esp: CONFIG_BLE_MESH_TX_SEG_MAX
+        zephyr: CONFIG_BT_MESH_TX_SEG_MAX
+
+      - id: rx_seg_max
+        label: "RX Max Segments"
+        description: "Maximum segments per incoming segmented message."
+        type: int
+        default: 16
+        esp: CONFIG_BLE_MESH_RX_SEG_MAX
+        zephyr: CONFIG_BT_MESH_RX_SEG_MAX
+
+      - id: adv_buf_count
+        label: "Advertising Buffer Count"
+        description: "Number of advertising buffers for Mesh stack."
+        type: int
+        default: 24
+        esp: CONFIG_BLE_MESH_ADV_BUF_COUNT
+        zephyr: CONFIG_BT_MESH_ADV_BUF_COUNT
+
+  - name: "Storage & Security"
+    items:
+      - id: nvs_enable
+        label: "NVS Persistent Storage"
+        description: "Enable Non-Volatile Storage for Mesh state and keys."
+        type: bool
+        default: true
+        esp: CONFIG_BT_SETTINGS
+        zephyr: CONFIG_NVS
+
+      - id: nvs_encryption
+        label: "NVS Encryption (ESP-IDF)"
+        description: "Encrypt NVS flash partition (ESP-IDF only)."
+        type: bool
+        default: false
+        esp: CONFIG_NVS_ENCRYPTION
+        zephyr: null
+
+  - name: "Logging & Console"
+    items:
+      - id: uart_console
+        label: "UART Console"
+        description: "Enable UART console output."
+        type: bool
+        default: true
+        esp: CONFIG_ESP_CONSOLE_UART_DEFAULT
+        zephyr: CONFIG_UART_CONSOLE
+
+      - id: log_level
+        label: "ESP Log Default Level (0-5)"
+        description: "0=None, 1=Error, 2=Warn, 3=Info, 4=Debug, 5=Verbose."
+        type: int
+        default: 2
+        esp: CONFIG_LOG_DEFAULT_LEVEL
+        zephyr: null
