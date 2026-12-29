@@ -75,6 +75,15 @@ const meshx_variant_compat_entry_t* meshx_element_get_variant_compat_lut(size_t 
  */
 const meshx_trait_compat_entry_t* meshx_element_get_trait_compat_lut(size_t *out_count);
 
+#if CONFIG_ENABLE_UNIT_TEST
+/**
+ * @brief Register the Element LUT unit test callback with MODULE_ID_ELEMENT_ROOT.
+ *
+ * @return MESHX_SUCCESS on success, or an error code from register_unit_test().
+ */
+meshx_err_t meshx_element_lut_unit_test_init(void);
+#endif /* CONFIG_ENABLE_UNIT_TEST */
+
 #ifdef __cplusplus
 }
 #endif

@@ -177,20 +177,35 @@ static meshx_err_t meshx_compat_matrix_unit_test_cb_handler(int cmd_id, int argc
         }
         case COMPAT_UT_CMD_VALID_PAIR:
         {
-            /* Producer -> Consumer with matching func_id, expect MESHX_SUCCESS */
+            /* Producer -> Consumer with matching func_id across every entry in variant compat LUT */
+            size_t var_count = 0;
+            const meshx_variant_compat_entry_t *var_lut = meshx_element_get_variant_compat_lut(&var_count);
+            if (!var_lut || var_count == 0)
+            {
+                MESHX_LOGE(MODULE_ID_COMMON, "Compat UT2 FAIL: variant compat LUT unavailable");
+                return MESHX_FAIL;
+            }
             src_desc.role = MESHX_ROLE_PRODUCER;
             dst_desc.role = MESHX_ROLE_CONSUMER;
             src_desc.func_count = 1;
             src_desc.func_ids[0] = test_func_id;
             dst_desc.func_count = 1;
             dst_desc.func_ids[0] = test_func_id;
-            err = meshx_compat_validate(&src_desc, &dst_desc, test_func_id);
-            if (err != MESHX_SUCCESS)
+            for (size_t i = 0; i < var_count; ++i)
             {
-                MESHX_LOGE(MODULE_ID_COMMON, "Compat UT2 FAIL: expected SUCCESS, got %d", err);
-                return MESHX_FAIL;
+                src_desc.variant = var_lut[i].src_variant;
+                dst_desc.variant = var_lut[i].dst_variant;
+                err = meshx_compat_validate(&src_desc, &dst_desc, test_func_id);
+                if (err != MESHX_SUCCESS)
+                {
+                    MESHX_LOGE(MODULE_ID_COMMON,
+                               "Compat UT2 FAIL: pair src=0x%04X dst=0x%04X expected SUCCESS, got %d",
+                               var_lut[i].src_variant, var_lut[i].dst_variant, err);
+                    return MESHX_FAIL;
+                }
             }
-            MESHX_LOGI(MODULE_ID_COMMON, "Compat UT2 PASS: valid producer->consumer pair accepted");
+            MESHX_LOGI(MODULE_ID_COMMON, "Compat UT2 PASS: all %u valid producer->consumer pairs accepted",
+                       (unsigned int)var_count);
             break;
         }
         case COMPAT_UT_CMD_MISSING_FUNC_ID:
