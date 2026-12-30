@@ -179,18 +179,18 @@ Protected Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
-<div class="fragment"><div class="line"><span class="lineno">   61</span>        : <a class="code hl_variable" href="#a52a86af225f420c524bd8378c93d613e">parent_element</a>(parent)</div>
-<div class="line"><span class="lineno">   62</span>        , <a class="code hl_variable" href="#ad2e15219ff79c451178528e2b0300b6b">physical_model</a>(phys_model)</div>
-<div class="line"><span class="lineno">   63</span>        , <a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>(<a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>)</div>
-<div class="line"><span class="lineno">   64</span>        , <a class="code hl_variable" href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">cached_state_len</a>(0)</div>
-<div class="line"><span class="lineno">   65</span>    {</div>
-<div class="line"><span class="lineno">   66</span>        std::memset(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>, 0, <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>));</div>
-<div class="line"><span class="lineno">   67</span>    }</div>
-<div class="ttc" id="aclassmeshXLogicalModel_html_a52a86af225f420c524bd8378c93d613e"><div class="ttname"><a href="#a52a86af225f420c524bd8378c93d613e">meshXLogicalModel::parent_element</a></div><div class="ttdeci">meshXElementIF * parent_element</div><div class="ttdoc">Non-owning pointer to the containing element.</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:45</div></div>
-<div class="ttc" id="aclassmeshXLogicalModel_html_a692449b24cd86c3ccb2dbd2b5dd91ed7"><div class="ttname"><a href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">meshXLogicalModel::cached_state_len</a></div><div class="ttdeci">size_t cached_state_len</div><div class="ttdoc">Length of cached state.</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:49</div></div>
-<div class="ttc" id="aclassmeshXLogicalModel_html_ab9ac88afbd1afeb18569c8739f29c20d"><div class="ttname"><a href="#ab9ac88afbd1afeb18569c8739f29c20d">meshXLogicalModel::func_id</a></div><div class="ttdeci">uint16_t func_id</div><div class="ttdoc">Registered function ID (REQ-002)</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:47</div></div>
-<div class="ttc" id="aclassmeshXLogicalModel_html_ad2e15219ff79c451178528e2b0300b6b"><div class="ttname"><a href="#ad2e15219ff79c451178528e2b0300b6b">meshXLogicalModel::physical_model</a></div><div class="ttdeci">meshXUVPModel * physical_model</div><div class="ttdoc">Non-owning pointer to the shared physical transport.</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:46</div></div>
-<div class="ttc" id="aclassmeshXLogicalModel_html_ad5015cf9bf56e96ba4711763e2fdf79f"><div class="ttname"><a href="#ad5015cf9bf56e96ba4711763e2fdf79f">meshXLogicalModel::cached_state</a></div><div class="ttdeci">uint8_t cached_state[8]</div><div class="ttdoc">Cached telemetry state (up to 8 bytes)</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:48</div></div>
+<div class="fragment"><div class="line"><span class="lineno">   60</span>        : <a class="code hl_variable" href="#a52a86af225f420c524bd8378c93d613e">parent_element</a>(parent)</div>
+<div class="line"><span class="lineno">   61</span>        , <a class="code hl_variable" href="#ad2e15219ff79c451178528e2b0300b6b">physical_model</a>(phys_model)</div>
+<div class="line"><span class="lineno">   62</span>        , <a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>(<a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>)</div>
+<div class="line"><span class="lineno">   63</span>        , <a class="code hl_variable" href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">cached_state_len</a>(0)</div>
+<div class="line"><span class="lineno">   64</span>    {</div>
+<div class="line"><span class="lineno">   65</span>        std::memset(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>, 0, <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>));</div>
+<div class="line"><span class="lineno">   66</span>    }</div>
+<div class="ttc" id="aclassmeshXLogicalModel_html_a52a86af225f420c524bd8378c93d613e"><div class="ttname"><a href="#a52a86af225f420c524bd8378c93d613e">meshXLogicalModel::parent_element</a></div><div class="ttdeci">meshXElementIF * parent_element</div><div class="ttdoc">Non-owning pointer to the containing element.</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:44</div></div>
+<div class="ttc" id="aclassmeshXLogicalModel_html_a692449b24cd86c3ccb2dbd2b5dd91ed7"><div class="ttname"><a href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">meshXLogicalModel::cached_state_len</a></div><div class="ttdeci">size_t cached_state_len</div><div class="ttdoc">Length of cached state.</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:48</div></div>
+<div class="ttc" id="aclassmeshXLogicalModel_html_ab9ac88afbd1afeb18569c8739f29c20d"><div class="ttname"><a href="#ab9ac88afbd1afeb18569c8739f29c20d">meshXLogicalModel::func_id</a></div><div class="ttdeci">uint16_t func_id</div><div class="ttdoc">Registered function ID (REQ-002)</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:46</div></div>
+<div class="ttc" id="aclassmeshXLogicalModel_html_ad2e15219ff79c451178528e2b0300b6b"><div class="ttname"><a href="#ad2e15219ff79c451178528e2b0300b6b">meshXLogicalModel::physical_model</a></div><div class="ttdeci">meshXUVPModel * physical_model</div><div class="ttdoc">Non-owning pointer to the shared physical transport.</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:45</div></div>
+<div class="ttc" id="aclassmeshXLogicalModel_html_ad5015cf9bf56e96ba4711763e2fdf79f"><div class="ttname"><a href="#ad5015cf9bf56e96ba4711763e2fdf79f">meshXLogicalModel::cached_state</a></div><div class="ttdeci">uint8_t cached_state[8]</div><div class="ttdoc">Cached telemetry state (up to 8 bytes)</div><div class="ttdef"><b>Definition</b> meshx_uvp_logical_model.hpp:47</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -254,12 +254,12 @@ Protected Attributes</h2></td></tr>
 
 <p>Query whether this model should handle the given incoming packet. </p>
 <p>Default: returns true when <code>ctx-&gt;func_id</code> equals the registered <code>func_id</code>. Overrides MUST NOT use <code class="param">param_size</code> as a routing criterion (REQ-005). </p>
-<div class="fragment"><div class="line"><span class="lineno">   97</span>    {</div>
-<div class="line"><span class="lineno">   98</span>        (void)param;</div>
-<div class="line"><span class="lineno">   99</span>        (void)param_size;</div>
-<div class="line"><span class="lineno">  100</span>        <span class="keywordflow">return</span> (ctx != <span class="keyword">nullptr</span>) &amp;&amp; (ctx-&gt;<a class="code hl_variable" href="../../d9/d71/structmeshx__uvp__ctx__t.html#ad3268cdb3e47670ea26933ba5fe17b64">func_id</a> == <a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>);</div>
-<div class="line"><span class="lineno">  101</span>    }</div>
-<div class="ttc" id="astructmeshx__uvp__ctx__t_html_ad3268cdb3e47670ea26933ba5fe17b64"><div class="ttname"><a href="../../d9/d71/structmeshx__uvp__ctx__t.html#ad3268cdb3e47670ea26933ba5fe17b64">meshx_uvp_ctx_t::func_id</a></div><div class="ttdeci">uint16_t func_id</div><div class="ttdef"><b>Definition</b> meshx_uvp.h:214</div></div>
+<div class="fragment"><div class="line"><span class="lineno">   96</span>    {</div>
+<div class="line"><span class="lineno">   97</span>        (void)param;</div>
+<div class="line"><span class="lineno">   98</span>        (void)param_size;</div>
+<div class="line"><span class="lineno">   99</span>        <span class="keywordflow">return</span> (ctx != <span class="keyword">nullptr</span>) &amp;&amp; (ctx-&gt;<a class="code hl_variable" href="../../d9/d71/structmeshx__uvp__ctx__t.html#ad3268cdb3e47670ea26933ba5fe17b64">func_id</a> == <a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>);</div>
+<div class="line"><span class="lineno">  100</span>    }</div>
+<div class="ttc" id="astructmeshx__uvp__ctx__t_html_ad3268cdb3e47670ea26933ba5fe17b64"><div class="ttname"><a href="../../d9/d71/structmeshx__uvp__ctx__t.html#ad3268cdb3e47670ea26933ba5fe17b64">meshx_uvp_ctx_t::func_id</a></div><div class="ttdeci">uint16_t func_id</div><div class="ttdef"><b>Definition</b> meshx_uvp.h:461</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -287,10 +287,10 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Get cached telemetry state. </p>
-<div class="fragment"><div class="line"><span class="lineno">   70</span>                                                           {</div>
-<div class="line"><span class="lineno">   71</span>        out_len = <a class="code hl_variable" href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">cached_state_len</a>;</div>
-<div class="line"><span class="lineno">   72</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>;</div>
-<div class="line"><span class="lineno">   73</span>    }</div>
+<div class="fragment"><div class="line"><span class="lineno">   69</span>                                                           {</div>
+<div class="line"><span class="lineno">   70</span>        out_len = <a class="code hl_variable" href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">cached_state_len</a>;</div>
+<div class="line"><span class="lineno">   71</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>;</div>
+<div class="line"><span class="lineno">   72</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -318,7 +318,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Returns the registered function ID. </p>
-<div class="fragment"><div class="line"><span class="lineno">   86</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>; }</div>
+<div class="fragment"><div class="line"><span class="lineno">   85</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="#ab9ac88afbd1afeb18569c8739f29c20d">func_id</a>; }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -431,12 +431,12 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Update cached telemetry state. </p>
-<div class="fragment"><div class="line"><span class="lineno">   76</span>                                                                   {</div>
-<div class="line"><span class="lineno">   77</span>        <span class="keywordflow">if</span> (param &amp;&amp; param_size &gt; 0 &amp;&amp; param_size &lt;= <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>)) {</div>
-<div class="line"><span class="lineno">   78</span>            std::memcpy(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>, param, param_size);</div>
-<div class="line"><span class="lineno">   79</span>            <a class="code hl_variable" href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">cached_state_len</a> = param_size;</div>
-<div class="line"><span class="lineno">   80</span>        }</div>
-<div class="line"><span class="lineno">   81</span>    }</div>
+<div class="fragment"><div class="line"><span class="lineno">   75</span>                                                                   {</div>
+<div class="line"><span class="lineno">   76</span>        <span class="keywordflow">if</span> (param &amp;&amp; param_size &gt; 0 &amp;&amp; param_size &lt;= <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>)) {</div>
+<div class="line"><span class="lineno">   77</span>            std::memcpy(<a class="code hl_variable" href="#ad5015cf9bf56e96ba4711763e2fdf79f">cached_state</a>, param, param_size);</div>
+<div class="line"><span class="lineno">   78</span>            <a class="code hl_variable" href="#a692449b24cd86c3ccb2dbd2b5dd91ed7">cached_state_len</a> = param_size;</div>
+<div class="line"><span class="lineno">   79</span>        }</div>
+<div class="line"><span class="lineno">   80</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>

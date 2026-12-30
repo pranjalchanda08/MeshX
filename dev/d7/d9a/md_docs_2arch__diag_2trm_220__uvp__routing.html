@@ -95,7 +95,7 @@ Overview</h1>
 <div class="line">    <span class="keywordtype">bool</span>     ack_req;    <span class="comment">/* Client set ACK_REQ bit in UVP header */</span></div>
 <div class="line">    uint16_t func_id;    <span class="comment">/* Function within the element (e.g., 0x0000 = OnOff) */</span></div>
 <div class="line">} <a class="code hl_struct" href="../../d9/d71/structmeshx__uvp__ctx__t.html">meshx_uvp_ctx_t</a>;</div>
-<div class="ttc" id="astructmeshx__uvp__ctx__t_html"><div class="ttname"><a href="../../d9/d71/structmeshx__uvp__ctx__t.html">meshx_uvp_ctx_t</a></div><div class="ttdoc">UVP Routing Context (Application Layer)</div><div class="ttdef"><b>Definition</b> meshx_uvp.h:209</div></div>
+<div class="ttc" id="astructmeshx__uvp__ctx__t_html"><div class="ttname"><a href="../../d9/d71/structmeshx__uvp__ctx__t.html">meshx_uvp_ctx_t</a></div><div class="ttdoc">UVP Routing Context (Application Layer)</div><div class="ttdef"><b>Definition</b> meshx_uvp.h:456</div></div>
 </div><!-- fragment --><blockquote class="doxtable">
 <p><b>Internal type only.</b> <span class="tt"><a class="el" href="../../d9/d71/structmeshx__uvp__ctx__t.html" title="UVP Routing Context (Application Layer)">meshx_uvp_ctx_t</a></span> is firmware-internal. The public app API (<span class="tt"><a class="el" href="../../db/d2f/meshx__api_8h.html" title="This file contains the API definitions for the MeshX application.">meshx_api.h</a></span>) remains binary-compatible and unchanged. </p>
 </blockquote>
@@ -164,7 +164,7 @@ Overview</h1>
 <div class="line">}</div>
 <div class="line"> </div>
 <div class="line">uint16_t pub_addr = parent_element-&gt;get_pub_addr();</div>
-<div class="line"><span class="keywordflow">if</span> (pub_addr != <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a> &amp;&amp; pub_addr != ctx-&gt;src_addr) {</div>
+<div class="line"><span class="keywordflow">if</span> (pub_addr != <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a> &amp;&amp; pub_addr != ctx-&gt;src_addr) {</div>
 <div class="line">    <span class="comment">// Step 2: Group publish to keep network state synchronized</span></div>
 <div class="line">    physical_model-&gt;send(pub_addr, status_payload, len, <span class="comment">/*ack=*/</span><span class="keyword">false</span>);</div>
 <div class="line">}</div>
@@ -172,7 +172,7 @@ Overview</h1>
 <div class="line"><span class="comment">// Step 3: App telemetry</span></div>
 <div class="line"><a class="code hl_function" href="../../dc/d93/meshx__api_8c.html#a5b8d1eddceb8ab76e5fdc7fea5545496">meshx_send_msg_to_app</a>(el_type, get_func_id(), &amp;data, <span class="keyword">sizeof</span>(data));</div>
 <div class="ttc" id="ameshx__api_8c_html_a5b8d1eddceb8ab76e5fdc7fea5545496"><div class="ttname"><a href="../../dc/d93/meshx__api_8c.html#a5b8d1eddceb8ab76e5fdc7fea5545496">meshx_send_msg_to_app</a></div><div class="ttdeci">meshx_err_t meshx_send_msg_to_app(uint16_t element_id, uint16_t element_type, uint16_t func_id, uint16_t msg_len, const void *msg)</div><div class="ttdoc">Sends a message to the BLE Mesh application.</div><div class="ttdef"><b>Definition</b> meshx_api.c:328</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_a912054a0d2e8d30b4677e08b29ba382a"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a></div><div class="ttdeci">#define MESHX_ADDR_UNASSIGNED</div></div>
+<div class="ttc" id="ameshx__ble__mesh__cmn__def_8h_html_a912054a0d2e8d30b4677e08b29ba382a"><div class="ttname"><a href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a></div><div class="ttdeci">#define MESHX_ADDR_UNASSIGNED</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_cmn_def.h:35</div></div>
 </div><!-- fragment --><hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md4-client-originating-command-flow"></a>
 4. Client-Originating Command Flow</h1>

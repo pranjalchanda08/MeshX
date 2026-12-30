@@ -104,10 +104,14 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ad2c79e6dc7e6ee39f40e34dbb5080804" id="r_ad2c79e6dc7e6ee39f40e34dbb5080804"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2c79e6dc7e6ee39f40e34dbb5080804">meshx_serial_is_hosted_mode_enabled</a> (void)</td></tr>
+<tr class="memdesc:ad2c79e6dc7e6ee39f40e34dbb5080804"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if hosted mode is enabled.  <br /></td></tr>
 <tr class="memitem:a03073d6d5583d068b2fab1cc312e9450" id="r_a03073d6d5583d068b2fab1cc312e9450"><td class="memItemLeft" align="right" valign="top">static uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03073d6d5583d068b2fab1cc312e9450">calculate_xor_parity</a> (const uint8_t *data, uint16_t len)</td></tr>
 <tr class="memdesc:a03073d6d5583d068b2fab1cc312e9450"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates XOR parity for a buffer.  <br /></td></tr>
 <tr class="memitem:a2943545097e48060e29c8be20f92677f" id="r_a2943545097e48060e29c8be20f92677f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2943545097e48060e29c8be20f92677f">meshx_logging_init</a> (const <a class="el" href="../../d4/dac/structmeshx__logging__t.html">meshx_logging_t</a> *config)</td></tr>
 <tr class="memitem:a033915fe8c70de68a3da859035274436" id="r_a033915fe8c70de68a3da859035274436"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a033915fe8c70de68a3da859035274436">meshx_module_set_log_level</a> (<a class="el" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedc">module_id_t</a> module_id, <a class="el" href="../../d7/dcb/meshx__log_8h.html#aa6b3e50c8c6b727fd46249db2a643fc6">meshx_log_level_t</a> log_level)</td></tr>
+<tr class="memitem:a686864dd50c18cc445504706d938bdcb" id="r_a686864dd50c18cc445504706d938bdcb"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a686864dd50c18cc445504706d938bdcb">meshx_is_fmt_readable</a> (const char *fmt_ptr)</td></tr>
+<tr class="memitem:a443569566eb0d6a557898986f8cf8c20" id="r_a443569566eb0d6a557898986f8cf8c20"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a443569566eb0d6a557898986f8cf8c20">meshx_is_valid_ptr</a> (uintptr_t str_ptr)</td></tr>
 <tr class="memitem:aca8baee48b56fa39cf13659f0b645a87" id="r_aca8baee48b56fa39cf13659f0b645a87"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca8baee48b56fa39cf13659f0b645a87">vmeshx_log_packet</a> (<a class="el" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedc">module_id_t</a> module_id, <a class="el" href="../../d7/dcb/meshx__log_8h.html#aa6b3e50c8c6b727fd46249db2a643fc6">meshx_log_level_t</a> log_level, const char *file, int line_no, const char *fmt, va_list args)</td></tr>
 <tr class="memitem:a41704f3ef1ab424f6709ba29d70cd8b4" id="r_a41704f3ef1ab424f6709ba29d70cd8b4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41704f3ef1ab424f6709ba29d70cd8b4">meshx_log_packet</a> (<a class="el" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedc">module_id_t</a> module_id, <a class="el" href="../../d7/dcb/meshx__log_8h.html#aa6b3e50c8c6b727fd46249db2a643fc6">meshx_log_level_t</a> log_level, const char *file, int line_no, const char *fmt,...)</td></tr>
 <tr class="memdesc:a41704f3ef1ab424f6709ba29d70cd8b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logs a packetized binary log message.  <br /></td></tr>
@@ -118,6 +122,8 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:a6c22e8307d5b8940f73e90dd3ad9078b" id="r_a6c22e8307d5b8940f73e90dd3ad9078b"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="../../d7/dcb/meshx__log_8h.html#aa6b3e50c8c6b727fd46249db2a643fc6">meshx_log_level_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a> [<a class="el" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a>]</td></tr>
 <tr class="memitem:a305b8079fcce435c2e419fa0b32c3ff4" id="r_a305b8079fcce435c2e419fa0b32c3ff4"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="../../d4/dac/structmeshx__logging__t.html">meshx_logging_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a305b8079fcce435c2e419fa0b32c3ff4">meshx_logging_ctrl</a></td></tr>
+<tr class="memitem:a61e13938424257b8e9c9559fdf1e3307" id="r_a61e13938424257b8e9c9559fdf1e3307"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61e13938424257b8e9c9559fdf1e3307">_meshx_log_str_start</a> []</td></tr>
+<tr class="memitem:a42b2d8126a0066ea5ee2bfc56bc7fcf6" id="r_a42b2d8126a0066ea5ee2bfc56bc7fcf6"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42b2d8126a0066ea5ee2bfc56bc7fcf6">_meshx_log_str_end</a> []</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of the MeshX logging system. </p>
@@ -166,14 +172,77 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Calculates XOR parity for a buffer. </p>
-<div class="fragment"><div class="line"><span class="lineno">   79</span>{</div>
-<div class="line"><span class="lineno">   80</span>    uint8_t parity = 0;</div>
-<div class="line"><span class="lineno">   81</span>    <span class="keywordflow">for</span> (uint16_t i = 0; i &lt; len; i++)</div>
-<div class="line"><span class="lineno">   82</span>    {</div>
-<div class="line"><span class="lineno">   83</span>        parity ^= data[i];</div>
-<div class="line"><span class="lineno">   84</span>    }</div>
-<div class="line"><span class="lineno">   85</span>    <span class="keywordflow">return</span> parity;</div>
-<div class="line"><span class="lineno">   86</span>}</div>
+<div class="fragment"><div class="line"><span class="lineno">   86</span>{</div>
+<div class="line"><span class="lineno">   87</span>    uint8_t parity = 0;</div>
+<div class="line"><span class="lineno">   88</span>    <span class="keywordflow">for</span> (uint16_t i = 0; i &lt; len; i++)</div>
+<div class="line"><span class="lineno">   89</span>    {</div>
+<div class="line"><span class="lineno">   90</span>        parity ^= data[i];</div>
+<div class="line"><span class="lineno">   91</span>    }</div>
+<div class="line"><span class="lineno">   92</span>    <span class="keywordflow">return</span> parity;</div>
+<div class="line"><span class="lineno">   93</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a686864dd50c18cc445504706d938bdcb" name="a686864dd50c18cc445504706d938bdcb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a686864dd50c18cc445504706d938bdcb">&#9670;&#160;</a></span>meshx_is_fmt_readable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool meshx_is_fmt_readable </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>fmt_ptr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="fragment"><div class="line"><span class="lineno">  183</span>{</div>
+<div class="line"><span class="lineno">  184</span>    uintptr_t addr = (uintptr_t)fmt_ptr;</div>
+<div class="line"><span class="lineno">  185</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a61e13938424257b8e9c9559fdf1e3307">_meshx_log_str_start</a> &amp;&amp; addr &gt;= (uintptr_t)<a class="code hl_variable" href="#a61e13938424257b8e9c9559fdf1e3307">_meshx_log_str_start</a> &amp;&amp; addr &lt; (uintptr_t)<a class="code hl_variable" href="#a42b2d8126a0066ea5ee2bfc56bc7fcf6">_meshx_log_str_end</a>)</div>
+<div class="line"><span class="lineno">  186</span>    {</div>
+<div class="line"><span class="lineno">  187</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  188</span>    }</div>
+<div class="line"><span class="lineno">  189</span>    <span class="keywordflow">return</span> addr &gt;= 0x10000;</div>
+<div class="line"><span class="lineno">  190</span>}</div>
+<div class="ttc" id="ameshx__log_8c_html_a42b2d8126a0066ea5ee2bfc56bc7fcf6"><div class="ttname"><a href="#a42b2d8126a0066ea5ee2bfc56bc7fcf6">_meshx_log_str_end</a></div><div class="ttdeci">char _meshx_log_str_end[]</div></div>
+<div class="ttc" id="ameshx__log_8c_html_a61e13938424257b8e9c9559fdf1e3307"><div class="ttname"><a href="#a61e13938424257b8e9c9559fdf1e3307">_meshx_log_str_start</a></div><div class="ttdeci">char _meshx_log_str_start[]</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a443569566eb0d6a557898986f8cf8c20" name="a443569566eb0d6a557898986f8cf8c20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a443569566eb0d6a557898986f8cf8c20">&#9670;&#160;</a></span>meshx_is_valid_ptr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool meshx_is_valid_ptr </td>
+          <td>(</td>
+          <td class="paramtype">uintptr_t</td>          <td class="paramname"><span class="paramname"><em>str_ptr</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="fragment"><div class="line"><span class="lineno">  193</span>{</div>
+<div class="line"><span class="lineno">  194</span>    <span class="keywordflow">return</span> str_ptr &gt;= 0x10000;</div>
+<div class="line"><span class="lineno">  195</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -218,13 +287,13 @@ Variables</h2></td></tr>
 
 <p>Logs a packetized binary log message. </p>
 <dl class="section note"><dt>Note</dt><dd>This is called by the MESHX_LOG macro. </dd></dl>
-<div class="fragment"><div class="line"><span class="lineno">  233</span>{</div>
-<div class="line"><span class="lineno">  234</span>    va_list args;</div>
-<div class="line"><span class="lineno">  235</span>    va_start(args, fmt);</div>
-<div class="line"><span class="lineno">  236</span>    <a class="code hl_function" href="#aca8baee48b56fa39cf13659f0b645a87">vmeshx_log_packet</a>(module_id, log_level, file, line_no, fmt, args);</div>
-<div class="line"><span class="lineno">  237</span>    va_end(args);</div>
-<div class="line"><span class="lineno">  238</span>}</div>
-<div class="ttc" id="ameshx__log_8c_html_aca8baee48b56fa39cf13659f0b645a87"><div class="ttname"><a href="#aca8baee48b56fa39cf13659f0b645a87">vmeshx_log_packet</a></div><div class="ttdeci">static void vmeshx_log_packet(module_id_t module_id, meshx_log_level_t log_level, const char *file, int line_no, const char *fmt, va_list args)</div><div class="ttdef"><b>Definition</b> meshx_log.c:132</div></div>
+<div class="fragment"><div class="line"><span class="lineno">  335</span>{</div>
+<div class="line"><span class="lineno">  336</span>    va_list args;</div>
+<div class="line"><span class="lineno">  337</span>    va_start(args, fmt);</div>
+<div class="line"><span class="lineno">  338</span>    <a class="code hl_function" href="#aca8baee48b56fa39cf13659f0b645a87">vmeshx_log_packet</a>(module_id, log_level, file, line_no, fmt, args);</div>
+<div class="line"><span class="lineno">  339</span>    va_end(args);</div>
+<div class="line"><span class="lineno">  340</span>}</div>
+<div class="ttc" id="ameshx__log_8c_html_aca8baee48b56fa39cf13659f0b645a87"><div class="ttname"><a href="#aca8baee48b56fa39cf13659f0b645a87">vmeshx_log_packet</a></div><div class="ttdeci">static void vmeshx_log_packet(module_id_t module_id, meshx_log_level_t log_level, const char *file, int line_no, const char *fmt, va_list args)</div><div class="ttdef"><b>Definition</b> meshx_log.c:198</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -268,12 +337,12 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Legacy printf-style logging for external components. </p>
-<div class="fragment"><div class="line"><span class="lineno">  242</span>{</div>
-<div class="line"><span class="lineno">  243</span>    va_list args;</div>
-<div class="line"><span class="lineno">  244</span>    va_start(args, fmt);</div>
-<div class="line"><span class="lineno">  245</span>    <a class="code hl_function" href="#aca8baee48b56fa39cf13659f0b645a87">vmeshx_log_packet</a>(module_id, log_level, func, line_no, fmt, args);</div>
-<div class="line"><span class="lineno">  246</span>    va_end(args);</div>
-<div class="line"><span class="lineno">  247</span>}</div>
+<div class="fragment"><div class="line"><span class="lineno">  344</span>{</div>
+<div class="line"><span class="lineno">  345</span>    va_list args;</div>
+<div class="line"><span class="lineno">  346</span>    va_start(args, fmt);</div>
+<div class="line"><span class="lineno">  347</span>    <a class="code hl_function" href="#aca8baee48b56fa39cf13659f0b645a87">vmeshx_log_packet</a>(module_id, log_level, func, line_no, fmt, args);</div>
+<div class="line"><span class="lineno">  348</span>    va_end(args);</div>
+<div class="line"><span class="lineno">  349</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -291,50 +360,50 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<div class="fragment"><div class="line"><span class="lineno">   89</span>{</div>
-<div class="line"><span class="lineno">   90</span>    <span class="keywordflow">if</span> (!config)</div>
-<div class="line"><span class="lineno">   91</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
-<div class="line"><span class="lineno">   92</span> </div>
-<div class="line"><span class="lineno">   93</span>    <a class="code hl_variable" href="#a305b8079fcce435c2e419fa0b32c3ff4">meshx_logging_ctrl</a>.def_log_level = config-&gt;<a class="code hl_variable" href="../../d4/dac/structmeshx__logging__t.html#a1805b30cf930081360279c62def33764">def_log_level</a>;</div>
-<div class="line"><span class="lineno">   94</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; <a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a>; i++)</div>
-<div class="line"><span class="lineno">   95</span>    {</div>
-<div class="line"><span class="lineno">   96</span>        <a class="code hl_variable" href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a>[i] = config-&gt;<a class="code hl_variable" href="../../d4/dac/structmeshx__logging__t.html#a1805b30cf930081360279c62def33764">def_log_level</a>;</div>
-<div class="line"><span class="lineno">   97</span>    }</div>
-<div class="line"><span class="lineno">   98</span> </div>
-<div class="line"><span class="lineno">   99</span><span class="preprocessor">#if CONFIG_MESHX_LOG_THREADED</span></div>
-<div class="line"><span class="lineno">  100</span>    <span class="keywordflow">if</span> (!log_threaded_init_done)</div>
-<div class="line"><span class="lineno">  101</span>    {</div>
-<div class="line"><span class="lineno">  102</span>        <a class="code hl_enumeration" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> err = <a class="code hl_function" href="../../d2/dc7/meshx__msg__q_8h.html#a41c74f6b72168b1ffccded41d8fa4f25">meshx_msg_q_create</a>(&amp;log_msg_q);</div>
-<div class="line"><span class="lineno">  103</span>        <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>)</div>
-<div class="line"><span class="lineno">  104</span>            <span class="keywordflow">return</span> err;</div>
+<div class="fragment"><div class="line"><span class="lineno">   96</span>{</div>
+<div class="line"><span class="lineno">   97</span>    <span class="keywordflow">if</span> (!config)</div>
+<div class="line"><span class="lineno">   98</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
+<div class="line"><span class="lineno">   99</span> </div>
+<div class="line"><span class="lineno">  100</span>    <a class="code hl_variable" href="#a305b8079fcce435c2e419fa0b32c3ff4">meshx_logging_ctrl</a>.def_log_level = config-&gt;<a class="code hl_variable" href="../../d4/dac/structmeshx__logging__t.html#a1805b30cf930081360279c62def33764">def_log_level</a>;</div>
+<div class="line"><span class="lineno">  101</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; <a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a>; i++)</div>
+<div class="line"><span class="lineno">  102</span>    {</div>
+<div class="line"><span class="lineno">  103</span>        <a class="code hl_variable" href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a>[i] = config-&gt;<a class="code hl_variable" href="../../d4/dac/structmeshx__logging__t.html#a1805b30cf930081360279c62def33764">def_log_level</a>;</div>
+<div class="line"><span class="lineno">  104</span>    }</div>
 <div class="line"><span class="lineno">  105</span> </div>
-<div class="line"><span class="lineno">  106</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="../../da/d79/meshx__task_8h.html#a4e259d2a8257d3d541b853570e76f8e7">meshx_task_t</a> log_task;</div>
-<div class="line"><span class="lineno">  107</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#aad50101db8e166aa04da529650c6e6c5">task_cb</a> = meshx_log_task_handler;</div>
-<div class="line"><span class="lineno">  108</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#a47022b1832ed0ed43726bbc45f2dbe34">task_name</a> = <span class="stringliteral">&quot;meshx_log_task&quot;</span>;</div>
-<div class="line"><span class="lineno">  109</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#a4d6d8d73711e5f445c6e39e928002688">stack_size</a> = CONFIG_MESHX_LOG_STACK_SIZE;</div>
-<div class="line"><span class="lineno">  110</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#a7e248a074928ca102c168ef1d223ef20">priority</a> = <a class="code hl_define" href="../../da/db3/meshx__control__task_8h.html#a14d77856594c7622a3540441015a9921">CONFIG_MESHX_LOG_TASK_PRIO</a>;</div>
-<div class="line"><span class="lineno">  111</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#aa448c1fc0cd2c0a39d2e52db1a99da67">arg</a> = NULL;</div>
+<div class="line"><span class="lineno">  106</span><span class="preprocessor">#if CONFIG_MESHX_LOG_THREADED</span></div>
+<div class="line"><span class="lineno">  107</span>    <span class="keywordflow">if</span> (!log_threaded_init_done)</div>
+<div class="line"><span class="lineno">  108</span>    {</div>
+<div class="line"><span class="lineno">  109</span>        <a class="code hl_enumeration" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> err = <a class="code hl_function" href="../../d2/dc7/meshx__msg__q_8h.html#a41c74f6b72168b1ffccded41d8fa4f25">meshx_msg_q_create</a>(&amp;log_msg_q);</div>
+<div class="line"><span class="lineno">  110</span>        <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>)</div>
+<div class="line"><span class="lineno">  111</span>            <span class="keywordflow">return</span> err;</div>
 <div class="line"><span class="lineno">  112</span> </div>
-<div class="line"><span class="lineno">  113</span>        err = <a class="code hl_function" href="../../da/d79/meshx__task_8h.html#ad9da426e4904251ffbf803de09d05e57">meshx_task_create</a>(&amp;log_task);</div>
-<div class="line"><span class="lineno">  114</span>        <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>)</div>
-<div class="line"><span class="lineno">  115</span>            <span class="keywordflow">return</span> err;</div>
-<div class="line"><span class="lineno">  116</span> </div>
-<div class="line"><span class="lineno">  117</span>        log_threaded_init_done = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  118</span>    }</div>
-<div class="line"><span class="lineno">  119</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  120</span> </div>
-<div class="line"><span class="lineno">  121</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
-<div class="line"><span class="lineno">  122</span>}</div>
+<div class="line"><span class="lineno">  113</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="../../da/d79/meshx__task_8h.html#a4e259d2a8257d3d541b853570e76f8e7">meshx_task_t</a> log_task;</div>
+<div class="line"><span class="lineno">  114</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#aad50101db8e166aa04da529650c6e6c5">task_cb</a> = meshx_log_task_handler;</div>
+<div class="line"><span class="lineno">  115</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#a47022b1832ed0ed43726bbc45f2dbe34">task_name</a> = <span class="stringliteral">&quot;meshx_log_task&quot;</span>;</div>
+<div class="line"><span class="lineno">  116</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#a4d6d8d73711e5f445c6e39e928002688">stack_size</a> = CONFIG_MESHX_LOG_STACK_SIZE;</div>
+<div class="line"><span class="lineno">  117</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#a7e248a074928ca102c168ef1d223ef20">priority</a> = <a class="code hl_define" href="../../da/db3/meshx__control__task_8h.html#a14d77856594c7622a3540441015a9921">CONFIG_MESHX_LOG_TASK_PRIO</a>;</div>
+<div class="line"><span class="lineno">  118</span>        log_task.<a class="code hl_variable" href="../../db/d8e/structmeshx__task.html#aa448c1fc0cd2c0a39d2e52db1a99da67">arg</a> = NULL;</div>
+<div class="line"><span class="lineno">  119</span> </div>
+<div class="line"><span class="lineno">  120</span>        err = <a class="code hl_function" href="../../da/d79/meshx__task_8h.html#ad9da426e4904251ffbf803de09d05e57">meshx_task_create</a>(&amp;log_task);</div>
+<div class="line"><span class="lineno">  121</span>        <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>)</div>
+<div class="line"><span class="lineno">  122</span>            <span class="keywordflow">return</span> err;</div>
+<div class="line"><span class="lineno">  123</span> </div>
+<div class="line"><span class="lineno">  124</span>        log_threaded_init_done = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  125</span>    }</div>
+<div class="line"><span class="lineno">  126</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  127</span> </div>
+<div class="line"><span class="lineno">  128</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
+<div class="line"><span class="lineno">  129</span>}</div>
 <div class="ttc" id="ameshx__control__task_8h_html_a14d77856594c7622a3540441015a9921"><div class="ttname"><a href="../../da/db3/meshx__control__task_8h.html#a14d77856594c7622a3540441015a9921">CONFIG_MESHX_LOG_TASK_PRIO</a></div><div class="ttdeci">#define CONFIG_MESHX_LOG_TASK_PRIO</div><div class="ttdoc">Logging task priority configuration.</div><div class="ttdef"><b>Definition</b> meshx_control_task.h:44</div></div>
 <div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a></div><div class="ttdeci">meshx_err_t</div><div class="ttdoc">MeshX Error Codes.</div><div class="ttdef"><b>Definition</b> meshx_err.h:31</div></div>
 <div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a></div><div class="ttdeci">@ MESHX_SUCCESS</div><div class="ttdef"><b>Definition</b> meshx_err.h:32</div></div>
 <div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a></div><div class="ttdeci">@ MESHX_INVALID_ARG</div><div class="ttdef"><b>Definition</b> meshx_err.h:34</div></div>
-<div class="ttc" id="ameshx__log_8c_html_a305b8079fcce435c2e419fa0b32c3ff4"><div class="ttname"><a href="#a305b8079fcce435c2e419fa0b32c3ff4">meshx_logging_ctrl</a></div><div class="ttdeci">static meshx_logging_t meshx_logging_ctrl</div><div class="ttdef"><b>Definition</b> meshx_log.c:73</div></div>
-<div class="ttc" id="ameshx__log_8c_html_a6c22e8307d5b8940f73e90dd3ad9078b"><div class="ttname"><a href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a></div><div class="ttdeci">static meshx_log_level_t module_log_level[MODULE_ID_MAX]</div><div class="ttdef"><b>Definition</b> meshx_log.c:72</div></div>
+<div class="ttc" id="ameshx__log_8c_html_a305b8079fcce435c2e419fa0b32c3ff4"><div class="ttname"><a href="#a305b8079fcce435c2e419fa0b32c3ff4">meshx_logging_ctrl</a></div><div class="ttdeci">static meshx_logging_t meshx_logging_ctrl</div><div class="ttdef"><b>Definition</b> meshx_log.c:80</div></div>
+<div class="ttc" id="ameshx__log_8c_html_a6c22e8307d5b8940f73e90dd3ad9078b"><div class="ttname"><a href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a></div><div class="ttdeci">static meshx_log_level_t module_log_level[MODULE_ID_MAX]</div><div class="ttdef"><b>Definition</b> meshx_log.c:79</div></div>
 <div class="ttc" id="ameshx__msg__q_8h_html_a41c74f6b72168b1ffccded41d8fa4f25"><div class="ttname"><a href="../../d2/dc7/meshx__msg__q_8h.html#a41c74f6b72168b1ffccded41d8fa4f25">meshx_msg_q_create</a></div><div class="ttdeci">meshx_err_t meshx_msg_q_create(meshx_msg_q_t *msg_q_handle)</div><div class="ttdoc">Create a MeshX Message Queue.</div></div>
 <div class="ttc" id="ameshx__task_8h_html_a4e259d2a8257d3d541b853570e76f8e7"><div class="ttname"><a href="../../da/d79/meshx__task_8h.html#a4e259d2a8257d3d541b853570e76f8e7">meshx_task_t</a></div><div class="ttdeci">struct meshx_task meshx_task_t</div><div class="ttdoc">MeshX Task Structure.</div></div>
 <div class="ttc" id="ameshx__task_8h_html_ad9da426e4904251ffbf803de09d05e57"><div class="ttname"><a href="../../da/d79/meshx__task_8h.html#ad9da426e4904251ffbf803de09d05e57">meshx_task_create</a></div><div class="ttdeci">meshx_err_t meshx_task_create(meshx_task_t *task_handle)</div><div class="ttdoc">Create a MeshX Task.</div></div>
-<div class="ttc" id="amodule__id_8h_html_ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d"><div class="ttname"><a href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a></div><div class="ttdeci">@ MODULE_ID_MAX</div><div class="ttdef"><b>Definition</b> module_id.h:51</div></div>
+<div class="ttc" id="amodule__id_8h_html_ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d"><div class="ttname"><a href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a></div><div class="ttdeci">@ MODULE_ID_MAX</div><div class="ttdef"><b>Definition</b> module_id.h:55</div></div>
 <div class="ttc" id="astructmeshx__logging__t_html_a1805b30cf930081360279c62def33764"><div class="ttname"><a href="../../d4/dac/structmeshx__logging__t.html#a1805b30cf930081360279c62def33764">meshx_logging_t::def_log_level</a></div><div class="ttdeci">meshx_log_level_t def_log_level</div><div class="ttdef"><b>Definition</b> meshx_log.h:38</div></div>
 <div class="ttc" id="astructmeshx__task_html_a47022b1832ed0ed43726bbc45f2dbe34"><div class="ttname"><a href="../../db/d8e/structmeshx__task.html#a47022b1832ed0ed43726bbc45f2dbe34">meshx_task::task_name</a></div><div class="ttdeci">const char * task_name</div><div class="ttdef"><b>Definition</b> meshx_task.h:34</div></div>
 <div class="ttc" id="astructmeshx__task_html_a4d6d8d73711e5f445c6e39e928002688"><div class="ttname"><a href="../../db/d8e/structmeshx__task.html#a4d6d8d73711e5f445c6e39e928002688">meshx_task::stack_size</a></div><div class="ttdeci">size_t stack_size</div><div class="ttdef"><b>Definition</b> meshx_task.h:36</div></div>
@@ -362,12 +431,44 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<div class="fragment"><div class="line"><span class="lineno">  125</span>{</div>
-<div class="line"><span class="lineno">  126</span>    <span class="keywordflow">if</span> (module_id &lt; <a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a>)</div>
-<div class="line"><span class="lineno">  127</span>    {</div>
-<div class="line"><span class="lineno">  128</span>        <a class="code hl_variable" href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a>[module_id] = log_level;</div>
-<div class="line"><span class="lineno">  129</span>    }</div>
-<div class="line"><span class="lineno">  130</span>}</div>
+<div class="fragment"><div class="line"><span class="lineno">  132</span>{</div>
+<div class="line"><span class="lineno">  133</span>    <span class="keywordflow">if</span> (module_id &lt; <a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a>)</div>
+<div class="line"><span class="lineno">  134</span>    {</div>
+<div class="line"><span class="lineno">  135</span>        <a class="code hl_variable" href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a>[module_id] = log_level;</div>
+<div class="line"><span class="lineno">  136</span>    }</div>
+<div class="line"><span class="lineno">  137</span>}</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ad2c79e6dc7e6ee39f40e34dbb5080804" name="ad2c79e6dc7e6ee39f40e34dbb5080804"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2c79e6dc7e6ee39f40e34dbb5080804">&#9670;&#160;</a></span>meshx_serial_is_hosted_mode_enabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool meshx_serial_is_hosted_mode_enabled </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check if hosted mode is enabled. </p>
+<dl class="section return"><dt>Returns</dt><dd>true if enabled, false otherwise </dd></dl>
+<div class="fragment"><div class="line"><span class="lineno">  170</span>{</div>
+<div class="line"><span class="lineno">  171</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="../../dc/de4/meshx__serial_8h.html#a6da52a55918053bdace6951bf56443a9">mxsp_ctx</a>.hosted_mode_enabled;</div>
+<div class="line"><span class="lineno">  172</span>}</div>
+<div class="ttc" id="ameshx__serial_8h_html_a6da52a55918053bdace6951bf56443a9"><div class="ttname"><a href="../../dc/de4/meshx__serial_8h.html#a6da52a55918053bdace6951bf56443a9">mxsp_ctx</a></div><div class="ttdeci">mxsp_ctx_t mxsp_ctx</div><div class="ttdoc">Global serial context instance (defined in meshx_serial.c).</div><div class="ttdef"><b>Definition</b> meshx_serial.c:43</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -417,112 +518,197 @@ Variables</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="fragment"><div class="line"><span class="lineno">  134</span>{</div>
-<div class="line"><span class="lineno">  135</span>    <span class="comment">/* Validate module ID and log level */</span></div>
-<div class="line"><span class="lineno">  136</span>    <span class="keywordflow">if</span> (module_id &gt;= <a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a> || log_level &gt; <a class="code hl_variable" href="#a305b8079fcce435c2e419fa0b32c3ff4">meshx_logging_ctrl</a>.def_log_level ||</div>
-<div class="line"><span class="lineno">  137</span>        <a class="code hl_variable" href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a>[module_id] &lt; log_level)</div>
-<div class="line"><span class="lineno">  138</span>    {</div>
-<div class="line"><span class="lineno">  139</span>        <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  140</span>    }</div>
-<div class="line"><span class="lineno">  141</span> </div>
-<div class="line"><span class="lineno">  142</span><span class="preprocessor">#if CONFIG_MESHX_LOG_THREADED</span></div>
-<div class="line"><span class="lineno">  143</span>    meshx_log_msg_t msg;</div>
-<div class="line"><span class="lineno">  144</span>    memset(&amp;msg, 0, <span class="keyword">sizeof</span>(msg));</div>
-<div class="line"><span class="lineno">  145</span>    <a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *pkt = (<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *)msg.data;</div>
-<div class="line"><span class="lineno">  146</span>    msg.len = <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>);</div>
-<div class="line"><span class="lineno">  147</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno">  148</span>    uint8_t buf[<span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>)];</div>
-<div class="line"><span class="lineno">  149</span>    <a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *pkt = (<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *)buf;</div>
-<div class="line"><span class="lineno">  150</span>    memset(buf, 0, <span class="keyword">sizeof</span>(buf));</div>
-<div class="line"><span class="lineno">  151</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  152</span> </div>
-<div class="line"><span class="lineno">  153</span>    <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> timestamp = 0;</div>
-<div class="line"><span class="lineno">  154</span>    <a class="code hl_function" href="../../d8/d39/meshx__rtos__utils_8h.html#a36747ae13d908654ff25903375211660">meshx_rtos_get_sys_time</a>(&amp;timestamp);</div>
-<div class="line"><span class="lineno">  155</span> </div>
-<div class="line"><span class="lineno">  156</span>    pkt-&gt;sync = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ab67c85b43e2b081e12fb9701ffee4b1f">MESHX_LOG_SYNC_WORD</a>;</div>
-<div class="line"><span class="lineno">  157</span>    pkt-&gt;level = (uint8_t)log_level;</div>
-<div class="line"><span class="lineno">  158</span>    pkt-&gt;module_id = (uint8_t)module_id;</div>
-<div class="line"><span class="lineno">  159</span>    pkt-&gt;timestamp = (uint32_t)timestamp;</div>
-<div class="line"><span class="lineno">  160</span>    pkt-&gt;fmt_addr = (uint32_t)fmt;</div>
-<div class="line"><span class="lineno">  161</span>    pkt-&gt;file_addr = (uint32_t)file;</div>
-<div class="line"><span class="lineno">  162</span>    pkt-&gt;line_no = (uint16_t)line_no;</div>
-<div class="line"><span class="lineno">  163</span> </div>
-<div class="line"><span class="lineno">  164</span>    <span class="comment">/* Pack arguments */</span></div>
-<div class="line"><span class="lineno">  165</span>    va_list args_copy;</div>
-<div class="line"><span class="lineno">  166</span>    va_copy(args_copy, args);</div>
-<div class="line"><span class="lineno">  167</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 16; i++) {</div>
-<div class="line"><span class="lineno">  168</span>        pkt-&gt;args[i] = va_arg(args_copy, uint32_t);</div>
-<div class="line"><span class="lineno">  169</span>    }</div>
-<div class="line"><span class="lineno">  170</span>    va_end(args_copy);</div>
-<div class="line"><span class="lineno">  171</span> </div>
-<div class="line"><span class="lineno">  172</span>    <span class="comment">/* Simple scan for %s to support dynamic string inlining */</span></div>
-<div class="line"><span class="lineno">  173</span>    <span class="keyword">const</span> <span class="keywordtype">char</span> *p = fmt;</div>
-<div class="line"><span class="lineno">  174</span>    <span class="keywordtype">int</span> arg_idx = 0;</div>
-<div class="line"><span class="lineno">  175</span>    <span class="keywordtype">bool</span> found_s = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  176</span>    <span class="keywordflow">while</span> (*p) {</div>
-<div class="line"><span class="lineno">  177</span>        <span class="keywordflow">if</span> (*p == <span class="charliteral">&#39;%&#39;</span> &amp;&amp; *(p+1) != <span class="charliteral">&#39;%&#39;</span>) {</div>
-<div class="line"><span class="lineno">  178</span>            p++;</div>
-<div class="line"><span class="lineno">  179</span>            <span class="comment">// Basic skip of common modifiers</span></div>
-<div class="line"><span class="lineno">  180</span>            <span class="keywordflow">while</span> (*p &amp;&amp; (isdigit((<span class="keywordtype">int</span>)*p) || strchr(<span class="stringliteral">&quot;-+ #.0123456789&quot;</span>, *p))) p++;</div>
-<div class="line"><span class="lineno">  181</span>            <span class="keywordflow">while</span> (*p &amp;&amp; strchr(<span class="stringliteral">&quot;lhjzL&quot;</span>, *p)) p++;</div>
-<div class="line"><span class="lineno">  182</span>            </div>
-<div class="line"><span class="lineno">  183</span>            <span class="keywordflow">if</span> (*p == <span class="charliteral">&#39;s&#39;</span>) {</div>
-<div class="line"><span class="lineno">  184</span>                found_s = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  185</span>                <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  186</span>            }</div>
-<div class="line"><span class="lineno">  187</span>            arg_idx++;</div>
-<div class="line"><span class="lineno">  188</span>            <span class="keywordflow">if</span> (arg_idx &gt;= 16) <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  189</span>        }</div>
-<div class="line"><span class="lineno">  190</span>        p++;</div>
-<div class="line"><span class="lineno">  191</span>    }</div>
-<div class="line"><span class="lineno">  192</span> </div>
-<div class="line"><span class="lineno">  193</span>    <span class="keywordflow">if</span> (found_s &amp;&amp; arg_idx &lt; 16) {</div>
-<div class="line"><span class="lineno">  194</span>        uintptr_t str_ptr = (uintptr_t)pkt-&gt;args[arg_idx];</div>
-<div class="line"><span class="lineno">  195</span>        <span class="comment">/* </span></div>
-<div class="line"><span class="lineno">  196</span><span class="comment">         * ESP32-C3 Memory Map Check:</span></div>
-<div class="line"><span class="lineno">  197</span><span class="comment">         * DRAM: 0x3FC80000 - 0x3FCE0000</span></div>
-<div class="line"><span class="lineno">  198</span><span class="comment">         * DROM (Flash strings): 0x3C000000 - 0x3C800000</span></div>
-<div class="line"><span class="lineno">  199</span><span class="comment">         */</span></div>
-<div class="line"><span class="lineno">  200</span>        <span class="keywordtype">bool</span> is_valid_ptr = (str_ptr &gt;= 0x3FC80000 &amp;&amp; str_ptr &lt; 0x3FCE0000) || </div>
-<div class="line"><span class="lineno">  201</span>                            (str_ptr &gt;= 0x3C000000 &amp;&amp; str_ptr &lt; 0x3C800000);</div>
-<div class="line"><span class="lineno">  202</span> </div>
-<div class="line"><span class="lineno">  203</span>        <span class="keywordflow">if</span> (is_valid_ptr) {</div>
-<div class="line"><span class="lineno">  204</span>            <span class="comment">/* Safely copy the string, ensuring null termination */</span></div>
-<div class="line"><span class="lineno">  205</span>            strncpy(pkt-&gt;inline_str, (<span class="keyword">const</span> <span class="keywordtype">char</span> *)str_ptr, <span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1);</div>
-<div class="line"><span class="lineno">  206</span>            pkt-&gt;inline_str[<span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1] = <span class="charliteral">&#39;\0&#39;</span>;</div>
-<div class="line"><span class="lineno">  207</span>        } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  208</span>            <span class="comment">/* Not a valid string pointer or out of expected bounds */</span></div>
-<div class="line"><span class="lineno">  209</span>            strncpy(pkt-&gt;inline_str, <span class="stringliteral">&quot;&lt;invalid&gt;&quot;</span>, <span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1);</div>
-<div class="line"><span class="lineno">  210</span>        }</div>
-<div class="line"><span class="lineno">  211</span>    }</div>
-<div class="line"><span class="lineno">  212</span> </div>
-<div class="line"><span class="lineno">  213</span>    pkt-&gt;len = <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>) - 3; <span class="comment">// Length excluding sync and len</span></div>
-<div class="line"><span class="lineno">  214</span> </div>
-<div class="line"><span class="lineno">  215</span>    pkt-&gt;parity = <a class="code hl_function" href="#a03073d6d5583d068b2fab1cc312e9450">calculate_xor_parity</a>((uint8_t *)pkt, <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>) - 1);</div>
-<div class="line"><span class="lineno">  216</span> </div>
-<div class="line"><span class="lineno">  217</span><span class="preprocessor">#if CONFIG_MESHX_LOG_THREADED</span></div>
-<div class="line"><span class="lineno">  218</span>    <span class="keywordflow">if</span> (log_threaded_init_done)</div>
-<div class="line"><span class="lineno">  219</span>    {</div>
-<div class="line"><span class="lineno">  220</span>        <span class="comment">/* Use a small wait to avoid dropping logs if queue is momentarily full */</span></div>
-<div class="line"><span class="lineno">  221</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="../../d2/dc7/meshx__msg__q_8h.html#a7f1cd772e91a7005b2fac769ce4257e8">meshx_msg_q_send</a>(&amp;log_msg_q, &amp;msg, <span class="keyword">sizeof</span>(msg), 10) == <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">  222</span>            <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  223</span>        }</div>
-<div class="line"><span class="lineno">  224</span>    }</div>
-<div class="line"><span class="lineno">  225</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  226</span> </div>
-<div class="line"><span class="lineno">  227</span>    <span class="comment">/* Fallback: direct output if not threaded or queue full/not ready */</span></div>
-<div class="line"><span class="lineno">  228</span>    <a class="code hl_function" href="../../df/d96/meshx__platform_8h.html#a900ac253c0f28b7a800565d6c1707687">meshx_platform_console_write</a>((<span class="keyword">const</span> <span class="keywordtype">char</span> *)pkt, <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>));</div>
-<div class="line"><span class="lineno">  229</span>}</div>
-<div class="ttc" id="ameshx__log_8c_html_a03073d6d5583d068b2fab1cc312e9450"><div class="ttname"><a href="#a03073d6d5583d068b2fab1cc312e9450">calculate_xor_parity</a></div><div class="ttdeci">static uint8_t calculate_xor_parity(const uint8_t *data, uint16_t len)</div><div class="ttdoc">Calculates XOR parity for a buffer.</div><div class="ttdef"><b>Definition</b> meshx_log.c:78</div></div>
+<div class="fragment"><div class="line"><span class="lineno">  200</span>{</div>
+<div class="line"><span class="lineno">  201</span>    <span class="comment">/* Validate module ID and log level */</span></div>
+<div class="line"><span class="lineno">  202</span>    <span class="keywordflow">if</span> (module_id &gt;= <a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0bca37d26c7c9e2acb8232315686be7d">MODULE_ID_MAX</a> || log_level &gt; <a class="code hl_variable" href="#a305b8079fcce435c2e419fa0b32c3ff4">meshx_logging_ctrl</a>.def_log_level ||</div>
+<div class="line"><span class="lineno">  203</span>        <a class="code hl_variable" href="#a6c22e8307d5b8940f73e90dd3ad9078b">module_log_level</a>[module_id] &lt; log_level)</div>
+<div class="line"><span class="lineno">  204</span>    {</div>
+<div class="line"><span class="lineno">  205</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  206</span>    }</div>
+<div class="line"><span class="lineno">  207</span> </div>
+<div class="line"><span class="lineno">  208</span><span class="preprocessor">#if CONFIG_MESHX_LOG_THREADED</span></div>
+<div class="line"><span class="lineno">  209</span>    meshx_log_msg_t msg;</div>
+<div class="line"><span class="lineno">  210</span>    memset(&amp;msg, 0, <span class="keyword">sizeof</span>(msg));</div>
+<div class="line"><span class="lineno">  211</span>    <a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *pkt = (<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *)msg.data;</div>
+<div class="line"><span class="lineno">  212</span>    msg.len = <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>);</div>
+<div class="line"><span class="lineno">  213</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  214</span>    uint8_t buf[<span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>)];</div>
+<div class="line"><span class="lineno">  215</span>    <a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *pkt = (<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a> *)buf;</div>
+<div class="line"><span class="lineno">  216</span>    memset(buf, 0, <span class="keyword">sizeof</span>(buf));</div>
+<div class="line"><span class="lineno">  217</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  218</span> </div>
+<div class="line"><span class="lineno">  219</span>    <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> timestamp = 0;</div>
+<div class="line"><span class="lineno">  220</span>    <a class="code hl_function" href="../../d8/d39/meshx__rtos__utils_8h.html#a36747ae13d908654ff25903375211660">meshx_rtos_get_sys_time</a>(&amp;timestamp);</div>
+<div class="line"><span class="lineno">  221</span> </div>
+<div class="line"><span class="lineno">  222</span>    pkt-&gt;sync       = <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#ab67c85b43e2b081e12fb9701ffee4b1f">MESHX_LOG_SYNC_WORD</a>;</div>
+<div class="line"><span class="lineno">  223</span>    pkt-&gt;level      = (uint8_t)log_level;</div>
+<div class="line"><span class="lineno">  224</span>    pkt-&gt;module_id  = (uint8_t)module_id;</div>
+<div class="line"><span class="lineno">  225</span>    pkt-&gt;timestamp  = (uint32_t)timestamp;</div>
+<div class="line"><span class="lineno">  226</span>    pkt-&gt;fmt_addr   = (uint32_t)fmt;</div>
+<div class="line"><span class="lineno">  227</span>    pkt-&gt;file_addr  = (uint32_t)file;</div>
+<div class="line"><span class="lineno">  228</span>    pkt-&gt;line_no    = (uint16_t)line_no;</div>
+<div class="line"><span class="lineno">  229</span> </div>
+<div class="line"><span class="lineno">  230</span>    <span class="comment">/* Pack arguments */</span></div>
+<div class="line"><span class="lineno">  231</span>    va_list args_copy;</div>
+<div class="line"><span class="lineno">  232</span>    va_copy(args_copy, args);</div>
+<div class="line"><span class="lineno">  233</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 16; i++)</div>
+<div class="line"><span class="lineno">  234</span>    {</div>
+<div class="line"><span class="lineno">  235</span>        pkt-&gt;args[i] = va_arg(args_copy, uint32_t);</div>
+<div class="line"><span class="lineno">  236</span>    }</div>
+<div class="line"><span class="lineno">  237</span>    va_end(args_copy);</div>
+<div class="line"><span class="lineno">  238</span> </div>
+<div class="line"><span class="lineno">  239</span>    <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  240</span><span class="comment">     * If the log string dictionary is stored in a NO-LOAD section (e.g. Zephyr .meshx_log_str 0 (INFO)),</span></div>
+<div class="line"><span class="lineno">  241</span><span class="comment">     * fmt is a token/dictionary offset into the ELF file (not mapped in target memory).</span></div>
+<div class="line"><span class="lineno">  242</span><span class="comment">     * Only scan for %s if fmt is verified to reside in valid readable target memory.</span></div>
+<div class="line"><span class="lineno">  243</span><span class="comment">     */</span></div>
+<div class="line"><span class="lineno">  244</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="#a686864dd50c18cc445504706d938bdcb">meshx_is_fmt_readable</a>(fmt))</div>
+<div class="line"><span class="lineno">  245</span>    {</div>
+<div class="line"><span class="lineno">  246</span>        <span class="comment">/* Simple scan for %s to support dynamic string inlining */</span></div>
+<div class="line"><span class="lineno">  247</span>        <span class="keyword">const</span> <span class="keywordtype">char</span> *p = fmt;</div>
+<div class="line"><span class="lineno">  248</span>        <span class="keywordtype">int</span> arg_idx = 0;</div>
+<div class="line"><span class="lineno">  249</span>        <span class="keywordtype">bool</span> found_s = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  250</span>        <span class="keywordflow">while</span> (*p)</div>
+<div class="line"><span class="lineno">  251</span>        {</div>
+<div class="line"><span class="lineno">  252</span>            <span class="keywordflow">if</span> (*p == <span class="charliteral">&#39;%&#39;</span> &amp;&amp; *(p + 1) != <span class="charliteral">&#39;%&#39;</span>)</div>
+<div class="line"><span class="lineno">  253</span>            {</div>
+<div class="line"><span class="lineno">  254</span>                p++;</div>
+<div class="line"><span class="lineno">  255</span>                <span class="comment">// Basic skip of common modifiers</span></div>
+<div class="line"><span class="lineno">  256</span>                <span class="keywordflow">while</span> (*p &amp;&amp; (isdigit((<span class="keywordtype">int</span>)*p) || strchr(<span class="stringliteral">&quot;-+ #.0123456789&quot;</span>, *p))) p++;</div>
+<div class="line"><span class="lineno">  257</span>                <span class="keywordflow">while</span> (*p &amp;&amp; strchr(<span class="stringliteral">&quot;lhjzL&quot;</span>, *p)) p++;</div>
+<div class="line"><span class="lineno">  258</span> </div>
+<div class="line"><span class="lineno">  259</span>                <span class="keywordflow">if</span> (*p == <span class="charliteral">&#39;s&#39;</span>)</div>
+<div class="line"><span class="lineno">  260</span>                {</div>
+<div class="line"><span class="lineno">  261</span>                    found_s = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  262</span>                    <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  263</span>                }</div>
+<div class="line"><span class="lineno">  264</span>                arg_idx++;</div>
+<div class="line"><span class="lineno">  265</span>                <span class="keywordflow">if</span> (arg_idx &gt;= 16)</div>
+<div class="line"><span class="lineno">  266</span>                    <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  267</span>            }</div>
+<div class="line"><span class="lineno">  268</span>            p++;</div>
+<div class="line"><span class="lineno">  269</span>        }</div>
+<div class="line"><span class="lineno">  270</span> </div>
+<div class="line"><span class="lineno">  271</span>        <span class="keywordflow">if</span> (found_s &amp;&amp; arg_idx &lt; 16)</div>
+<div class="line"><span class="lineno">  272</span>        {</div>
+<div class="line"><span class="lineno">  273</span>            uintptr_t str_ptr = (uintptr_t)pkt-&gt;args[arg_idx];</div>
+<div class="line"><span class="lineno">  274</span>            <span class="keywordflow">if</span> (<a class="code hl_function" href="#a443569566eb0d6a557898986f8cf8c20">meshx_is_valid_ptr</a>(str_ptr))</div>
+<div class="line"><span class="lineno">  275</span>            {</div>
+<div class="line"><span class="lineno">  276</span>                <span class="comment">/* Safely copy the string, ensuring null termination */</span></div>
+<div class="line"><span class="lineno">  277</span>                strncpy(pkt-&gt;inline_str, (<span class="keyword">const</span> <span class="keywordtype">char</span> *)str_ptr, <span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1);</div>
+<div class="line"><span class="lineno">  278</span>                pkt-&gt;inline_str[<span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1] = <span class="charliteral">&#39;\0&#39;</span>;</div>
+<div class="line"><span class="lineno">  279</span>            }</div>
+<div class="line"><span class="lineno">  280</span>            <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno">  281</span>            {</div>
+<div class="line"><span class="lineno">  282</span>                <span class="comment">/* Not a valid string pointer or out of expected bounds */</span></div>
+<div class="line"><span class="lineno">  283</span>                strncpy(pkt-&gt;inline_str, <span class="stringliteral">&quot;&lt;invalid&gt;&quot;</span>, <span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1);</div>
+<div class="line"><span class="lineno">  284</span>            }</div>
+<div class="line"><span class="lineno">  285</span>        }</div>
+<div class="line"><span class="lineno">  286</span>    }</div>
+<div class="line"><span class="lineno">  287</span>    <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno">  288</span>    {</div>
+<div class="line"><span class="lineno">  289</span>        <span class="comment">/*</span></div>
+<div class="line"><span class="lineno">  290</span><span class="comment">         * When fmt is in a NO-LOAD section (saved in ELF, not on target), the target cannot</span></div>
+<div class="line"><span class="lineno">  291</span><span class="comment">         * inspect fmt for %s. Opportunistically check args for valid RAM string pointers to inline.</span></div>
+<div class="line"><span class="lineno">  292</span><span class="comment">         */</span></div>
+<div class="line"><span class="lineno">  293</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 8; i++)</div>
+<div class="line"><span class="lineno">  294</span>        {</div>
+<div class="line"><span class="lineno">  295</span>            uintptr_t str_ptr = (uintptr_t)pkt-&gt;args[i];</div>
+<div class="line"><span class="lineno">  296</span>            <span class="keywordflow">if</span> (<a class="code hl_function" href="#a443569566eb0d6a557898986f8cf8c20">meshx_is_valid_ptr</a>(str_ptr))</div>
+<div class="line"><span class="lineno">  297</span>            {</div>
+<div class="line"><span class="lineno">  298</span>                <span class="keyword">const</span> <span class="keywordtype">char</span> *s = (<span class="keyword">const</span> <span class="keywordtype">char</span> *)str_ptr;</div>
+<div class="line"><span class="lineno">  299</span>                <span class="comment">/* If it points to printable ASCII text in RAM, inline it */</span></div>
+<div class="line"><span class="lineno">  300</span>                <span class="keywordflow">if</span> (s[0] &gt;= 32 &amp;&amp; s[0] &lt; 127)</div>
+<div class="line"><span class="lineno">  301</span>                {</div>
+<div class="line"><span class="lineno">  302</span>                    strncpy(pkt-&gt;inline_str, s, <span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1);</div>
+<div class="line"><span class="lineno">  303</span>                    pkt-&gt;inline_str[<span class="keyword">sizeof</span>(pkt-&gt;inline_str) - 1] = <span class="charliteral">&#39;\0&#39;</span>;</div>
+<div class="line"><span class="lineno">  304</span>                    <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  305</span>                }</div>
+<div class="line"><span class="lineno">  306</span>            }</div>
+<div class="line"><span class="lineno">  307</span>        }</div>
+<div class="line"><span class="lineno">  308</span>    }</div>
+<div class="line"><span class="lineno">  309</span> </div>
+<div class="line"><span class="lineno">  310</span>    pkt-&gt;len = <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>) - 3; <span class="comment">// Length excluding sync and len</span></div>
+<div class="line"><span class="lineno">  311</span> </div>
+<div class="line"><span class="lineno">  312</span>    pkt-&gt;parity = <a class="code hl_function" href="#a03073d6d5583d068b2fab1cc312e9450">calculate_xor_parity</a>((uint8_t *)pkt, <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>) - 1);</div>
+<div class="line"><span class="lineno">  313</span> </div>
+<div class="line"><span class="lineno">  314</span><span class="preprocessor">#if CONFIG_MESHX_LOG_THREADED</span></div>
+<div class="line"><span class="lineno">  315</span>    <span class="keywordflow">if</span> (log_threaded_init_done)</div>
+<div class="line"><span class="lineno">  316</span>    {</div>
+<div class="line"><span class="lineno">  317</span>        <span class="comment">/* Use a small wait to avoid dropping logs if queue is momentarily full */</span></div>
+<div class="line"><span class="lineno">  318</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="../../d2/dc7/meshx__msg__q_8h.html#a7f1cd772e91a7005b2fac769ce4257e8">meshx_msg_q_send</a>(&amp;log_msg_q, &amp;msg, <span class="keyword">sizeof</span>(msg), 10) == <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>)</div>
+<div class="line"><span class="lineno">  319</span>        {</div>
+<div class="line"><span class="lineno">  320</span>            <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  321</span>        }</div>
+<div class="line"><span class="lineno">  322</span>    }</div>
+<div class="line"><span class="lineno">  323</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  324</span> </div>
+<div class="line"><span class="lineno">  325</span>    <span class="comment">/* Fallback: direct output if not threaded or queue full/not ready */</span></div>
+<div class="line"><span class="lineno">  326</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="../../df/d96/meshx__platform_8h.html#aa324b5782e135fec682d35e5f2c1ca2c">meshx_platform_console_tx_lock</a>(<a class="code hl_enumvalue" href="../../df/d96/meshx__platform_8h.html#aaaad1054215301a5746ef811a3476fffa61ea5c4ff244cc561b684e98fbd055e0">MESHX_PLATFORM_TX_PRIO_LOW</a>, 0))</div>
+<div class="line"><span class="lineno">  327</span>    {</div>
+<div class="line"><span class="lineno">  328</span>        <a class="code hl_function" href="../../df/d96/meshx__platform_8h.html#a900ac253c0f28b7a800565d6c1707687">meshx_platform_console_write</a>((<span class="keyword">const</span> <span class="keywordtype">char</span> *)pkt, <span class="keyword">sizeof</span>(<a class="code hl_struct" href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a>));</div>
+<div class="line"><span class="lineno">  329</span>        <a class="code hl_function" href="../../df/d96/meshx__platform_8h.html#a85a2e27371d3f909ad1a329eabc0102a">meshx_platform_console_tx_unlock</a>();</div>
+<div class="line"><span class="lineno">  330</span>    }</div>
+<div class="line"><span class="lineno">  331</span>}</div>
+<div class="ttc" id="ameshx__log_8c_html_a03073d6d5583d068b2fab1cc312e9450"><div class="ttname"><a href="#a03073d6d5583d068b2fab1cc312e9450">calculate_xor_parity</a></div><div class="ttdeci">static uint8_t calculate_xor_parity(const uint8_t *data, uint16_t len)</div><div class="ttdoc">Calculates XOR parity for a buffer.</div><div class="ttdef"><b>Definition</b> meshx_log.c:85</div></div>
+<div class="ttc" id="ameshx__log_8c_html_a443569566eb0d6a557898986f8cf8c20"><div class="ttname"><a href="#a443569566eb0d6a557898986f8cf8c20">meshx_is_valid_ptr</a></div><div class="ttdeci">static bool meshx_is_valid_ptr(uintptr_t str_ptr)</div><div class="ttdef"><b>Definition</b> meshx_log.c:192</div></div>
+<div class="ttc" id="ameshx__log_8c_html_a686864dd50c18cc445504706d938bdcb"><div class="ttname"><a href="#a686864dd50c18cc445504706d938bdcb">meshx_is_fmt_readable</a></div><div class="ttdeci">static bool meshx_is_fmt_readable(const char *fmt_ptr)</div><div class="ttdef"><b>Definition</b> meshx_log.c:182</div></div>
+<div class="ttc" id="ameshx__log_8h_html_ab67c85b43e2b081e12fb9701ffee4b1f"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#ab67c85b43e2b081e12fb9701ffee4b1f">MESHX_LOG_SYNC_WORD</a></div><div class="ttdeci">#define MESHX_LOG_SYNC_WORD</div><div class="ttdef"><b>Definition</b> meshx_log.h:70</div></div>
 <div class="ttc" id="ameshx__msg__q_8h_html_a7f1cd772e91a7005b2fac769ce4257e8"><div class="ttname"><a href="../../d2/dc7/meshx__msg__q_8h.html#a7f1cd772e91a7005b2fac769ce4257e8">meshx_msg_q_send</a></div><div class="ttdeci">meshx_err_t meshx_msg_q_send(meshx_msg_q_t *msg_q_handle, void const *msg, size_t msg_len, uint32_t delay_ms)</div><div class="ttdoc">Send a Message to a MeshX Message Queue Back.</div></div>
-<div class="ttc" id="ameshx__platform_8h_html_a900ac253c0f28b7a800565d6c1707687"><div class="ttname"><a href="../../df/d96/meshx__platform_8h.html#a900ac253c0f28b7a800565d6c1707687">meshx_platform_console_write</a></div><div class="ttdeci">void meshx_platform_console_write(const char *data, uint16_t len)</div><div class="ttdoc">Writes data to the console interface.</div><div class="ttdef"><b>Definition</b> esp_platform.c:198</div></div>
+<div class="ttc" id="ameshx__platform_8h_html_a85a2e27371d3f909ad1a329eabc0102a"><div class="ttname"><a href="../../df/d96/meshx__platform_8h.html#a85a2e27371d3f909ad1a329eabc0102a">meshx_platform_console_tx_unlock</a></div><div class="ttdeci">void meshx_platform_console_tx_unlock(void)</div><div class="ttdoc">Release exclusive access to console/serial transmit channel.</div><div class="ttdef"><b>Definition</b> esp_platform.c:92</div></div>
+<div class="ttc" id="ameshx__platform_8h_html_a900ac253c0f28b7a800565d6c1707687"><div class="ttname"><a href="../../df/d96/meshx__platform_8h.html#a900ac253c0f28b7a800565d6c1707687">meshx_platform_console_write</a></div><div class="ttdeci">void meshx_platform_console_write(const char *data, uint16_t len)</div><div class="ttdoc">Writes data to the console interface.</div><div class="ttdef"><b>Definition</b> esp_platform.c:248</div></div>
+<div class="ttc" id="ameshx__platform_8h_html_aa324b5782e135fec682d35e5f2c1ca2c"><div class="ttname"><a href="../../df/d96/meshx__platform_8h.html#aa324b5782e135fec682d35e5f2c1ca2c">meshx_platform_console_tx_lock</a></div><div class="ttdeci">bool meshx_platform_console_tx_lock(meshx_platform_tx_prio_t prio, uint32_t timeout_ms)</div><div class="ttdoc">Acquire exclusive access to console/serial transmit channel.</div><div class="ttdef"><b>Definition</b> esp_platform.c:82</div></div>
+<div class="ttc" id="ameshx__platform_8h_html_aaaad1054215301a5746ef811a3476fffa61ea5c4ff244cc561b684e98fbd055e0"><div class="ttname"><a href="../../df/d96/meshx__platform_8h.html#aaaad1054215301a5746ef811a3476fffa61ea5c4ff244cc561b684e98fbd055e0">MESHX_PLATFORM_TX_PRIO_LOW</a></div><div class="ttdeci">@ MESHX_PLATFORM_TX_PRIO_LOW</div><div class="ttdef"><b>Definition</b> meshx_platform.h:29</div></div>
 <div class="ttc" id="ameshx__rtos__utils_8h_html_a36747ae13d908654ff25903375211660"><div class="ttname"><a href="../../d8/d39/meshx__rtos__utils_8h.html#a36747ae13d908654ff25903375211660">meshx_rtos_get_sys_time</a></div><div class="ttdeci">meshx_err_t meshx_rtos_get_sys_time(unsigned int *millis)</div><div class="ttdoc">Retrieves the current system time in milliseconds.</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_ab67c85b43e2b081e12fb9701ffee4b1f"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#ab67c85b43e2b081e12fb9701ffee4b1f">MESHX_LOG_SYNC_WORD</a></div><div class="ttdeci">#define MESHX_LOG_SYNC_WORD</div></div>
 <div class="ttc" id="astructmeshx__log__packet__t_html"><div class="ttname"><a href="../../d4/d2e/structmeshx__log__packet__t.html">meshx_log_packet_t</a></div><div class="ttdoc">TLV Log Packet structure.</div><div class="ttdef"><b>Definition</b> meshx_log.h:85</div></div>
 </div><!-- fragment -->
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a42b2d8126a0066ea5ee2bfc56bc7fcf6" name="a42b2d8126a0066ea5ee2bfc56bc7fcf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42b2d8126a0066ea5ee2bfc56bc7fcf6">&#9670;&#160;</a></span>_meshx_log_str_end</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">char _meshx_log_str_end[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a61e13938424257b8e9c9559fdf1e3307" name="a61e13938424257b8e9c9559fdf1e3307"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61e13938424257b8e9c9559fdf1e3307">&#9670;&#160;</a></span>_meshx_log_str_start</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">char _meshx_log_str_start[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a305b8079fcce435c2e419fa0b32c3ff4" name="a305b8079fcce435c2e419fa0b32c3ff4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a305b8079fcce435c2e419fa0b32c3ff4">&#9670;&#160;</a></span>meshx_logging_ctrl</h2>
 

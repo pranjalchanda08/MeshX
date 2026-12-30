@@ -89,8 +89,6 @@ $(function() {
 <code>#include &lt;<a class="el" href="../../dd/d4b/meshx__uvp__model_8hpp_source.html">meshx_uvp_model.hpp</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="../../de/de6/meshx__fwd__decl_8hpp_source.html">meshx_fwd_decl.hpp</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="../../d6/d37/meshx__element__class_8hpp_source.html">meshx_element_class.hpp</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="../../db/d2f/meshx__api_8h_source.html">meshx_api.h</a>&gt;</code><br />
-<code>#include &quot;<a class="el" href="../../d7/dcb/meshx__log_8h_source.html">interface/logging/meshx_log.h</a>&quot;</code><br />
 <code>#include &lt;cstring&gt;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
@@ -125,10 +123,10 @@ Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="fragment"><div class="line"><span class="lineno">   26</span>{</div>
-<div class="line"><span class="lineno">   27</span>    <span class="keywordflow">if</span> (!elem) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><span class="lineno">   28</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><a class="code hl_struct" href="../../d7/d9a/structmeshx__element__common__ctx__t.html">meshx_element_common_ctx_t</a>*<span class="keyword">&gt;</span>(elem-&gt;<a class="code hl_function" href="../../d9/db0/classmeshXElementIF.html#a09d6b9e70a3963570cc1af966997cbdf">get_element_ctx</a>());</div>
-<div class="line"><span class="lineno">   29</span>}</div>
+<div class="fragment"><div class="line"><span class="lineno">   24</span>{</div>
+<div class="line"><span class="lineno">   25</span>    <span class="keywordflow">if</span> (!elem) <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><span class="lineno">   26</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keyword">const </span><a class="code hl_struct" href="../../d7/d9a/structmeshx__element__common__ctx__t.html">meshx_element_common_ctx_t</a>*<span class="keyword">&gt;</span>(elem-&gt;<a class="code hl_function" href="../../d9/db0/classmeshXElementIF.html#a09d6b9e70a3963570cc1af966997cbdf">get_element_ctx</a>());</div>
+<div class="line"><span class="lineno">   27</span>}</div>
 <div class="ttc" id="aclassmeshXElementIF_html_a09d6b9e70a3963570cc1af966997cbdf"><div class="ttname"><a href="../../d9/db0/classmeshXElementIF.html#a09d6b9e70a3963570cc1af966997cbdf">meshXElementIF::get_element_ctx</a></div><div class="ttdeci">virtual meshx_ptr_t get_element_ctx(void) const =0</div><div class="ttdoc">Get the element context structure.</div></div>
 <div class="ttc" id="astructmeshx__element__common__ctx__t_html"><div class="ttname"><a href="../../d7/d9a/structmeshx__element__common__ctx__t.html">meshx_element_common_ctx_t</a></div><div class="ttdoc">Common element context structure for base handling.</div><div class="ttdef"><b>Definition</b> meshx_fwd_decl.hpp:77</div></div>
 </div><!-- fragment -->

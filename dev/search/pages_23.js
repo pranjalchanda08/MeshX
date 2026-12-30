@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['📖_20guides_0',['📖 Guides',['../index.html#autotoc_md-guides',1,'']]]
+  ['🏗️_20architecture_20design_0',['🏗️ Architecture &amp;amp; Design',['../index.html#️-architecture--design',1,'']]]
 ];

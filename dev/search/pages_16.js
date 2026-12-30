@@ -8,5 +8,6 @@ var searchData=
   ['new_20tests_5',['Adding New Tests',['..//home/runner/work/MeshX/MeshX/tools/scripts/autotest/README.md#adding-new-tests',1,'']]],
   ['non_20functional_20requirements_20traceability_6',['16.4 Non-Functional Requirements Traceability',['../d2/d54/md_docs_2arch__diag_2trm_215__configuration.html#autotoc_md164-non-functional-requirements-traceability',1,'']]],
   ['notification_7',['Pattern 4: Conditional Element Notification',['../db/de4/md_docs_2DEVELOPER__GUIDE__CUSTOM__MODELS__AND__ELEMENTS.html#pattern-4-conditional-element-notification',1,'']]],
-  ['nvs_20commit_20strategy_8',['7.3 NVS Commit Strategy',['../da/d68/md_docs_2arch__diag_2trm_206__state__persistence.html#autotoc_md73-nvs-commit-strategy',1,'']]]
+  ['nvs_20commit_20strategy_8',['7.3 NVS Commit Strategy',['../da/d68/md_docs_2arch__diag_2trm_206__state__persistence.html#autotoc_md73-nvs-commit-strategy',1,'']]],
+  ['nvs_20storage_9',['3. Dynamic Composition &amp;amp; NVS Storage',['../index.html#autotoc_md3-dynamic-composition--nvs-storage',1,'']]]
 ];

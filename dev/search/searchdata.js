@@ -1,16 +1,16 @@
 var indexSectionsWithContent =
 {
-  0: "0123456789_abcdefghiklmnopqrstuvw~—→🏗📖",
-  1: "cdkmpru",
+  0: "0123456789_abcdefghiklmnopqrstuvwxz~—→🏗📖",
+  1: "cdklmnprsu",
   2: "012demrtu",
-  3: "abcdefghiklmoprsuv~",
-  4: "_abcdefghiklmnopqrstuv",
-  5: "bcdekmpu",
-  6: "cm",
-  7: "cmos",
-  8: "_cdfkmorstu",
-  9: "m",
-  10: "0123456789abcdefghiklmnopqrstuvw—→🏗📖"
+  3: "abcdefghiklmnoprsuvwxz~",
+  4: "_abcdefghiklmnopqrstuvw",
+  5: "_bcdekmpu",
+  6: "cmr",
+  7: "cmors",
+  8: "cdefgkmnoprstuz",
+  9: "cims",
+  10: "0123456789abcdefghiklmnopqrstuvwz—→🏗📖"
 };
 
 var indexSectionNames =

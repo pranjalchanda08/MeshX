@@ -105,38 +105,45 @@ $(function() {
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;<a class="code" href="../../d3/d7d/meshx__nvs_8h.html">meshx_nvs.h</a>&gt;</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;meshx_platform_ble_mesh.h&gt;</span></div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;<a class="code" href="../../dc/de4/meshx__serial_8h.html">meshx_serial.h</a>&gt;</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &lt;<a class="code" href="../../df/d74/meshx__manifest_8h.html">meshx_manifest.h</a>&gt;</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &lt;<a class="code" href="../../d1/d8b/meshx__element__lut_8h.html">meshx_element_lut.h</a>&gt;</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &lt;<a class="code" href="../../d1/d60/meshx__compat__matrix_8h.html">meshx_compat_matrix.h</a>&gt;</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &lt;<a class="code" href="../../d5/ded/meshx__group__allocator_8h.html">meshx_group_allocator.h</a>&gt;</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &lt;<a class="code" href="../../dc/dfe/meshx__pair__orchestrator_8h.html">pairing/meshx_pair_orchestrator.h</a>&gt;</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &lt;<a class="code" href="../../da/d94/meshx__unpair__mgr_8h.html">pairing/meshx_unpair_mgr.h</a>&gt;</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &lt;<a class="code" href="../../dd/dcf/meshx__proximity__pair_8h.html">pairing/meshx_proximity_pair.h</a>&gt;</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &lt;<a class="code" href="../../de/d23/meshx__builder__api_8h.html">meshx_builder_api.h</a>&gt;</span></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &lt;<a class="code" href="../../de/dc8/meshx__uvp_8h.html">meshx_uvp.h</a>&gt;</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">/*************************************************************</span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment"> * Interface Header</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment"> *************************************************************/</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#include &lt;<a class="code" href="../../d6/d1d/meshx__ble__mesh__cmn_8h.html">interface/ble_mesh/meshx_ble_mesh_cmn.h</a>&gt;</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment">/* Provisioning and Config server (still active) */</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#include &lt;<a class="code" href="../../db/d5f/meshx__ble__mesh__config__srv_8h.html">interface/ble_mesh/server/meshx_ble_mesh_config_srv.h</a>&gt;</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">#include &lt;<a class="code" href="../../d4/de9/meshx__ble__mesh__prov__srv_8h.html">interface/ble_mesh/server/meshx_ble_mesh_prov_srv.h</a>&gt;</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="preprocessor">#include &lt;<a class="code" href="../../d8/d39/meshx__rtos__utils_8h.html">interface/rtos/meshx_rtos_utils.h</a>&gt;</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="preprocessor">#include &lt;<a class="code" href="../../d7/dcb/meshx__log_8h.html">interface/logging/meshx_log.h</a>&gt;</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">#include &lt;<a class="code" href="../../d2/d10/meshx__prov__srv_8h.html">meshx_prov_srv.h</a>&gt;</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">#include &lt;<a class="code" href="../../d1/d47/meshx__config__server_8h.html">meshx_config_server.h</a>&gt;</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="comment">/* NOTE: Legacy SIG model headers (gen_srv, light_srv, sensor_srv, gen_cli, light_cli)</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment"> * were decommissioned in TASK-007 (UVP migration). Removed from this header. */</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>}</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="preprocessor">#endif </span><span class="comment">/* __MESHX_C_HEADER_H__ */</span><span class="preprocessor"></span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &lt;<a class="code" href="../../db/d5c/meshx__zgb_8h.html">zgb/meshx_zgb.h</a>&gt;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &lt;<a class="code" href="../../d8/d03/meshx__os__timer_8h.html">meshx_os_timer.h</a>&gt;</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &lt;<a class="code" href="../../df/d74/meshx__manifest_8h.html">meshx_manifest.h</a>&gt;</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &lt;<a class="code" href="../../d1/d8b/meshx__element__lut_8h.html">meshx_element_lut.h</a>&gt;</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &lt;<a class="code" href="../../d1/d60/meshx__compat__matrix_8h.html">meshx_compat_matrix.h</a>&gt;</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &lt;<a class="code" href="../../d5/ded/meshx__group__allocator_8h.html">meshx_group_allocator.h</a>&gt;</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &lt;<a class="code" href="../../dc/dfe/meshx__pair__orchestrator_8h.html">pairing/meshx_pair_orchestrator.h</a>&gt;</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &lt;<a class="code" href="../../da/d94/meshx__unpair__mgr_8h.html">pairing/meshx_unpair_mgr.h</a>&gt;</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &lt;<a class="code" href="../../dd/dcf/meshx__proximity__pair_8h.html">pairing/meshx_proximity_pair.h</a>&gt;</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#include &lt;<a class="code" href="../../de/d23/meshx__builder__api_8h.html">meshx_builder_api.h</a>&gt;</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#include &lt;<a class="code" href="../../de/dc8/meshx__uvp_8h.html">meshx_uvp.h</a>&gt;</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="preprocessor">#include &lt;<a class="code" href="../../dd/d59/meshx__virtual__topo_8h.html">meshx_virtual_topo.h</a>&gt;</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">/*************************************************************</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="comment"> * Interface Header</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment"> *************************************************************/</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#include &lt;<a class="code" href="../../d6/d1d/meshx__ble__mesh__cmn_8h.html">interface/ble_mesh/meshx_ble_mesh_cmn.h</a>&gt;</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">/* Provisioning and Config server (still active) */</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="preprocessor">#include &lt;<a class="code" href="../../db/d5f/meshx__ble__mesh__config__srv_8h.html">interface/ble_mesh/server/meshx_ble_mesh_config_srv.h</a>&gt;</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">#include &lt;<a class="code" href="../../d4/de9/meshx__ble__mesh__prov__srv_8h.html">interface/ble_mesh/server/meshx_ble_mesh_prov_srv.h</a>&gt;</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">#include &lt;<a class="code" href="../../d8/d39/meshx__rtos__utils_8h.html">interface/rtos/meshx_rtos_utils.h</a>&gt;</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="preprocessor">#include &lt;<a class="code" href="../../d0/d25/meshx__sem_8h.html">interface/rtos/meshx_sem.h</a>&gt;</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="preprocessor">#include &lt;<a class="code" href="../../d7/dcb/meshx__log_8h.html">interface/logging/meshx_log.h</a>&gt;</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">#include &lt;<a class="code" href="../../d0/d1f/meshx__crypto_8h.html">interface/crypto/meshx_crypto.h</a>&gt;</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#include &lt;<a class="code" href="../../d2/d10/meshx__prov__srv_8h.html">meshx_prov_srv.h</a>&gt;</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">#include &lt;<a class="code" href="../../d1/d47/meshx__config__server_8h.html">meshx_config_server.h</a>&gt;</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="preprocessor">#include &lt;<a class="code" href="../../d9/da9/meshx__island__subnet__coex_8h.html">island/meshx_island_subnet_coex.h</a>&gt;</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">#include &lt;<a class="code" href="../../d8/d5d/unit__test_8h.html">unit_test.h</a>&gt;</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">/* NOTE: Legacy SIG model headers (gen_srv, light_srv, sensor_srv, gen_cli, light_cli)</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment"> * were decommissioned in TASK-007 (UVP migration). Removed from this header. */</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>}</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="preprocessor">#endif </span><span class="comment">/* __MESHX_C_HEADER_H__ */</span><span class="preprocessor"></span></div>
 <div class="ttc" id="ameshx__api_8h_html"><div class="ttname"><a href="../../db/d2f/meshx__api_8h.html">meshx_api.h</a></div><div class="ttdoc">This file contains the API definitions for the MeshX application.</div></div>
 <div class="ttc" id="ameshx__ble__mesh__cmn_8h_html"><div class="ttname"><a href="../../d6/d1d/meshx__ble__mesh__cmn_8h.html">meshx_ble_mesh_cmn.h</a></div><div class="ttdoc">Common BLE Mesh interface definitions and utility functions.</div></div>
 <div class="ttc" id="ameshx__ble__mesh__config__srv_8h_html"><div class="ttname"><a href="../../db/d5f/meshx__ble__mesh__config__srv_8h.html">meshx_ble_mesh_config_srv.h</a></div><div class="ttdoc">Header file for MeshX BLE Mesh Configuration Server.</div></div>
@@ -146,19 +153,26 @@ $(function() {
 <div class="ttc" id="ameshx__compat__matrix_8h_html"><div class="ttname"><a href="../../d1/d60/meshx__compat__matrix_8h.html">meshx_compat_matrix.h</a></div><div class="ttdoc">Semantic Compatibility Engine.</div></div>
 <div class="ttc" id="ameshx__config__server_8h_html"><div class="ttname"><a href="../../d1/d47/meshx__config__server_8h.html">meshx_config_server.h</a></div><div class="ttdoc">Header for Config Server (migrated for C++ architecture support)</div></div>
 <div class="ttc" id="ameshx__control__task_8h_html"><div class="ttname"><a href="../../da/db3/meshx__control__task_8h.html">meshx_control_task.h</a></div><div class="ttdoc">Header file for the control task in the BLE mesh node application.</div></div>
+<div class="ttc" id="ameshx__crypto_8h_html"><div class="ttname"><a href="../../d0/d1f/meshx__crypto_8h.html">meshx_crypto.h</a></div><div class="ttdoc">Portable cryptographic abstraction for MeshX (HMAC-SHA256 &amp; AES-128-CCM)</div></div>
 <div class="ttc" id="ameshx__element__lut_8h_html"><div class="ttname"><a href="../../d1/d8b/meshx__element__lut_8h.html">meshx_element_lut.h</a></div><div class="ttdoc">Element capability, variant, and semantic compatibility Look-Up Tables.</div></div>
 <div class="ttc" id="ameshx__group__allocator_8h_html"><div class="ttname"><a href="../../d5/ded/meshx__group__allocator_8h.html">meshx_group_allocator.h</a></div><div class="ttdoc">Dynamic Group Address Allocator and Anchor Formula Engine.</div></div>
-<div class="ttc" id="ameshx__log_8h_html"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html">meshx_log.h</a></div><div class="ttdoc">Enable raw GPIO remote control/test APIs over MXCP. Enabled by default for testing/development builds...</div></div>
+<div class="ttc" id="ameshx__island__subnet__coex_8h_html"><div class="ttname"><a href="../../d9/da9/meshx__island__subnet__coex_8h.html">meshx_island_subnet_coex.h</a></div><div class="ttdoc">Island Subnet Coexistence Feature Interface.</div></div>
+<div class="ttc" id="ameshx__log_8h_html"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html">meshx_log.h</a></div><div class="ttdoc">Logging interface for MeshX with color-coded output.</div></div>
 <div class="ttc" id="ameshx__manifest_8h_html"><div class="ttname"><a href="../../df/d74/meshx__manifest_8h.html">meshx_manifest.h</a></div><div class="ttdoc">Capability Manifest and Introspection Data Structures.</div></div>
 <div class="ttc" id="ameshx__nvs_8h_html"><div class="ttname"><a href="../../d3/d7d/meshx__nvs_8h.html">meshx_nvs.h</a></div><div class="ttdoc">Header file for MeshX Non-Volatile Storage (NVS) operations.</div></div>
+<div class="ttc" id="ameshx__os__timer_8h_html"><div class="ttname"><a href="../../d8/d03/meshx__os__timer_8h.html">meshx_os_timer.h</a></div><div class="ttdoc">Header file for OS timer utilities.</div></div>
 <div class="ttc" id="ameshx__pair__orchestrator_8h_html"><div class="ttname"><a href="../../dc/dfe/meshx__pair__orchestrator_8h.html">meshx_pair_orchestrator.h</a></div><div class="ttdoc">Autonomous Pairing Orchestration Engine interface.</div></div>
 <div class="ttc" id="ameshx__prov__srv_8h_html"><div class="ttname"><a href="../../d2/d10/meshx__prov__srv_8h.html">meshx_prov_srv.h</a></div><div class="ttdoc">Header file for provisioning related definitions and functions.</div></div>
 <div class="ttc" id="ameshx__proximity__pair_8h_html"><div class="ttname"><a href="../../dd/dcf/meshx__proximity__pair_8h.html">meshx_proximity_pair.h</a></div><div class="ttdoc">Autonomous 1-Hop Proximity &amp; Multi-Hop Relay Pairing Engine.</div></div>
 <div class="ttc" id="ameshx__rtos__utils_8h_html"><div class="ttname"><a href="../../d8/d39/meshx__rtos__utils_8h.html">meshx_rtos_utils.h</a></div><div class="ttdoc">Utility functions for RTOS operations in the MeshX framework.</div></div>
+<div class="ttc" id="ameshx__sem_8h_html"><div class="ttname"><a href="../../d0/d25/meshx__sem_8h.html">meshx_sem.h</a></div><div class="ttdoc">MeshX Semaphore Interface.</div></div>
 <div class="ttc" id="ameshx__serial_8h_html"><div class="ttname"><a href="../../dc/de4/meshx__serial_8h.html">meshx_serial.h</a></div><div class="ttdoc">MeshX Serial Transport Layer.</div></div>
 <div class="ttc" id="ameshx__txcm_8h_html"><div class="ttname"><a href="../../df/d06/meshx__txcm_8h.html">meshx_txcm.h</a></div><div class="ttdoc">MeshX Tx Control Module This header file contains the definitions and function prototypes for the Mes...</div></div>
 <div class="ttc" id="ameshx__unpair__mgr_8h_html"><div class="ttname"><a href="../../da/d94/meshx__unpair__mgr_8h.html">meshx_unpair_mgr.h</a></div><div class="ttdoc">Autonomous Unpair Manager and Pre-Reset Lifecycle Teardown.</div></div>
 <div class="ttc" id="ameshx__uvp_8h_html"><div class="ttname"><a href="../../de/dc8/meshx__uvp_8h.html">meshx_uvp.h</a></div><div class="ttdoc">MeshX Unified Vendor Protocol (UVP) Definitions.</div></div>
+<div class="ttc" id="ameshx__virtual__topo_8h_html"><div class="ttname"><a href="../../dd/d59/meshx__virtual__topo_8h.html">meshx_virtual_topo.h</a></div><div class="ttdoc">Dynamic Software-Defined Virtual Topology (SDVT) Switch for OTA Certification &amp; Testing.</div></div>
+<div class="ttc" id="ameshx__zgb_8h_html"><div class="ttname"><a href="../../db/d5c/meshx__zgb_8h.html">meshx_zgb.h</a></div><div class="ttdoc">Public interface and contracts for Zero-Gateway Bootstrapping (ZGB).</div></div>
+<div class="ttc" id="aunit__test_8h_html"><div class="ttname"><a href="../../d8/d5d/unit__test_8h.html">unit_test.h</a></div><div class="ttdoc">Header file for the production console unit test functionality.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

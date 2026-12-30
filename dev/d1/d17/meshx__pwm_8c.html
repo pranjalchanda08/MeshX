@@ -269,10 +269,10 @@ Variables</h2></td></tr>
 <p>This function deinitializes the PWM subsystem and releases all resources. It stops all PWM outputs, deconfigures channels, and cleans up platform resources.</p>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  120</span>{</div>
-<div class="line"><span class="lineno">  121</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Deinitializing PWM subsystem&quot;</span>);</div>
+<div class="line"><span class="lineno">  121</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Deinitializing PWM subsystem&quot;</span>);</div>
 <div class="line"><span class="lineno">  122</span> </div>
 <div class="line"><span class="lineno">  123</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.initialized) {</div>
-<div class="line"><span class="lineno">  124</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM not initialized&quot;</span>);</div>
+<div class="line"><span class="lineno">  124</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM not initialized&quot;</span>);</div>
 <div class="line"><span class="lineno">  125</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  126</span>    }</div>
 <div class="line"><span class="lineno">  127</span> </div>
@@ -286,7 +286,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="lineno">  135</span>    <span class="comment">// Deinitialize platform-specific PWM</span></div>
 <div class="line"><span class="lineno">  136</span>    <a class="code hl_enumeration" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> err = <a class="code hl_function" href="../../de/ddb/meshx__gpio__platform_8h.html#a259aed7103b109c2a034578140f0c713">meshx_pwm_platform_deinit</a>();</div>
 <div class="line"><span class="lineno">  137</span>    <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">  138</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Platform PWM deinit failed: %d&quot;</span>, err);</div>
+<div class="line"><span class="lineno">  138</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Platform PWM deinit failed: %d&quot;</span>, err);</div>
 <div class="line"><span class="lineno">  139</span>        <span class="keywordflow">return</span> err;</div>
 <div class="line"><span class="lineno">  140</span>    }</div>
 <div class="line"><span class="lineno">  141</span> </div>
@@ -299,15 +299,15 @@ Variables</h2></td></tr>
 <div class="line"><span class="lineno">  148</span>    <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.allocated_channels = 0;</div>
 <div class="line"><span class="lineno">  149</span> </div>
 <div class="line"><span class="lineno">  150</span>    <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.initialized = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  151</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM subsystem deinitialized&quot;</span>);</div>
+<div class="line"><span class="lineno">  151</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM subsystem deinitialized&quot;</span>);</div>
 <div class="line"><span class="lineno">  152</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  153</span>}</div>
 <div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a></div><div class="ttdeci">meshx_err_t</div><div class="ttdoc">MeshX Error Codes.</div><div class="ttdef"><b>Definition</b> meshx_err.h:31</div></div>
 <div class="ttc" id="ameshx__gpio__platform_8h_html_a259aed7103b109c2a034578140f0c713"><div class="ttname"><a href="../../de/ddb/meshx__gpio__platform_8h.html#a259aed7103b109c2a034578140f0c713">meshx_pwm_platform_deinit</a></div><div class="ttdeci">meshx_err_t meshx_pwm_platform_deinit(void)</div><div class="ttdoc">Platform-specific PWM deinitialization.</div></div>
+<div class="ttc" id="ameshx__log_8h_html_a3df9f46a0a08969094d8eef3581409e8"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a></div><div class="ttdeci">#define MESHX_LOGW(module_id, format,...)</div><div class="ttdef"><b>Definition</b> meshx_log.h:121</div></div>
+<div class="ttc" id="ameshx__log_8h_html_a56673888067cbe14c7a33b0856f46eb8"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a></div><div class="ttdeci">#define MESHX_LOGE(module_id, format,...)</div><div class="ttdef"><b>Definition</b> meshx_log.h:115</div></div>
+<div class="ttc" id="ameshx__log_8h_html_acb76057f2c8e23ca61edf04fd824818b"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a></div><div class="ttdeci">#define MESHX_LOGD(module_id, format,...)</div><div class="ttdef"><b>Definition</b> meshx_log.h:133</div></div>
 <div class="ttc" id="ameshx__pwm_8c_html_a83ada18a92bff4fd2503041053b50b92"><div class="ttname"><a href="#a83ada18a92bff4fd2503041053b50b92">meshx_pwm_stop</a></div><div class="ttdeci">meshx_err_t meshx_pwm_stop(uint8_t logical_pin)</div><div class="ttdoc">Stop PWM output on pin.</div><div class="ttdef"><b>Definition</b> meshx_pwm.c:373</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_a3df9f46a0a08969094d8eef3581409e8"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a></div><div class="ttdeci">#define MESHX_LOGW(module_id, format,...)</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_a56673888067cbe14c7a33b0856f46eb8"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a></div><div class="ttdeci">#define MESHX_LOGE(module_id, format,...)</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_acb76057f2c8e23ca61edf04fd824818b"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a></div><div class="ttdeci">#define MESHX_LOGD(module_id, format,...)</div></div>
 <div class="ttc" id="amodule__id_8h_html_ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076"><div class="ttname"><a href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a></div><div class="ttdeci">@ MODULE_ID_COMPONENT_MESHX_GPIO</div><div class="ttdef"><b>Definition</b> module_id.h:44</div></div>
 </div><!-- fragment -->
 </div>
@@ -364,7 +364,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  481</span>{</div>
-<div class="line"><span class="lineno">  482</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Getting PWM duty cycle from pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  482</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Getting PWM duty cycle from pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  483</span> </div>
 <div class="line"><span class="lineno">  484</span>    <span class="keywordflow">if</span> (duty_cycle == NULL) {</div>
 <div class="line"><span class="lineno">  485</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
@@ -385,7 +385,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="lineno">  500</span>    <span class="comment">// For now, return from runtime state</span></div>
 <div class="line"><span class="lineno">  501</span>    *duty_cycle = <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].duty_cycle;</div>
 <div class="line"><span class="lineno">  502</span> </div>
-<div class="line"><span class="lineno">  503</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  503</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  504</span>               <span class="stringliteral">&quot;PWM duty cycle on pin %u is %u%%&quot;</span>, logical_pin, *duty_cycle);</div>
 <div class="line"><span class="lineno">  505</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  506</span>}</div>
@@ -422,7 +422,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  563</span>{</div>
-<div class="line"><span class="lineno">  564</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Getting PWM frequency from pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  564</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Getting PWM frequency from pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  565</span> </div>
 <div class="line"><span class="lineno">  566</span>    <span class="keywordflow">if</span> (frequency == NULL) {</div>
 <div class="line"><span class="lineno">  567</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
@@ -443,7 +443,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="lineno">  582</span>    <span class="comment">// For now, return from runtime state</span></div>
 <div class="line"><span class="lineno">  583</span>    *frequency = <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].frequency;</div>
 <div class="line"><span class="lineno">  584</span> </div>
-<div class="line"><span class="lineno">  585</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  585</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  586</span>               <span class="stringliteral">&quot;PWM frequency on pin %u is %u Hz&quot;</span>, logical_pin, *frequency);</div>
 <div class="line"><span class="lineno">  587</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  588</span>}</div>
@@ -502,7 +502,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  635</span>{</div>
-<div class="line"><span class="lineno">  636</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Getting PWM resolution from pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  636</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Getting PWM resolution from pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  637</span> </div>
 <div class="line"><span class="lineno">  638</span>    <span class="keywordflow">if</span> (resolution == NULL) {</div>
 <div class="line"><span class="lineno">  639</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
@@ -523,7 +523,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="lineno">  654</span>    <span class="comment">// For now, return from runtime state</span></div>
 <div class="line"><span class="lineno">  655</span>    *resolution = <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].resolution;</div>
 <div class="line"><span class="lineno">  656</span> </div>
-<div class="line"><span class="lineno">  657</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  657</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  658</span>               <span class="stringliteral">&quot;PWM resolution on pin %u is %u bits&quot;</span>, logical_pin, *resolution);</div>
 <div class="line"><span class="lineno">  659</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  660</span>}</div>
@@ -549,17 +549,17 @@ Variables</h2></td></tr>
 <p>This function initializes the PWM subsystem based on compiled configuration. It sets up hardware PWM channels and configures all PWM pins according to their YAML configuration.</p>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">   70</span>{</div>
-<div class="line"><span class="lineno">   71</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Initializing PWM subsystem&quot;</span>);</div>
+<div class="line"><span class="lineno">   71</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Initializing PWM subsystem&quot;</span>);</div>
 <div class="line"><span class="lineno">   72</span> </div>
 <div class="line"><span class="lineno">   73</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.initialized) {</div>
-<div class="line"><span class="lineno">   74</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM already initialized&quot;</span>);</div>
+<div class="line"><span class="lineno">   74</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM already initialized&quot;</span>);</div>
 <div class="line"><span class="lineno">   75</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">   76</span>    }</div>
 <div class="line"><span class="lineno">   77</span> </div>
 <div class="line"><span class="lineno">   78</span>    <span class="comment">// Initialize platform-specific PWM</span></div>
 <div class="line"><span class="lineno">   79</span>    <a class="code hl_enumeration" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> err = <a class="code hl_function" href="../../de/ddb/meshx__gpio__platform_8h.html#a956c9384a01f910fd162bf3dd74f034e">meshx_pwm_platform_init</a>();</div>
 <div class="line"><span class="lineno">   80</span>    <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">   81</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Platform PWM init failed: %d&quot;</span>, err);</div>
+<div class="line"><span class="lineno">   81</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Platform PWM init failed: %d&quot;</span>, err);</div>
 <div class="line"><span class="lineno">   82</span>        <span class="keywordflow">return</span> err;</div>
 <div class="line"><span class="lineno">   83</span>    }</div>
 <div class="line"><span class="lineno">   84</span> </div>
@@ -585,7 +585,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="lineno">  104</span>        <a class="code hl_variable" href="#ab84244d329825c9289c8fc2e51bb9d3e">test_pwm_configs</a>[i].resolution = 10;</div>
 <div class="line"><span class="lineno">  105</span>    }</div>
 <div class="line"><span class="lineno">  106</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  107</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM subsystem initialized&quot;</span>);</div>
+<div class="line"><span class="lineno">  107</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM subsystem initialized&quot;</span>);</div>
 <div class="line"><span class="lineno">  108</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  109</span>}</div>
 <div class="ttc" id="ameshx__gpio__platform_8h_html_a956c9384a01f910fd162bf3dd74f034e"><div class="ttname"><a href="../../de/ddb/meshx__gpio__platform_8h.html#a956c9384a01f910fd162bf3dd74f034e">meshx_pwm_platform_init</a></div><div class="ttdeci">meshx_err_t meshx_pwm_platform_init(void)</div><div class="ttdoc">Platform-specific PWM initialization.</div></div>
@@ -687,7 +687,7 @@ false if PWM is not started </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  434</span>{</div>
-<div class="line"><span class="lineno">  435</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  435</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  436</span>               <span class="stringliteral">&quot;Setting PWM duty cycle on pin %u to %u%%&quot;</span>, logical_pin, duty_cycle);</div>
 <div class="line"><span class="lineno">  437</span> </div>
 <div class="line"><span class="lineno">  438</span>    <span class="comment">// Validate pin</span></div>
@@ -720,7 +720,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  465</span>    <span class="comment">// Update runtime state</span></div>
 <div class="line"><span class="lineno">  466</span>    <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].duty_cycle = duty_cycle;</div>
 <div class="line"><span class="lineno">  467</span> </div>
-<div class="line"><span class="lineno">  468</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  468</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  469</span>               <span class="stringliteral">&quot;PWM duty cycle set on pin %u to %u%%&quot;</span>, logical_pin, duty_cycle);</div>
 <div class="line"><span class="lineno">  470</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  471</span>}</div>
@@ -758,7 +758,7 @@ false if PWM is not started </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  516</span>{</div>
-<div class="line"><span class="lineno">  517</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  517</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  518</span>               <span class="stringliteral">&quot;Setting PWM frequency on pin %u to %u Hz&quot;</span>, logical_pin, frequency);</div>
 <div class="line"><span class="lineno">  519</span> </div>
 <div class="line"><span class="lineno">  520</span>    <span class="comment">// Validate pin</span></div>
@@ -791,7 +791,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  547</span>    <span class="comment">// Update runtime state</span></div>
 <div class="line"><span class="lineno">  548</span>    <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].frequency = frequency;</div>
 <div class="line"><span class="lineno">  549</span> </div>
-<div class="line"><span class="lineno">  550</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  550</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  551</span>               <span class="stringliteral">&quot;PWM frequency set on pin %u to %u Hz&quot;</span>, logical_pin, frequency);</div>
 <div class="line"><span class="lineno">  552</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  553</span>}</div>
@@ -829,7 +829,7 @@ false if PWM is not started </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  598</span>{</div>
-<div class="line"><span class="lineno">  599</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  599</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  600</span>               <span class="stringliteral">&quot;Setting PWM resolution on pin %u to %u bits&quot;</span>, logical_pin, resolution);</div>
 <div class="line"><span class="lineno">  601</span> </div>
 <div class="line"><span class="lineno">  602</span>    <span class="comment">// Validate pin</span></div>
@@ -852,7 +852,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  619</span>    <span class="comment">// Update runtime state</span></div>
 <div class="line"><span class="lineno">  620</span>    <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].resolution = resolution;</div>
 <div class="line"><span class="lineno">  621</span> </div>
-<div class="line"><span class="lineno">  622</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  622</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  623</span>               <span class="stringliteral">&quot;PWM resolution set on pin %u to %u bits&quot;</span>, logical_pin, resolution);</div>
 <div class="line"><span class="lineno">  624</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  625</span>}</div>
@@ -884,7 +884,7 @@ false if PWM is not started </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  296</span>{</div>
-<div class="line"><span class="lineno">  297</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Starting PWM on pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  297</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Starting PWM on pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  298</span> </div>
 <div class="line"><span class="lineno">  299</span>    <span class="comment">// Validate pin</span></div>
 <div class="line"><span class="lineno">  300</span>    <a class="code hl_enumeration" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> err = <a class="code hl_function" href="#ad020330c770f67d62e9298a145752fd3">validate_pwm_logical_pin</a>(logical_pin);</div>
@@ -894,7 +894,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  304</span> </div>
 <div class="line"><span class="lineno">  305</span>    <span class="comment">// Check if already started</span></div>
 <div class="line"><span class="lineno">  306</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states != NULL &amp;&amp; <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].started) {</div>
-<div class="line"><span class="lineno">  307</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM already started on pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  307</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM already started on pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  308</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  309</span>    }</div>
 <div class="line"><span class="lineno">  310</span> </div>
@@ -923,7 +923,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  333</span>    uint8_t channel;</div>
 <div class="line"><span class="lineno">  334</span>    err = <a class="code hl_function" href="#a5728b9d65b9fb87d87254b71212b0a9c">allocate_pwm_channel</a>(logical_pin, &amp;channel);</div>
 <div class="line"><span class="lineno">  335</span>    <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">  336</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  336</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  337</span>                   <span class="stringliteral">&quot;Failed to allocate PWM channel for pin %u: %d&quot;</span>, logical_pin, err);</div>
 <div class="line"><span class="lineno">  338</span>        <span class="keywordflow">return</span> err;</div>
 <div class="line"><span class="lineno">  339</span>    }</div>
@@ -935,7 +935,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  345</span>    <span class="comment">// Start platform-specific PWM</span></div>
 <div class="line"><span class="lineno">  346</span>    err = <a class="code hl_function" href="../../de/ddb/meshx__gpio__platform_8h.html#a5e52f141c07db56fc266d348836a3b3f">meshx_pwm_platform_start</a>(physical_pin, frequency, duty_cycle, resolution);</div>
 <div class="line"><span class="lineno">  347</span>    <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">  348</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  348</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  349</span>                   <span class="stringliteral">&quot;Platform PWM start failed for pin %u: %d&quot;</span>, logical_pin, err);</div>
 <div class="line"><span class="lineno">  350</span>        <span class="keywordflow">return</span> err;</div>
 <div class="line"><span class="lineno">  351</span>    }</div>
@@ -948,7 +948,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  358</span>        <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].resolution = resolution;</div>
 <div class="line"><span class="lineno">  359</span>    }</div>
 <div class="line"><span class="lineno">  360</span> </div>
-<div class="line"><span class="lineno">  361</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  361</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  362</span>               <span class="stringliteral">&quot;PWM started on pin %u: %u Hz, %u%%, %u-bit&quot;</span>,</div>
 <div class="line"><span class="lineno">  363</span>               logical_pin, frequency, duty_cycle, resolution);</div>
 <div class="line"><span class="lineno">  364</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
@@ -982,7 +982,7 @@ false if PWM is not started </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6" title="MeshX Error Codes.">meshx_err_t</a> MESHX_SUCCESS on success, error code on failure </dd></dl>
 <div class="fragment"><div class="line"><span class="lineno">  374</span>{</div>
-<div class="line"><span class="lineno">  375</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Stopping PWM on pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  375</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;Stopping PWM on pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  376</span> </div>
 <div class="line"><span class="lineno">  377</span>    <span class="comment">// Validate pin</span></div>
 <div class="line"><span class="lineno">  378</span>    <a class="code hl_enumeration" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> err = <a class="code hl_function" href="#ad020330c770f67d62e9298a145752fd3">validate_pwm_logical_pin</a>(logical_pin);</div>
@@ -992,7 +992,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  382</span> </div>
 <div class="line"><span class="lineno">  383</span>    <span class="comment">// Check if already stopped</span></div>
 <div class="line"><span class="lineno">  384</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states == NULL || !<a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].started) {</div>
-<div class="line"><span class="lineno">  385</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM already stopped on pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  385</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a3df9f46a0a08969094d8eef3581409e8">MESHX_LOGW</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM already stopped on pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  386</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  387</span>    }</div>
 <div class="line"><span class="lineno">  388</span> </div>
@@ -1003,7 +1003,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  393</span>    <span class="comment">// Stop platform-specific PWM</span></div>
 <div class="line"><span class="lineno">  394</span>    err = <a class="code hl_function" href="../../de/ddb/meshx__gpio__platform_8h.html#a845ba41ac5134fd40df5c97fa3c56707">meshx_pwm_platform_stop</a>(physical_pin);</div>
 <div class="line"><span class="lineno">  395</span>    <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>) {</div>
-<div class="line"><span class="lineno">  396</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
+<div class="line"><span class="lineno">  396</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>,</div>
 <div class="line"><span class="lineno">  397</span>                   <span class="stringliteral">&quot;Platform PWM stop failed for pin %u: %d&quot;</span>, logical_pin, err);</div>
 <div class="line"><span class="lineno">  398</span>        <span class="keywordflow">return</span> err;</div>
 <div class="line"><span class="lineno">  399</span>    }</div>
@@ -1029,7 +1029,7 @@ false if PWM is not started </dd></dl>
 <div class="line"><span class="lineno">  419</span>    <span class="comment">// Update runtime state</span></div>
 <div class="line"><span class="lineno">  420</span>    <a class="code hl_variable" href="#ac3dc84cc1e1c747d593ba3eabad8e7b0">pwm_runtime</a>.pwm_states[logical_pin].started = <span class="keyword">false</span>;</div>
 <div class="line"><span class="lineno">  421</span> </div>
-<div class="line"><span class="lineno">  422</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM stopped on pin %u&quot;</span>, logical_pin);</div>
+<div class="line"><span class="lineno">  422</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca0c32d10668adf65489ab626517e82076">MODULE_ID_COMPONENT_MESHX_GPIO</a>, <span class="stringliteral">&quot;PWM stopped on pin %u&quot;</span>, logical_pin);</div>
 <div class="line"><span class="lineno">  423</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  424</span>}</div>
 <div class="ttc" id="ameshx__gpio__platform_8h_html_a845ba41ac5134fd40df5c97fa3c56707"><div class="ttname"><a href="../../de/ddb/meshx__gpio__platform_8h.html#a845ba41ac5134fd40df5c97fa3c56707">meshx_pwm_platform_stop</a></div><div class="ttdeci">meshx_err_t meshx_pwm_platform_stop(uint8_t physical_pin)</div><div class="ttdoc">Platform-specific PWM stop.</div></div>

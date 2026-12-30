@@ -291,26 +291,26 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="../../de/dfb/classmeshXElement.html#a29f4e32d518276f5be953fa4ffde1836">meshXElement&lt; meshx_srv_model_send_param_header_t &gt;</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">   91</span>{</div>
-<div class="line"><span class="lineno">   92</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a2aa59bde3a822db7e022cc4b70429d4f">MESHX_UNUSED</a>(ctx);</div>
+<div class="line"><span class="lineno">   92</span>    <a class="code hl_define" href="../../da/d68/meshx__err_8h.html#a2aa59bde3a822db7e022cc4b70429d4f">MESHX_UNUSED</a>(ctx);</div>
 <div class="line"><span class="lineno">   93</span>    <span class="keywordflow">if</span> (param == <span class="keyword">nullptr</span>)</div>
 <div class="line"><span class="lineno">   94</span>    {</div>
-<div class="line"><span class="lineno">   95</span>        <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Invalid parameter in element_state_change_notify&quot;</span>);</div>
+<div class="line"><span class="lineno">   95</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Invalid parameter in element_state_change_notify&quot;</span>);</div>
 <div class="line"><span class="lineno">   96</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
 <div class="line"><span class="lineno">   97</span>    }</div>
 <div class="line"><span class="lineno">   98</span> </div>
 <div class="line"><span class="lineno">   99</span>    <span class="comment">// Root element currently only has Config Server model</span></div>
 <div class="line"><span class="lineno">  100</span>    <span class="comment">// Config model events are logged but not processed further</span></div>
-<div class="line"><span class="lineno">  101</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a47d4a699f2997a758e0eca271b66cb48">MESHX_LOGI</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Root element received model callback&quot;</span>);</div>
+<div class="line"><span class="lineno">  101</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a47d4a699f2997a758e0eca271b66cb48">MESHX_LOGI</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Root element received model callback&quot;</span>);</div>
 <div class="line"><span class="lineno">  102</span> </div>
 <div class="line"><span class="lineno">  103</span>    <span class="comment">// For now, just log the event and return success</span></div>
 <div class="line"><span class="lineno">  104</span> </div>
 <div class="line"><span class="lineno">  105</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
 <div class="line"><span class="lineno">  106</span>}</div>
+<div class="ttc" id="ameshx__err_8h_html_a2aa59bde3a822db7e022cc4b70429d4f"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a2aa59bde3a822db7e022cc4b70429d4f">MESHX_UNUSED</a></div><div class="ttdeci">#define MESHX_UNUSED(x)</div><div class="ttdef"><b>Definition</b> meshx_err.h:19</div></div>
 <div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a></div><div class="ttdeci">@ MESHX_SUCCESS</div><div class="ttdef"><b>Definition</b> meshx_err.h:32</div></div>
 <div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a></div><div class="ttdeci">@ MESHX_INVALID_ARG</div><div class="ttdef"><b>Definition</b> meshx_err.h:34</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_a2aa59bde3a822db7e022cc4b70429d4f"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#a2aa59bde3a822db7e022cc4b70429d4f">MESHX_UNUSED</a></div><div class="ttdeci">#define MESHX_UNUSED(x)</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_a47d4a699f2997a758e0eca271b66cb48"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#a47d4a699f2997a758e0eca271b66cb48">MESHX_LOGI</a></div><div class="ttdeci">#define MESHX_LOGI(module_id, format,...)</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_a56673888067cbe14c7a33b0856f46eb8"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a></div><div class="ttdeci">#define MESHX_LOGE(module_id, format,...)</div></div>
+<div class="ttc" id="ameshx__log_8h_html_a47d4a699f2997a758e0eca271b66cb48"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#a47d4a699f2997a758e0eca271b66cb48">MESHX_LOGI</a></div><div class="ttdeci">#define MESHX_LOGI(module_id, format,...)</div><div class="ttdef"><b>Definition</b> meshx_log.h:127</div></div>
+<div class="ttc" id="ameshx__log_8h_html_a56673888067cbe14c7a33b0856f46eb8"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a></div><div class="ttdeci">#define MESHX_LOGE(module_id, format,...)</div><div class="ttdef"><b>Definition</b> meshx_log.h:115</div></div>
 <div class="ttc" id="amodule__id_8h_html_ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b"><div class="ttname"><a href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a></div><div class="ttdeci">@ MODULE_ID_ELEMENT_ROOT</div><div class="ttdef"><b>Definition</b> module_id.h:38</div></div>
 </div><!-- fragment -->
 </div>
@@ -386,9 +386,9 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="../../d9/db0/classmeshXElementIF.html#ac068fcc001bbfe7b6b37d5ebc3d2c2e0">meshXElementIF</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  114</span>{</div>
-<div class="line"><span class="lineno">  115</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Root Element config event: %d&quot;</span>, evt);</div>
+<div class="line"><span class="lineno">  115</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Root Element config event: %d&quot;</span>, evt);</div>
 <div class="line"><span class="lineno">  116</span>}</div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_acb76057f2c8e23ca61edf04fd824818b"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a></div><div class="ttdeci">#define MESHX_LOGD(module_id, format,...)</div></div>
+<div class="ttc" id="ameshx__log_8h_html_acb76057f2c8e23ca61edf04fd824818b"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a></div><div class="ttdeci">#define MESHX_LOGD(module_id, format,...)</div><div class="ttdef"><b>Definition</b> meshx_log.h:133</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -510,7 +510,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="../../d9/db0/classmeshXElementIF.html#a5690c0e3252cd4213b5d805d764acd07">meshXElementIF</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  109</span>{</div>
-<div class="line"><span class="lineno">  110</span>    <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Root Element sync event: %d&quot;</span>, evt);</div>
+<div class="line"><span class="lineno">  110</span>    <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#acb76057f2c8e23ca61edf04fd824818b">MESHX_LOGD</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca80b8a2f186a2fb7c04e767be2ffdb21b">MODULE_ID_ELEMENT_ROOT</a>, <span class="stringliteral">&quot;Root Element sync event: %d&quot;</span>, evt);</div>
 <div class="line"><span class="lineno">  111</span>}</div>
 </div><!-- fragment -->
 </div>

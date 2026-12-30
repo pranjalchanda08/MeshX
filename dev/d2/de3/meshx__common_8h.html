@@ -108,6 +108,7 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
+<tr class="memitem:a490f3082591b1105779afc3f0ac2326a" id="r_a490f3082591b1105779afc3f0ac2326a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a490f3082591b1105779afc3f0ac2326a">MESHX_PACKED</a></td></tr>
 <tr class="memitem:a8066c068c9f523a5f5bd46e8876113f2" id="r_a8066c068c9f523a5f5bd46e8876113f2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8066c068c9f523a5f5bd46e8876113f2">MESHX_NVS_STORE</a>&#160;&#160;&#160;&quot;meshx_store&quot;</td></tr>
 <tr class="memitem:a490f3082591b1105779afc3f0ac2326a" id="r_a490f3082591b1105779afc3f0ac2326a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a490f3082591b1105779afc3f0ac2326a">MESHX_PACKED</a>&#160;&#160;&#160;__attribute__((packed))</td></tr>
 </table><table class="memberdecls">
@@ -146,9 +147,6 @@ Enumerations</h2></td></tr>
 <div class="textblock"><p>Common application definitions and includes for BLE Mesh Node. </p>
 <p>Copyright © 2024 - 2025 MeshX</p>
 <p>This header file contains common definitions, includes, and data structures used across the BLE Mesh Node application.</p>
-<dl class="section author"><dt>Author</dt><dd>Pranjal Chanda</dd></dl>
-<p>Copyright © 2024 - 2025 MeshX</p>
-<p>This header file contains common definitions, includes, and data structures used across the BLE Mesh Node application.</p>
 <dl class="section author"><dt>Author</dt><dd>Pranjal Chanda </dd></dl>
 </div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a8066c068c9f523a5f5bd46e8876113f2" name="a8066c068c9f523a5f5bd46e8876113f2"></a>
@@ -166,7 +164,21 @@ Enumerations</h2></td></tr>
 </div>
 </div>
 <a id="a490f3082591b1105779afc3f0ac2326a" name="a490f3082591b1105779afc3f0ac2326a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a490f3082591b1105779afc3f0ac2326a">&#9670;&#160;</a></span>MESHX_PACKED</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a490f3082591b1105779afc3f0ac2326a">&#9670;&#160;</a></span>MESHX_PACKED <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MESHX_PACKED</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a490f3082591b1105779afc3f0ac2326a" name="a490f3082591b1105779afc3f0ac2326a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a490f3082591b1105779afc3f0ac2326a">&#9670;&#160;</a></span>MESHX_PACKED <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -237,27 +249,27 @@ Enumerations</h2></td></tr>
 <tr><td class="fieldname"><a id="a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86" name="a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86"></a>MESHX_CTRL_EVT_SET_CONSOLE_ROUTING&#160;</td><td class="fieldinit">0x08&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524" name="a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524"></a>MESHX_CTRL_EVT_GET_ELEMENT_STATE&#160;</td><td class="fieldinit">0x09&#160;</td><td class="fielddoc"></td></tr>
 </table>
-<div class="fragment"><div class="line"><span class="lineno">   32</span>             {</div>
-<div class="line"><span class="lineno">   33</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075ab4deed6da5fbd20a70ea4d0da95d813a">MESHX_CTRL_EVT_NODE_RESET</a> = 0x01,   <span class="comment">/* Node Reset */</span></div>
-<div class="line"><span class="lineno">   34</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a8fe96bea183051ee59abf2bf063d62b8">MESHX_CTRL_EVT_PROV_COMP</a>,           <span class="comment">/* Provisioning Completed */</span></div>
-<div class="line"><span class="lineno">   35</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075ae79875ccd1b71ea91e9eafee47f1d271">MESHX_CTRL_EVT_PROV_FAILED</a>,         <span class="comment">/* Provisioning Failed */</span></div>
-<div class="line"><span class="lineno">   36</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a80baae9caf1824adc93815b3a36f403d">MESHX_CTRL_EVT_PROV_START</a>,          <span class="comment">/* Provisioning Started */</span></div>
-<div class="line"><span class="lineno">   37</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075af7691663e3818f99c52d15617830f698">MESHX_CTRL_EVT_IDENTIFY_START</a>,      <span class="comment">/* Identification Started */</span></div>
-<div class="line"><span class="lineno">   38</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075ae107619c25d49866cc0e7136c764091a">MESHX_CTRL_EVT_IDENTIFY_STOP</a>,       <span class="comment">/* Identification Stopped */</span></div>
-<div class="line"><span class="lineno">   39</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075afa97318ce6ca17bdf956c4f9c6bde988">MESHX_CTRL_EVT_GET_COMPOSITION</a> = 0x07, <span class="comment">/* Get dynamic composition */</span></div>
-<div class="line"><span class="lineno">   40</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86">MESHX_CTRL_EVT_SET_CONSOLE_ROUTING</a> = 0x08, <span class="comment">/* Set serial multiplex console routing */</span></div>
-<div class="line"><span class="lineno">   41</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524">MESHX_CTRL_EVT_GET_ELEMENT_STATE</a> = 0x09, <span class="comment">/* Get current element states */</span></div>
-<div class="line"><span class="lineno">   42</span>} <a class="code hl_enumeration" href="#a34b0619e74381a0736f279483b1f7075">meshx_ctrl_evt_t</a>;</div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075">meshx_ctrl_evt_t</a></div><div class="ttdeci">meshx_ctrl_evt_t</div><div class="ttdoc">Enumeration for the BLE Mesh application control event.</div><div class="ttdef"><b>Definition</b> meshx_common.h:32</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524">MESHX_CTRL_EVT_GET_ELEMENT_STATE</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_GET_ELEMENT_STATE</div><div class="ttdef"><b>Definition</b> meshx_common.h:41</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a80baae9caf1824adc93815b3a36f403d"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a80baae9caf1824adc93815b3a36f403d">MESHX_CTRL_EVT_PROV_START</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_PROV_START</div><div class="ttdef"><b>Definition</b> meshx_common.h:36</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86">MESHX_CTRL_EVT_SET_CONSOLE_ROUTING</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_SET_CONSOLE_ROUTING</div><div class="ttdef"><b>Definition</b> meshx_common.h:40</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a8fe96bea183051ee59abf2bf063d62b8"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a8fe96bea183051ee59abf2bf063d62b8">MESHX_CTRL_EVT_PROV_COMP</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_PROV_COMP</div><div class="ttdef"><b>Definition</b> meshx_common.h:34</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075ab4deed6da5fbd20a70ea4d0da95d813a"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075ab4deed6da5fbd20a70ea4d0da95d813a">MESHX_CTRL_EVT_NODE_RESET</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_NODE_RESET</div><div class="ttdef"><b>Definition</b> meshx_common.h:33</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075ae107619c25d49866cc0e7136c764091a"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075ae107619c25d49866cc0e7136c764091a">MESHX_CTRL_EVT_IDENTIFY_STOP</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_IDENTIFY_STOP</div><div class="ttdef"><b>Definition</b> meshx_common.h:38</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075ae79875ccd1b71ea91e9eafee47f1d271"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075ae79875ccd1b71ea91e9eafee47f1d271">MESHX_CTRL_EVT_PROV_FAILED</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_PROV_FAILED</div><div class="ttdef"><b>Definition</b> meshx_common.h:35</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075af7691663e3818f99c52d15617830f698"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075af7691663e3818f99c52d15617830f698">MESHX_CTRL_EVT_IDENTIFY_START</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_IDENTIFY_START</div><div class="ttdef"><b>Definition</b> meshx_common.h:37</div></div>
-<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075afa97318ce6ca17bdf956c4f9c6bde988"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075afa97318ce6ca17bdf956c4f9c6bde988">MESHX_CTRL_EVT_GET_COMPOSITION</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_GET_COMPOSITION</div><div class="ttdef"><b>Definition</b> meshx_common.h:39</div></div>
+<div class="fragment"><div class="line"><span class="lineno">   41</span>             {</div>
+<div class="line"><span class="lineno">   42</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075ab4deed6da5fbd20a70ea4d0da95d813a">MESHX_CTRL_EVT_NODE_RESET</a> = 0x01,   <span class="comment">/* Node Reset */</span></div>
+<div class="line"><span class="lineno">   43</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a8fe96bea183051ee59abf2bf063d62b8">MESHX_CTRL_EVT_PROV_COMP</a>,           <span class="comment">/* Provisioning Completed */</span></div>
+<div class="line"><span class="lineno">   44</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075ae79875ccd1b71ea91e9eafee47f1d271">MESHX_CTRL_EVT_PROV_FAILED</a>,         <span class="comment">/* Provisioning Failed */</span></div>
+<div class="line"><span class="lineno">   45</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a80baae9caf1824adc93815b3a36f403d">MESHX_CTRL_EVT_PROV_START</a>,          <span class="comment">/* Provisioning Started */</span></div>
+<div class="line"><span class="lineno">   46</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075af7691663e3818f99c52d15617830f698">MESHX_CTRL_EVT_IDENTIFY_START</a>,      <span class="comment">/* Identification Started */</span></div>
+<div class="line"><span class="lineno">   47</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075ae107619c25d49866cc0e7136c764091a">MESHX_CTRL_EVT_IDENTIFY_STOP</a>,       <span class="comment">/* Identification Stopped */</span></div>
+<div class="line"><span class="lineno">   48</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075afa97318ce6ca17bdf956c4f9c6bde988">MESHX_CTRL_EVT_GET_COMPOSITION</a> = 0x07, <span class="comment">/* Get dynamic composition */</span></div>
+<div class="line"><span class="lineno">   49</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86">MESHX_CTRL_EVT_SET_CONSOLE_ROUTING</a> = 0x08, <span class="comment">/* Set serial multiplex console routing */</span></div>
+<div class="line"><span class="lineno">   50</span>    <a class="code hl_enumvalue" href="#a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524">MESHX_CTRL_EVT_GET_ELEMENT_STATE</a> = 0x09, <span class="comment">/* Get current element states */</span></div>
+<div class="line"><span class="lineno">   51</span>} <a class="code hl_enumeration" href="#a34b0619e74381a0736f279483b1f7075">meshx_ctrl_evt_t</a>;</div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075">meshx_ctrl_evt_t</a></div><div class="ttdeci">meshx_ctrl_evt_t</div><div class="ttdoc">Enumeration for the BLE Mesh application control event.</div><div class="ttdef"><b>Definition</b> meshx_common.h:41</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a4613fec471e7cc3046d3a41f05dd4524">MESHX_CTRL_EVT_GET_ELEMENT_STATE</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_GET_ELEMENT_STATE</div><div class="ttdef"><b>Definition</b> meshx_common.h:50</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a80baae9caf1824adc93815b3a36f403d"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a80baae9caf1824adc93815b3a36f403d">MESHX_CTRL_EVT_PROV_START</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_PROV_START</div><div class="ttdef"><b>Definition</b> meshx_common.h:45</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a820b7fd6654a10445611aa2aea27ed86">MESHX_CTRL_EVT_SET_CONSOLE_ROUTING</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_SET_CONSOLE_ROUTING</div><div class="ttdef"><b>Definition</b> meshx_common.h:49</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075a8fe96bea183051ee59abf2bf063d62b8"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075a8fe96bea183051ee59abf2bf063d62b8">MESHX_CTRL_EVT_PROV_COMP</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_PROV_COMP</div><div class="ttdef"><b>Definition</b> meshx_common.h:43</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075ab4deed6da5fbd20a70ea4d0da95d813a"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075ab4deed6da5fbd20a70ea4d0da95d813a">MESHX_CTRL_EVT_NODE_RESET</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_NODE_RESET</div><div class="ttdef"><b>Definition</b> meshx_common.h:42</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075ae107619c25d49866cc0e7136c764091a"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075ae107619c25d49866cc0e7136c764091a">MESHX_CTRL_EVT_IDENTIFY_STOP</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_IDENTIFY_STOP</div><div class="ttdef"><b>Definition</b> meshx_common.h:47</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075ae79875ccd1b71ea91e9eafee47f1d271"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075ae79875ccd1b71ea91e9eafee47f1d271">MESHX_CTRL_EVT_PROV_FAILED</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_PROV_FAILED</div><div class="ttdef"><b>Definition</b> meshx_common.h:44</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075af7691663e3818f99c52d15617830f698"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075af7691663e3818f99c52d15617830f698">MESHX_CTRL_EVT_IDENTIFY_START</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_IDENTIFY_START</div><div class="ttdef"><b>Definition</b> meshx_common.h:46</div></div>
+<div class="ttc" id="ameshx__common_8h_html_a34b0619e74381a0736f279483b1f7075afa97318ce6ca17bdf956c4f9c6bde988"><div class="ttname"><a href="#a34b0619e74381a0736f279483b1f7075afa97318ce6ca17bdf956c4f9c6bde988">MESHX_CTRL_EVT_GET_COMPOSITION</a></div><div class="ttdeci">@ MESHX_CTRL_EVT_GET_COMPOSITION</div><div class="ttdef"><b>Definition</b> meshx_common.h:48</div></div>
 </div><!-- fragment -->
 </div>
 </div>

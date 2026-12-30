@@ -318,6 +318,18 @@ Functions</h2></td></tr>
 <tr class="memdesc:abae1983bb7292ae3f77ebeb5276c2344"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the provisioning parameters.  <br /></td></tr>
 <tr class="memitem:ae77f1feb37284dd51020763ed9096b0d" id="r_ae77f1feb37284dd51020763ed9096b0d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae77f1feb37284dd51020763ed9096b0d">meshx_prov_srv_is_provisioned</a> (void)</td></tr>
 <tr class="memdesc:ae77f1feb37284dd51020763ed9096b0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if the device is provisioned.  <br /></td></tr>
+<tr class="memitem:a285be5f8bcbf49095c5f2cd7b29a265a" id="r_a285be5f8bcbf49095c5f2cd7b29a265a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a285be5f8bcbf49095c5f2cd7b29a265a">meshx_plat_prov_enable</a> (<a class="el" href="#a911b36470cb58dcacbc3f9a73a646df7">meshx_prov_bearer_t</a> bearers)</td></tr>
+<tr class="memdesc:a285be5f8bcbf49095c5f2cd7b29a265a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable provisioning bearers on the platform.  <br /></td></tr>
+<tr class="memitem:a1410e2be99b9d43889bba42f403cc229" id="r_a1410e2be99b9d43889bba42f403cc229"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1410e2be99b9d43889bba42f403cc229">meshx_plat_prov_disable</a> (<a class="el" href="#a911b36470cb58dcacbc3f9a73a646df7">meshx_prov_bearer_t</a> bearers)</td></tr>
+<tr class="memdesc:a1410e2be99b9d43889bba42f403cc229"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disable provisioning bearers on the platform.  <br /></td></tr>
+<tr class="memitem:a300bb04266ba82a151ec948d5379108f" id="r_a300bb04266ba82a151ec948d5379108f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a300bb04266ba82a151ec948d5379108f">meshx_prov_disarm_oob_watchdog</a> (void)</td></tr>
+<tr class="memdesc:a300bb04266ba82a151ec948d5379108f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disarm the 30-second OOB authentication watchdog.  <br /></td></tr>
+<tr class="memitem:af97cd0d70e2b660150247286fb835a4c" id="r_af97cd0d70e2b660150247286fb835a4c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af97cd0d70e2b660150247286fb835a4c">meshx_plat_prov_set_device_name</a> (const char *name)</td></tr>
+<tr class="memdesc:af97cd0d70e2b660150247286fb835a4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the unprovisioned device name on the platform.  <br /></td></tr>
+<tr class="memitem:a8d0d4a98d84f775d74993d86ea81e4be" id="r_a8d0d4a98d84f775d74993d86ea81e4be"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d0d4a98d84f775d74993d86ea81e4be">meshx_plat_prov_input_number</a> (uint32_t val)</td></tr>
+<tr class="memdesc:a8d0d4a98d84f775d74993d86ea81e4be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provide numeric authentication input to the provisioning stack.  <br /></td></tr>
+<tr class="memitem:a2c3ed26b42c19bd5ce45610102fd9e21" id="r_a2c3ed26b42c19bd5ce45610102fd9e21"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c3ed26b42c19bd5ce45610102fd9e21">meshx_plat_prov_input_string</a> (const char *str)</td></tr>
+<tr class="memdesc:a2c3ed26b42c19bd5ce45610102fd9e21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provide alphanumeric string authentication input to the provisioning stack.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This header file defines the provisioning server interface for the MeshX BLE Mesh stack. It includes data structures, enumerations, and function declarations for managing BLE Mesh provisioning operations, including node and provisioner functionalities. </p>
@@ -385,13 +397,13 @@ Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="a911b36470cb58dcacbc3f9a73a646df7a8546a3449f6339374ab43719ac3b43f5" name="a911b36470cb58dcacbc3f9a73a646df7a8546a3449f6339374ab43719ac3b43f5"></a>MESHX_PROV_GATT&#160;</td><td class="fieldinit">(1UL &lt;&lt; (1))&#160;</td><td class="fielddoc"></td></tr>
 </table>
 <div class="fragment"><div class="line"><span class="lineno">   32</span>{</div>
-<div class="line"><span class="lineno">   33</span>    <a class="code hl_enumvalue" href="#a911b36470cb58dcacbc3f9a73a646df7a433349275f173912bb57cccf0e20be17">MESHX_PROV_ADV</a>  = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(0),</div>
-<div class="line"><span class="lineno">   34</span>    <a class="code hl_enumvalue" href="#a911b36470cb58dcacbc3f9a73a646df7a8546a3449f6339374ab43719ac3b43f5">MESHX_PROV_GATT</a> = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(1),</div>
+<div class="line"><span class="lineno">   33</span>    <a class="code hl_enumvalue" href="#a911b36470cb58dcacbc3f9a73a646df7a433349275f173912bb57cccf0e20be17">MESHX_PROV_ADV</a>  = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(0),</div>
+<div class="line"><span class="lineno">   34</span>    <a class="code hl_enumvalue" href="#a911b36470cb58dcacbc3f9a73a646df7a8546a3449f6339374ab43719ac3b43f5">MESHX_PROV_GATT</a> = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(1),</div>
 <div class="line"><span class="lineno">   35</span>} <a class="code hl_enumeration" href="#a911b36470cb58dcacbc3f9a73a646df7">meshx_prov_bearer_t</a>;</div>
+<div class="ttc" id="ameshx__ble__mesh__cmn__def_8h_html_ac00b476545126525b52ad6cd786a3997"><div class="ttname"><a href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a></div><div class="ttdeci">#define MESHX_BIT(nr)</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_cmn_def.h:24</div></div>
 <div class="ttc" id="ameshx__ble__mesh__prov__srv_8h_html_a911b36470cb58dcacbc3f9a73a646df7"><div class="ttname"><a href="#a911b36470cb58dcacbc3f9a73a646df7">meshx_prov_bearer_t</a></div><div class="ttdeci">meshx_prov_bearer_t</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_prov_srv.h:32</div></div>
 <div class="ttc" id="ameshx__ble__mesh__prov__srv_8h_html_a911b36470cb58dcacbc3f9a73a646df7a433349275f173912bb57cccf0e20be17"><div class="ttname"><a href="#a911b36470cb58dcacbc3f9a73a646df7a433349275f173912bb57cccf0e20be17">MESHX_PROV_ADV</a></div><div class="ttdeci">@ MESHX_PROV_ADV</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_prov_srv.h:33</div></div>
 <div class="ttc" id="ameshx__ble__mesh__prov__srv_8h_html_a911b36470cb58dcacbc3f9a73a646df7a8546a3449f6339374ab43719ac3b43f5"><div class="ttname"><a href="#a911b36470cb58dcacbc3f9a73a646df7a8546a3449f6339374ab43719ac3b43f5">MESHX_PROV_GATT</a></div><div class="ttdeci">@ MESHX_PROV_GATT</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_prov_srv.h:34</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_ac00b476545126525b52ad6cd786a3997"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a></div><div class="ttdeci">#define MESHX_BIT(nr)</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -423,21 +435,21 @@ Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="ae3fb0a8e5915a3d7c262eda3fd734b35a79a58e8045a3cd4ef1eb6b95e46c275e" name="ae3fb0a8e5915a3d7c262eda3fd734b35a79a58e8045a3cd4ef1eb6b95e46c275e"></a>MESHX_PROV_OOB_ON_DEV&#160;</td><td class="fieldinit">(1UL &lt;&lt; (15))&#160;</td><td class="fielddoc"></td></tr>
 </table>
 <div class="fragment"><div class="line"><span class="lineno">   39</span>{</div>
-<div class="line"><span class="lineno">   40</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a1e680b8ca7a98b2911b6dccf86502422">MESHX_PROV_OOB_OTHER</a>        = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(0),</div>
-<div class="line"><span class="lineno">   41</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35af4ee5a4f4d179582a938e0fa3d76eb21">MESHX_PROV_OOB_URI</a>          = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(1),</div>
-<div class="line"><span class="lineno">   42</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a22dc4972b50000bbac9a8b24babcbb70">MESHX_PROV_OOB_2D_CODE</a>      = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(2),</div>
-<div class="line"><span class="lineno">   43</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35ac625c234bc4ab3c7debc4c15d3b7ef8c">MESHX_PROV_OOB_BAR_CODE</a>     = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(3),</div>
-<div class="line"><span class="lineno">   44</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a95d802b42c3c9e71b5441507aa896375">MESHX_PROV_OOB_NFC</a>          = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(4),</div>
-<div class="line"><span class="lineno">   45</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a7ba5ebc20dd8eae3178cf47a416ea4c5">MESHX_PROV_OOB_NUMBER</a>       = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(5),</div>
-<div class="line"><span class="lineno">   46</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35abd8991ed81e401d8d71c91804c1d3ea9">MESHX_PROV_OOB_STRING</a>       = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(6),</div>
-<div class="line"><span class="lineno">   47</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a01051f06f7afe37e3d7b2bca6c41b947">MESHX_PROV_CERT_BASED</a>       = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(7),</div>
-<div class="line"><span class="lineno">   48</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a510479dc1bdef0275e20ecbf15fe6139">MESHX_PROV_RECORDS</a>          = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(8),</div>
+<div class="line"><span class="lineno">   40</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a1e680b8ca7a98b2911b6dccf86502422">MESHX_PROV_OOB_OTHER</a>        = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(0),</div>
+<div class="line"><span class="lineno">   41</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35af4ee5a4f4d179582a938e0fa3d76eb21">MESHX_PROV_OOB_URI</a>          = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(1),</div>
+<div class="line"><span class="lineno">   42</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a22dc4972b50000bbac9a8b24babcbb70">MESHX_PROV_OOB_2D_CODE</a>      = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(2),</div>
+<div class="line"><span class="lineno">   43</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35ac625c234bc4ab3c7debc4c15d3b7ef8c">MESHX_PROV_OOB_BAR_CODE</a>     = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(3),</div>
+<div class="line"><span class="lineno">   44</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a95d802b42c3c9e71b5441507aa896375">MESHX_PROV_OOB_NFC</a>          = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(4),</div>
+<div class="line"><span class="lineno">   45</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a7ba5ebc20dd8eae3178cf47a416ea4c5">MESHX_PROV_OOB_NUMBER</a>       = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(5),</div>
+<div class="line"><span class="lineno">   46</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35abd8991ed81e401d8d71c91804c1d3ea9">MESHX_PROV_OOB_STRING</a>       = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(6),</div>
+<div class="line"><span class="lineno">   47</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a01051f06f7afe37e3d7b2bca6c41b947">MESHX_PROV_CERT_BASED</a>       = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(7),</div>
+<div class="line"><span class="lineno">   48</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a510479dc1bdef0275e20ecbf15fe6139">MESHX_PROV_RECORDS</a>          = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(8),</div>
 <div class="line"><span class="lineno">   49</span>    <span class="comment">/* 9 - 10 are reserved */</span></div>
-<div class="line"><span class="lineno">   50</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a6bf41bd18d7dec861cd1d748a87850c5">MESHX_PROV_OOB_ON_BOX</a>       = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(11),</div>
-<div class="line"><span class="lineno">   51</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a72dafbc23e8ee9b44cf6d382ac2915bb">MESHX_PROV_OOB_IN_BOX</a>       = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(12),</div>
-<div class="line"><span class="lineno">   52</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35af6da951f6361aef2da29c0d3f37b3391">MESHX_PROV_OOB_ON_PAPER</a>     = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(13),</div>
-<div class="line"><span class="lineno">   53</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35aeadb8587eac16f5b951587a9be7e90e7">MESHX_PROV_OOB_IN_MANUAL</a>    = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(14),</div>
-<div class="line"><span class="lineno">   54</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a79a58e8045a3cd4ef1eb6b95e46c275e">MESHX_PROV_OOB_ON_DEV</a>       = <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(15),</div>
+<div class="line"><span class="lineno">   50</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a6bf41bd18d7dec861cd1d748a87850c5">MESHX_PROV_OOB_ON_BOX</a>       = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(11),</div>
+<div class="line"><span class="lineno">   51</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a72dafbc23e8ee9b44cf6d382ac2915bb">MESHX_PROV_OOB_IN_BOX</a>       = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(12),</div>
+<div class="line"><span class="lineno">   52</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35af6da951f6361aef2da29c0d3f37b3391">MESHX_PROV_OOB_ON_PAPER</a>     = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(13),</div>
+<div class="line"><span class="lineno">   53</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35aeadb8587eac16f5b951587a9be7e90e7">MESHX_PROV_OOB_IN_MANUAL</a>    = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(14),</div>
+<div class="line"><span class="lineno">   54</span>    <a class="code hl_enumvalue" href="#ae3fb0a8e5915a3d7c262eda3fd734b35a79a58e8045a3cd4ef1eb6b95e46c275e">MESHX_PROV_OOB_ON_DEV</a>       = <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#ac00b476545126525b52ad6cd786a3997">MESHX_BIT</a>(15),</div>
 <div class="line"><span class="lineno">   55</span>} <a class="code hl_enumeration" href="#ae3fb0a8e5915a3d7c262eda3fd734b35">meshx_prov_oob_info_t</a>;</div>
 <div class="ttc" id="ameshx__ble__mesh__prov__srv_8h_html_ae3fb0a8e5915a3d7c262eda3fd734b35"><div class="ttname"><a href="#ae3fb0a8e5915a3d7c262eda3fd734b35">meshx_prov_oob_info_t</a></div><div class="ttdeci">meshx_prov_oob_info_t</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_prov_srv.h:39</div></div>
 <div class="ttc" id="ameshx__ble__mesh__prov__srv_8h_html_ae3fb0a8e5915a3d7c262eda3fd734b35a01051f06f7afe37e3d7b2bca6c41b947"><div class="ttname"><a href="#ae3fb0a8e5915a3d7c262eda3fd734b35a01051f06f7afe37e3d7b2bca6c41b947">MESHX_PROV_CERT_BASED</a></div><div class="ttdeci">@ MESHX_PROV_CERT_BASED</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_prov_srv.h:47</div></div>
@@ -510,6 +522,199 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a1410e2be99b9d43889bba42f403cc229" name="a1410e2be99b9d43889bba42f403cc229"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1410e2be99b9d43889bba42f403cc229">&#9670;&#160;</a></span>meshx_plat_prov_disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> meshx_plat_prov_disable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a911b36470cb58dcacbc3f9a73a646df7">meshx_prov_bearer_t</a></td>          <td class="paramname"><span class="paramname"><em>bearers</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Disable provisioning bearers on the platform. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">bearers</td><td>Bitmask of bearers (MESHX_PROV_ADV, MESHX_PROV_GATT).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><ul>
+<li>MESHX_SUCCESS: Provisioning bearers disabled successfully</li>
+<li>MESHX_FAIL: Failed to disable provisioning bearers </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="a285be5f8bcbf49095c5f2cd7b29a265a" name="a285be5f8bcbf49095c5f2cd7b29a265a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a285be5f8bcbf49095c5f2cd7b29a265a">&#9670;&#160;</a></span>meshx_plat_prov_enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> meshx_plat_prov_enable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a911b36470cb58dcacbc3f9a73a646df7">meshx_prov_bearer_t</a></td>          <td class="paramname"><span class="paramname"><em>bearers</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enable provisioning bearers on the platform. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">bearers</td><td>Bitmask of bearers (MESHX_PROV_ADV, MESHX_PROV_GATT).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><ul>
+<li>MESHX_SUCCESS: Provisioning bearers enabled successfully</li>
+<li>MESHX_FAIL: Failed to enable provisioning bearers </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="a8d0d4a98d84f775d74993d86ea81e4be" name="a8d0d4a98d84f775d74993d86ea81e4be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d0d4a98d84f775d74993d86ea81e4be">&#9670;&#160;</a></span>meshx_plat_prov_input_number()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> meshx_plat_prov_input_number </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>val</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Provide numeric authentication input to the provisioning stack. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">val</td><td>Numeric authentication value.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><ul>
+<li>MESHX_SUCCESS: Input submitted successfully</li>
+<li>MESHX_FAIL: Failed to submit input </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="a2c3ed26b42c19bd5ce45610102fd9e21" name="a2c3ed26b42c19bd5ce45610102fd9e21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c3ed26b42c19bd5ce45610102fd9e21">&#9670;&#160;</a></span>meshx_plat_prov_input_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> meshx_plat_prov_input_string </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Provide alphanumeric string authentication input to the provisioning stack. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">str</td><td>Null-terminated alphanumeric string.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><ul>
+<li>MESHX_SUCCESS: Input submitted successfully</li>
+<li>MESHX_INVALID_ARG: String pointer is NULL</li>
+<li>MESHX_FAIL: Failed to submit input </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="af97cd0d70e2b660150247286fb835a4c" name="af97cd0d70e2b660150247286fb835a4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af97cd0d70e2b660150247286fb835a4c">&#9670;&#160;</a></span>meshx_plat_prov_set_device_name()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> meshx_plat_prov_set_device_name </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the unprovisioned device name on the platform. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">name</td><td>Null-terminated device name string.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><ul>
+<li>MESHX_SUCCESS: Device name set successfully</li>
+<li>MESHX_INVALID_ARG: Name pointer is NULL</li>
+<li>MESHX_FAIL: Failed to set device name </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="a300bb04266ba82a151ec948d5379108f" name="a300bb04266ba82a151ec948d5379108f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a300bb04266ba82a151ec948d5379108f">&#9670;&#160;</a></span>meshx_prov_disarm_oob_watchdog()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> meshx_prov_disarm_oob_watchdog </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Disarm the 30-second OOB authentication watchdog. </p>
+<p>Called by ZGB absorb so the watchdog armed on Link Open does not abort the PB-ADV provisioning exchange while waiting for OOB input that will never arrive.</p>
+<dl class="section return"><dt>Returns</dt><dd>MESHX_SUCCESS on success.</dd></dl>
+<p>ZGB absorb uses PB-ADV, not OOB input. When an external provisioner arrives via Link Open, the provisioning server arms a 30s OOB watchdog that aborts provisioning if no OOB input arrives. Since ZGB absorb does not use OOB, this watchdog must be disarmed to prevent it from killing the absorb exchange mid-sequence.</p>
+<dl class="section return"><dt>Returns</dt><dd>MESHX_SUCCESS on success, MESHX_ERR_NOT_INIT if watchdog was never armed, or the error from <a class="el" href="../../d8/d03/meshx__os__timer_8h.html#a7b6e99135692a24ef5d2303247d2fc20" title="Stop a timer.">meshx_os_timer_stop()</a>. </dd></dl>
+<div class="fragment"><div class="line"><span class="lineno">  143</span>{</div>
+<div class="line"><span class="lineno">  144</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="../../dc/dd3/meshx__prov__srv_8cpp.html#afbad1e1d4854dbcb8a7e12f6339bdd62">g_oob_watchdog_timer</a> == NULL) {</div>
+<div class="line"><span class="lineno">  145</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6aaac72288558edf2d090089035596f0c5">MESHX_ERR_NOT_INIT</a>;  <span class="comment">/* watchdog never armed */</span></div>
+<div class="line"><span class="lineno">  146</span>    }</div>
+<div class="line"><span class="lineno">  147</span>    <a class="code hl_enumeration" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> err = <a class="code hl_function" href="../../d8/d03/meshx__os__timer_8h.html#a7b6e99135692a24ef5d2303247d2fc20">meshx_os_timer_stop</a>(<a class="code hl_variable" href="../../dc/dd3/meshx__prov__srv_8cpp.html#afbad1e1d4854dbcb8a7e12f6339bdd62">g_oob_watchdog_timer</a>);</div>
+<div class="line"><span class="lineno">  148</span>    <span class="keywordflow">if</span> (err != <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>) {</div>
+<div class="line"><span class="lineno">  149</span>        <a class="code hl_define" href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a>(<a class="code hl_enumvalue" href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca294f5c4e583ed87401713ad84945e322">MODULE_ID_COMMON</a>, <span class="stringliteral">&quot;OOB watchdog disarm failed: %d&quot;</span>, err);</div>
+<div class="line"><span class="lineno">  150</span>        <span class="keywordflow">return</span> err;</div>
+<div class="line"><span class="lineno">  151</span>    }</div>
+<div class="line"><span class="lineno">  152</span>    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a>;</div>
+<div class="line"><span class="lineno">  153</span>}</div>
+<div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a></div><div class="ttdeci">meshx_err_t</div><div class="ttdoc">MeshX Error Codes.</div><div class="ttdef"><b>Definition</b> meshx_err.h:31</div></div>
+<div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a></div><div class="ttdeci">@ MESHX_SUCCESS</div><div class="ttdef"><b>Definition</b> meshx_err.h:32</div></div>
+<div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6aaac72288558edf2d090089035596f0c5"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6aaac72288558edf2d090089035596f0c5">MESHX_ERR_NOT_INIT</a></div><div class="ttdeci">@ MESHX_ERR_NOT_INIT</div><div class="ttdef"><b>Definition</b> meshx_err.h:41</div></div>
+<div class="ttc" id="ameshx__log_8h_html_a56673888067cbe14c7a33b0856f46eb8"><div class="ttname"><a href="../../d7/dcb/meshx__log_8h.html#a56673888067cbe14c7a33b0856f46eb8">MESHX_LOGE</a></div><div class="ttdeci">#define MESHX_LOGE(module_id, format,...)</div><div class="ttdef"><b>Definition</b> meshx_log.h:115</div></div>
+<div class="ttc" id="ameshx__os__timer_8h_html_a7b6e99135692a24ef5d2303247d2fc20"><div class="ttname"><a href="../../d8/d03/meshx__os__timer_8h.html#a7b6e99135692a24ef5d2303247d2fc20">meshx_os_timer_stop</a></div><div class="ttdeci">meshx_err_t meshx_os_timer_stop(const meshx_os_timer_t *timer_handle)</div><div class="ttdoc">Stop a timer.</div><div class="ttdef"><b>Definition</b> meshx_os_timer.c:396</div></div>
+<div class="ttc" id="ameshx__prov__srv_8cpp_html_afbad1e1d4854dbcb8a7e12f6339bdd62"><div class="ttname"><a href="../../dc/dd3/meshx__prov__srv_8cpp.html#afbad1e1d4854dbcb8a7e12f6339bdd62">g_oob_watchdog_timer</a></div><div class="ttdeci">static meshx_os_timer_t * g_oob_watchdog_timer</div><div class="ttdef"><b>Definition</b> meshx_prov_srv.cpp:94</div></div>
+<div class="ttc" id="amodule__id_8h_html_ac6141ce7b2d1d07b28553017c6a3aedca294f5c4e583ed87401713ad84945e322"><div class="ttname"><a href="../../d3/da1/module__id_8h.html#ac6141ce7b2d1d07b28553017c6a3aedca294f5c4e583ed87401713ad84945e322">MODULE_ID_COMMON</a></div><div class="ttdeci">@ MODULE_ID_COMMON</div><div class="ttdef"><b>Definition</b> module_id.h:36</div></div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="ae77f1feb37284dd51020763ed9096b0d" name="ae77f1feb37284dd51020763ed9096b0d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae77f1feb37284dd51020763ed9096b0d">&#9670;&#160;</a></span>meshx_prov_srv_is_provisioned()</h2>
 
@@ -528,17 +733,23 @@ Functions</h2></td></tr>
 <p>Checks if the device is provisioned. </p>
 <p>This function returns whether the device has been provisioned.</p>
 <dl class="section return"><dt>Returns</dt><dd>bool true if provisioned, false otherwise. </dd></dl>
-<div class="fragment"><div class="line"><span class="lineno">  415</span>{</div>
-<div class="line"><span class="lineno">  416</span>    uint16_t primary_addr = 0;</div>
-<div class="line"><span class="lineno">  417</span>    <span class="keywordflow">if</span> (<a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a> == <a class="code hl_function" href="../../d6/d1d/meshx__ble__mesh__cmn_8h.html#aed72eaf1b8f7fd7bf64c962bb028a31e">meshx_get_base_element_id</a>(&amp;primary_addr))</div>
-<div class="line"><span class="lineno">  418</span>    {</div>
-<div class="line"><span class="lineno">  419</span>        <span class="keywordflow">return</span> (primary_addr != <a class="code hl_define" href="../../dd/d4b/meshx__uvp__model_8hpp.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a>);</div>
-<div class="line"><span class="lineno">  420</span>    }</div>
-<div class="line"><span class="lineno">  421</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  422</span>}</div>
+<div class="fragment"><div class="line"><span class="lineno">  646</span>{</div>
+<div class="line"><span class="lineno">  647</span>    uint16_t primary_addr = 0;</div>
+<div class="line"><span class="lineno">  648</span>    <span class="comment">/* Fast-path: check persisted/restored node address from NVS store */</span></div>
+<div class="line"><span class="lineno">  649</span>    uint16_t node_addr = <a class="code hl_function" href="../../db/d2f/meshx__api_8h.html#a4f26cd64e921eea152b3a08cdb512591">meshx_get_node_addr</a>();</div>
+<div class="line"><span class="lineno">  650</span>    <span class="keywordflow">if</span> (node_addr != <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a>)</div>
+<div class="line"><span class="lineno">  651</span>    {</div>
+<div class="line"><span class="lineno">  652</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  653</span>    }</div>
+<div class="line"><span class="lineno">  654</span>    <span class="keywordflow">if</span> (<a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a> == <a class="code hl_function" href="../../d6/d1d/meshx__ble__mesh__cmn_8h.html#aed72eaf1b8f7fd7bf64c962bb028a31e">meshx_get_base_element_id</a>(&amp;primary_addr))</div>
+<div class="line"><span class="lineno">  655</span>    {</div>
+<div class="line"><span class="lineno">  656</span>        <span class="keywordflow">return</span> (primary_addr != <a class="code hl_define" href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a>);</div>
+<div class="line"><span class="lineno">  657</span>    }</div>
+<div class="line"><span class="lineno">  658</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  659</span>}</div>
+<div class="ttc" id="ameshx__api_8h_html_a4f26cd64e921eea152b3a08cdb512591"><div class="ttname"><a href="../../db/d2f/meshx__api_8h.html#a4f26cd64e921eea152b3a08cdb512591">meshx_get_node_addr</a></div><div class="ttdeci">uint16_t meshx_get_node_addr(void)</div><div class="ttdoc">Get the node&#39;s primary unicast address.</div><div class="ttdef"><b>Definition</b> meshx.c:548</div></div>
 <div class="ttc" id="ameshx__ble__mesh__cmn_8h_html_aed72eaf1b8f7fd7bf64c962bb028a31e"><div class="ttname"><a href="../../d6/d1d/meshx__ble__mesh__cmn_8h.html#aed72eaf1b8f7fd7bf64c962bb028a31e">meshx_get_base_element_id</a></div><div class="ttdeci">meshx_err_t meshx_get_base_element_id(uint16_t *base_el_id)</div><div class="ttdoc">Retrieves the base element ID for the BLE Mesh platform.</div></div>
-<div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0bcfcbc6db2a31dd3b3c3a91d999841b">MESHX_SUCCESS</a></div><div class="ttdeci">@ MESHX_SUCCESS</div><div class="ttdef"><b>Definition</b> meshx_err.h:32</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_a912054a0d2e8d30b4677e08b29ba382a"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a></div><div class="ttdeci">#define MESHX_ADDR_UNASSIGNED</div></div>
+<div class="ttc" id="ameshx__ble__mesh__cmn__def_8h_html_a912054a0d2e8d30b4677e08b29ba382a"><div class="ttname"><a href="../../d4/de0/meshx__ble__mesh__cmn__def_8h.html#a912054a0d2e8d30b4677e08b29ba382a">MESHX_ADDR_UNASSIGNED</a></div><div class="ttdeci">#define MESHX_ADDR_UNASSIGNED</div><div class="ttdef"><b>Definition</b> meshx_ble_mesh_cmn_def.h:35</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -571,24 +782,24 @@ Functions</h2></td></tr>
 <li>MESHX_FAIL: Failed to notify model event </li>
 </ul>
 </dd></dl>
-<div class="fragment"><div class="line"><span class="lineno">  395</span>{</div>
-<div class="line"><span class="lineno">  396</span>    <span class="keywordflow">if</span> (!param)</div>
-<div class="line"><span class="lineno">  397</span>    {</div>
-<div class="line"><span class="lineno">  398</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
-<div class="line"><span class="lineno">  399</span>    }</div>
-<div class="line"><span class="lineno">  400</span> </div>
-<div class="line"><span class="lineno">  401</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="../../da/db3/meshx__control__task_8h.html#acc911e8c9467e5f4e224be56b1888e68">control_task_msg_publish</a>(</div>
-<div class="line"><span class="lineno">  402</span>        <a class="code hl_enumvalue" href="../../da/db3/meshx__control__task_8h.html#a6c7510c6dd8d40d223d385ec01eb631fa5303db11923de8fd37909a9a07069d95">CONTROL_TASK_MSG_CODE_PROV_PLAT</a>,</div>
-<div class="line"><span class="lineno">  403</span>        <a class="code hl_variable" href="../../dd/d4b/meshx__uvp__model_8hpp.html#ad5dcb04c048df3c94f73e74731e50281">CONTROL_TASK_MSG_EVT_PROVISION_ALL</a>,</div>
-<div class="line"><span class="lineno">  404</span>        param,</div>
-<div class="line"><span class="lineno">  405</span>        <span class="keyword">sizeof</span>(<a class="code hl_typedef" href="#a556498a6580db8dda064466f8aacb462">meshx_prov_srv_param_t</a>)</div>
-<div class="line"><span class="lineno">  406</span>    );</div>
-<div class="line"><span class="lineno">  407</span>}</div>
+<div class="fragment"><div class="line"><span class="lineno">  626</span>{</div>
+<div class="line"><span class="lineno">  627</span>    <span class="keywordflow">if</span> (!param)</div>
+<div class="line"><span class="lineno">  628</span>    {</div>
+<div class="line"><span class="lineno">  629</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a>;</div>
+<div class="line"><span class="lineno">  630</span>    }</div>
+<div class="line"><span class="lineno">  631</span> </div>
+<div class="line"><span class="lineno">  632</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="../../da/db3/meshx__control__task_8h.html#acc911e8c9467e5f4e224be56b1888e68">control_task_msg_publish</a>(</div>
+<div class="line"><span class="lineno">  633</span>        <a class="code hl_enumvalue" href="../../da/db3/meshx__control__task_8h.html#a6c7510c6dd8d40d223d385ec01eb631fa5303db11923de8fd37909a9a07069d95">CONTROL_TASK_MSG_CODE_PROV_PLAT</a>,</div>
+<div class="line"><span class="lineno">  634</span>        <a class="code hl_variable" href="../../da/db3/meshx__control__task_8h.html#ad5dcb04c048df3c94f73e74731e50281">CONTROL_TASK_MSG_EVT_PROVISION_ALL</a>,</div>
+<div class="line"><span class="lineno">  635</span>        param,</div>
+<div class="line"><span class="lineno">  636</span>        <span class="keyword">sizeof</span>(<a class="code hl_typedef" href="#a556498a6580db8dda064466f8aacb462">meshx_prov_srv_param_t</a>)</div>
+<div class="line"><span class="lineno">  637</span>    );</div>
+<div class="line"><span class="lineno">  638</span>}</div>
 <div class="ttc" id="ameshx__ble__mesh__prov__srv_8h_html_a556498a6580db8dda064466f8aacb462"><div class="ttname"><a href="#a556498a6580db8dda064466f8aacb462">meshx_prov_srv_param_t</a></div><div class="ttdeci">struct meshx_ble_mesh_prov_srv_param meshx_prov_srv_param_t</div></div>
 <div class="ttc" id="ameshx__control__task_8h_html_a6c7510c6dd8d40d223d385ec01eb631fa5303db11923de8fd37909a9a07069d95"><div class="ttname"><a href="../../da/db3/meshx__control__task_8h.html#a6c7510c6dd8d40d223d385ec01eb631fa5303db11923de8fd37909a9a07069d95">CONTROL_TASK_MSG_CODE_PROV_PLAT</a></div><div class="ttdeci">@ CONTROL_TASK_MSG_CODE_PROV_PLAT</div><div class="ttdef"><b>Definition</b> meshx_control_task.h:72</div></div>
-<div class="ttc" id="ameshx__control__task_8h_html_acc911e8c9467e5f4e224be56b1888e68"><div class="ttname"><a href="../../da/db3/meshx__control__task_8h.html#acc911e8c9467e5f4e224be56b1888e68">control_task_msg_publish</a></div><div class="ttdeci">meshx_err_t control_task_msg_publish(control_task_msg_code_t msg_code, control_task_msg_evt_t msg_evt, const void *msg_evt_params, size_t sizeof_msg_evt_params)</div><div class="ttdoc">Publish a control task message.</div><div class="ttdef"><b>Definition</b> meshx_control_task.c:84</div></div>
+<div class="ttc" id="ameshx__control__task_8h_html_acc911e8c9467e5f4e224be56b1888e68"><div class="ttname"><a href="../../da/db3/meshx__control__task_8h.html#acc911e8c9467e5f4e224be56b1888e68">control_task_msg_publish</a></div><div class="ttdeci">meshx_err_t control_task_msg_publish(control_task_msg_code_t msg_code, control_task_msg_evt_t msg_evt, const void *msg_evt_params, size_t sizeof_msg_evt_params)</div><div class="ttdoc">Publish a control task message.</div><div class="ttdef"><b>Definition</b> meshx_control_task.c:83</div></div>
+<div class="ttc" id="ameshx__control__task_8h_html_ad5dcb04c048df3c94f73e74731e50281"><div class="ttname"><a href="../../da/db3/meshx__control__task_8h.html#ad5dcb04c048df3c94f73e74731e50281">CONTROL_TASK_MSG_EVT_PROVISION_ALL</a></div><div class="ttdeci">CONTROL_TASK_MSG_EVT_PROVISION_ALL</div><div class="ttdef"><b>Definition</b> meshx_control_task.h:171</div></div>
 <div class="ttc" id="ameshx__err_8h_html_a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e"><div class="ttname"><a href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6a0fbbd53c07d6e68fb5bca0ac8a532c7e">MESHX_INVALID_ARG</a></div><div class="ttdeci">@ MESHX_INVALID_ARG</div><div class="ttdef"><b>Definition</b> meshx_err.h:34</div></div>
-<div class="ttc" id="ameshx__uvp__model_8hpp_html_ad5dcb04c048df3c94f73e74731e50281"><div class="ttname"><a href="../../dd/d4b/meshx__uvp__model_8hpp.html#ad5dcb04c048df3c94f73e74731e50281">CONTROL_TASK_MSG_EVT_PROVISION_ALL</a></div><div class="ttdeci">CONTROL_TASK_MSG_EVT_PROVISION_ALL</div><div class="ttdef"><b>Definition</b> meshx_uvp_model.hpp:170</div></div>
 </div><!-- fragment -->
 </div>
 </div>

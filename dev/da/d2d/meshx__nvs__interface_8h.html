@@ -107,6 +107,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:ac4731c0a5821db05dfc78f395caf73dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a key-value pair from the non-volatile storage with a given key and namespace.  <br /></td></tr>
 <tr class="memitem:a5dd0ef1876320dd92b9c102574e08435" id="r_a5dd0ef1876320dd92b9c102574e08435"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dd0ef1876320dd92b9c102574e08435">meshx_nvs_plat_commit</a> (uintptr_t p_nvs_handle)</td></tr>
 <tr class="memdesc:a5dd0ef1876320dd92b9c102574e08435"><td class="mdescLeft">&#160;</td><td class="mdescRight">Commit changes to the non-volatile storage.  <br /></td></tr>
+<tr class="memitem:aeb03661273c4f7b0aa44f6d1d49aa1d2" id="r_aeb03661273c4f7b0aa44f6d1d49aa1d2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb03661273c4f7b0aa44f6d1d49aa1d2">meshx_nvs_plat_rollback</a> (uintptr_t p_nvs_handle)</td></tr>
+<tr class="memdesc:aeb03661273c4f7b0aa44f6d1d49aa1d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Roll back all uncommitted staged writes in platform storage.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation for Non-Volatile Storage (NVS) drivers Insterface APIs. </p>
@@ -314,6 +316,32 @@ Functions</h2></td></tr>
 <li>MESHX_ERR_PLAT for any platform error </li>
 </ul>
 </dd></dl>
+
+</div>
+</div>
+<a id="aeb03661273c4f7b0aa44f6d1d49aa1d2" name="aeb03661273c4f7b0aa44f6d1d49aa1d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb03661273c4f7b0aa44f6d1d49aa1d2">&#9670;&#160;</a></span>meshx_nvs_plat_rollback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="../../da/d68/meshx__err_8h.html#a6f984f69fa8d0240992b3a1e78bd42f6">meshx_err_t</a> meshx_nvs_plat_rollback </td>
+          <td>(</td>
+          <td class="paramtype">uintptr_t</td>          <td class="paramname"><span class="paramname"><em>p_nvs_handle</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Roll back all uncommitted staged writes in platform storage. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_nvs_handle</td><td>Pointer to the opened handle. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>MESHX_SUCCESS on success, or platform error. </dd></dl>
 
 </div>
 </div>

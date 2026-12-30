@@ -1,10 +1,20 @@
 var searchData=
 [
-  ['register_5felement_0',['register_element',['../db/d7b/classmeshXElementRegistry.html#a4da439733b4e787ad874ee8f5dc35545',1,'meshXElementRegistry']]],
-  ['register_5felement_5fctx_1',['register_element_ctx',['../de/dfb/classmeshXElement.html#a7d1154ecb99f69ba77c4b7061ccd6259',1,'meshXElement']]],
-  ['register_5fglobal_5fcallbacks_2',['register_global_callbacks',['../de/dfb/classmeshXElement.html#a5047d455195ae5876bd3feec7a7da017',1,'meshXElement']]],
-  ['register_5funit_5ftest_3',['register_unit_test',['../d8/d5d/unit__test_8h.html#a763886d5c865bfc15d5693604c5f5923',1,'register_unit_test(module_id_t module_id, module_callback_t callback):&#160;unit_test.c'],['../da/dd5/unit__test_8c.html#a763886d5c865bfc15d5693604c5f5923',1,'register_unit_test(module_id_t module_id, module_callback_t callback):&#160;unit_test.c']]],
-  ['register_5fut_5fcommand_4',['register_ut_command',['../d8/d5d/unit__test_8h.html#a0a94d2d1ac1c4f3f4744437b65cca426',1,'register_ut_command():&#160;unit_test.c'],['../da/dd5/unit__test_8c.html#a0a94d2d1ac1c4f3f4744437b65cca426',1,'register_ut_command():&#160;unit_test.c']]],
-  ['reset_5',['reset',['../d9/db0/classmeshXElementIF.html#a88322fc03cdce07803bdebd36f4bb41b',1,'meshXElementIF::reset()'],['../de/dfb/classmeshXElement.html#a6a1bff53d601553e6ffee0a09a589634',1,'meshXElement::reset()']]],
-  ['restore_5fnvs_5fcontext_6',['restore_nvs_context',['../d9/db0/classmeshXElementIF.html#a82fff43fce65109fee0bc5768a92e6c0',1,'meshXElementIF::restore_nvs_context()'],['../de/dfb/classmeshXElement.html#a02b6f8194c7502af9f1462331b95cee7',1,'meshXElement::restore_nvs_context()']]]
+  ['pb_5fadv_5ffcs_0',['pb_adv_fcs',['../d6/d12/meshx__zgb__pb__adv_8c.html#a180a6e5436f7892a3911e6c06a943dbd',1,'meshx_zgb_pb_adv.c']]],
+  ['pb_5fadv_5frx_5fcb_1',['pb_adv_rx_cb',['../d6/d12/meshx__zgb__pb__adv_8c.html#a0e4b5cc0eba9710ad881fd64faed5c23',1,'meshx_zgb_pb_adv.c']]],
+  ['pb_5fadv_5fsend_5fack_2',['pb_adv_send_ack',['../d6/d12/meshx__zgb__pb__adv_8c.html#a0c001fc4353d07f1de41019f946c7cb1',1,'meshx_zgb_pb_adv.c']]],
+  ['pb_5fadv_5fsend_5fpdu_3',['pb_adv_send_pdu',['../d6/d12/meshx__zgb__pb__adv_8c.html#af2e0f942730bcf9ef148c9d57ce96cf9',1,'meshx_zgb_pb_adv.c']]],
+  ['pb_5fadv_5fsend_5fraw_4',['pb_adv_send_raw',['../d6/d12/meshx__zgb__pb__adv_8c.html#ae14cb3ad7b5d592927d82f69892a55e3',1,'meshx_zgb_pb_adv.c']]],
+  ['pb_5fadv_5fwait_5fpdu_5',['pb_adv_wait_pdu',['../d6/d12/meshx__zgb__pb__adv_8c.html#ad1841cfb529e169e272cb7a73331d722',1,'meshx_zgb_pb_adv.c']]],
+  ['peer_5fwins_5farbitration_6',['peer_wins_arbitration',['../d9/d53/meshx__subnet__bridge_8c.html#a846c9bc27458cc3133b78175bf0dcefa',1,'meshx_subnet_bridge.c']]],
+  ['pending_5fpool_5facquire_7',['pending_pool_acquire',['../d7/d87/meshx__pair__orchestrator_8c.html#a46d51960cc8003b0df120315fe43fe57',1,'meshx_pair_orchestrator.c']]],
+  ['pending_5fpool_5ffind_8',['pending_pool_find',['../d7/d87/meshx__pair__orchestrator_8c.html#ab74c85e051b999a0976a2d2cbe4b1885',1,'meshx_pair_orchestrator.c']]],
+  ['pending_5fpool_5frelease_9',['pending_pool_release',['../d7/d87/meshx__pair__orchestrator_8c.html#a2bd85dcb71007789b295bce48f31983a',1,'meshx_pair_orchestrator.c']]],
+  ['pick_5ftier2_5fvirtual_5faddr_10',['pick_tier2_virtual_addr',['../d0/dc6/meshx__nat__mgr_8c.html#a9bc0ad0522df2a43a4eeb5cad92cb62a',1,'meshx_nat_mgr.c']]],
+  ['plat_5fmodel_5fcreate_11',['plat_model_create',['../da/d7d/classmeshXConfigModel.html#ad79b808c11640ed46fd6a06ece28c879',1,'meshXConfigModel::plat_model_create()'],['../d1/d52/classmeshXModelIF.html#a8af4e4379a7233c5cbcf5321cf0bab92',1,'meshXModelIF::plat_model_create()'],['../db/d08/group__meshx__model.html#ga48c6ab3f414977d58f48c6cd7b1200d9',1,'meshXClientModel::plat_model_create()'],['../d7/d7a/classmeshXUVPModel.html#ad85af9f253a5780e961e4aa76f6be43f',1,'meshXUVPModel::plat_model_create()']]],
+  ['plat_5fmodel_5fdelete_12',['plat_model_delete',['../da/d7d/classmeshXConfigModel.html#a5db59be784b1756ef4eda2f933afa87e',1,'meshXConfigModel::plat_model_delete()'],['../d1/d52/classmeshXModelIF.html#ad0aa271ded14454da20e2d92ada64ae5',1,'meshXModelIF::plat_model_delete()'],['../db/d08/group__meshx__model.html#ga605a2f8548b5177ff1a2b1108915a702',1,'meshXClientModel::plat_model_delete()'],['../d7/d7a/classmeshXUVPModel.html#ae2978a0e519d77c1e8fe6575cb222d3a',1,'meshXUVPModel::plat_model_delete()']]],
+  ['plat_5fmodel_5finit_13',['plat_model_init',['../de/dac/classmeshXBaseModel.html#ada2adc58a5692f320110c2fed4910fff',1,'meshXBaseModel::plat_model_init()'],['../dd/df7/classmeshXBaseConfigServerModel.html#af41a9f6aa24bc58ad8f943f8b8c6b741',1,'meshXBaseConfigServerModel::plat_model_init()']]],
+  ['plat_5fsend_5fmsg_14',['plat_send_msg',['../de/dac/classmeshXBaseModel.html#acd40b572136ed92c09c5f3af418710fb',1,'meshXBaseModel::plat_send_msg()'],['../dd/df7/classmeshXBaseConfigServerModel.html#aebbbdc46123b43850d04a2f793f53737',1,'meshXBaseConfigServerModel::plat_send_msg()']]],
+  ['prepare_5felement_5fmsg_15',['prepare_element_msg',['../da/d7d/classmeshXConfigModel.html#a8b8096900d69ceab123ddb582a35cbbd',1,'meshXConfigModel::prepare_element_msg()'],['../d1/d52/classmeshXModelIF.html#a5a8fc33b20068d67ae9896d8acb305c2',1,'meshXModelIF::prepare_element_msg()'],['../d7/d7a/classmeshXUVPModel.html#adb4d852d1f1521c0fcdbf904643e72f4',1,'meshXUVPModel::prepare_element_msg()']]],
+  ['prune_5fpoisoned_5froutes_16',['prune_poisoned_routes',['../d9/d53/meshx__subnet__bridge_8c.html#a1f7b394cbb55a7bf8939e6fdb1d8ac07',1,'meshx_subnet_bridge.c']]]
 ];

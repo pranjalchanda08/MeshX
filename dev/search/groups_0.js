@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['meshx_20model_0',['MeshX Model',['../db/d08/group__meshx__model.html',1,'']]],
-  ['model_1',['MeshX Model',['../db/d08/group__meshx__model.html',1,'']]]
+  ['coexistence_0',['Island Subnet Coexistence',['../d4/d23/group__island__subnet__coex.html',1,'']]]
 ];
