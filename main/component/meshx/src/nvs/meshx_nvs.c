@@ -767,7 +767,7 @@ uint32_t meshx_nvs_get_kr_epoch(void)
     return 0;
 }
 
-/**
+/*
  * @brief Commit the Key Rotation epoch counter to NVS.
  * @param[in]   epoch   Epoch no to be written
  *
@@ -786,8 +786,9 @@ meshx_err_t meshx_nvs_set_kr_epoch(uint32_t epoch)
  * @brief Format a DevKey NVS key from the first 4 bytes of a UUID.
  *        Key layout: "dk_" + 8 hex chars => "dk_XXXXXXXX" (11 chars total).
  *
- * @param[in]  uuid        16-byte Device UUID.
- * @param[out] key_out     Output buffer (must be >= MESHX_KEY_NAME_MAX_SIZE).
+ * @param[in]  uuid         16-byte Device UUID.
+ * @param[out] key_out      Output buffer (must be >= MESHX_KEY_NAME_MAX_SIZE).
+ * @param[in]  key_out_size Size of @p key_out in bytes.
  * @return MESHX_SUCCESS on success, or MESHX_INVALID_ARG.
  */
 static meshx_err_t meshx_nvs_devkey_format_key(const uint8_t *uuid, char *key_out, size_t key_out_size)

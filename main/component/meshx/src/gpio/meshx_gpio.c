@@ -1041,7 +1041,7 @@ static void button_hold_isr(void *arg)
     }
 }
 
-/**
+/*
  * @brief Initialize GPIO button hold detector for Zero-Gateway Bootstrapping.
  *
  * Configures button pin as active-low input with pull-up and any-edge interrupt.

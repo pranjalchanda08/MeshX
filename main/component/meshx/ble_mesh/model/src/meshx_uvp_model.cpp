@@ -101,7 +101,7 @@ meshx_err_t meshXUVPModel::send(uint16_t dst_addr, uint16_t type_id, const void 
     return meshx_uvp_send((void *)p_model, dst_addr, type_id, payload, payload_len, ack_req, app_idx);
 }
 
-/**
+/*
  * @brief Send a UVP message from this model.
  *
  * @param dst_addr      Destination address.
@@ -146,7 +146,7 @@ meshx_err_t meshXUVPModel::send_with_func_id(uint16_t dst_addr, uint16_t type_id
     return err;
 }
 
-/**
+/*
  * @brief Send a UVP message with func_id prefix over a specific subnet NetKey index.
  *
  * @param[in] net_idx     Target BLE Mesh NetKey index.
@@ -203,7 +203,7 @@ meshx_err_t meshXUVPModel::send_with_func_id_on_subnet(uint16_t net_idx, uint16_
     return err;
 }
 
-/**
+/*
  * @brief Create a platform-specific model instance.
  *
  * @param p_baked_model Pointer to the platform-specific model structure.
@@ -272,7 +272,7 @@ meshx_err_t meshXUVPModel::element_state_change_handle(void)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Prepare an element message.
  *
  * @param msg_ptr   Pointer to the message pointer.

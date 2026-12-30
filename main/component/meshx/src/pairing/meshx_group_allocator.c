@@ -26,7 +26,7 @@
 static meshx_err_t meshx_group_allocator_unit_test_cb_handler(int cmd_id, int argc, char **argv);
 #endif
 
-/**
+/*
  * @brief Calculate group address from anchor node's unicast address.
  *
  * @param[in] anchor_unicast Unicast address of anchor node.
@@ -143,7 +143,7 @@ uint16_t meshx_group_get_ref_count(uint16_t group_addr)
     return count;
 }
 
-/**
+/*
  * @brief Get the configured provisioner address pool range.
  *
  * @param[in]  role          Provisioner role (Master, Standby, or Standalone).
@@ -228,7 +228,7 @@ static inline uint16_t addr_to_slot_in_chunk(uint16_t addr)
     return (addr % MESHX_CHUNK_ADDR_COUNT);
 }
 
-/**
+/*
  * @brief Get the 2-bit state of a unicast address from the sparse bitmap allocator.
  *
  * @param[in] addr 16-bit mesh unicast address (0x0002..0x7FFF).
@@ -268,7 +268,7 @@ uint8_t meshx_sparse_addr_get_state(uint16_t addr)
     return (chunk->data[byte_idx] >> shift) & MESHX_STATE_BITMASK;
 }
 
-/**
+/*
  * @brief Set the 2-bit state of a unicast address in the sparse bitmap allocator.
  *
  * Dynamically allocates backing 32-byte chunks in RAM on-demand when first transitioning
@@ -331,7 +331,7 @@ meshx_err_t meshx_sparse_addr_set_state(uint16_t addr, uint8_t state)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Allocate a contiguous block of in-flight addresses under a lease.
  *
  * Performs a monotonic search starting from next_free_addr_hint, falling back
@@ -466,7 +466,7 @@ meshx_err_t meshx_lease_allocate_block(uint8_t element_count,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Commit an in-flight lease to permanent ASSIGNED state upon completion.
  *
  * @param[in] lease_id Lease ID returned by meshx_lease_allocate_block.
@@ -498,7 +498,7 @@ meshx_err_t meshx_lease_commit(uint32_t lease_id)
     return MESHX_NOT_FOUND;
 }
 
-/**
+/*
  * @brief Roll back an in-flight lease to FREE state.
  *
  * @param[in] lease_id Lease ID returned by meshx_lease_allocate_block.
@@ -749,7 +749,7 @@ void meshx_lease_watchdog_poll(void)
     }
 }
 
-/**
+/*
  * @brief Compute the current local State Freshness Vector (TRD Page 5 Section 2).
  *
  * Calculates the current sync epoch, total count of assigned unicast addresses across

@@ -210,7 +210,7 @@ meshx_err_t meshx_subnet_bridge_add_boundary(meshx_subnet_bridge_mgr_t *mgr,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Remove a boundary entry from the redundancy manager.
  *
  * @param[in,out] mgr         Pointer to bridge manager.
@@ -237,7 +237,7 @@ meshx_err_t meshx_subnet_bridge_remove_boundary(meshx_subnet_bridge_mgr_t *mgr,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Tick all active boundaries and return bitmasks of heartbeat/claim actions.
  *
  * @param[in,out] mgr             Pointer to bridge manager.
@@ -313,7 +313,7 @@ meshx_err_t meshx_subnet_bridge_tick_all(meshx_subnet_bridge_mgr_t *mgr,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Legacy single-boundary tick wrapper.
  *
  * @param[in,out] mgr                  Pointer to bridge manager.
@@ -382,7 +382,7 @@ static meshx_err_t demote_to_standby(meshx_boundary_redundancy_t *b,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Process an inbound UVP Heartbeat message and execute split-brain fencing.
  *
  * @param[in,out] mgr               Pointer to bridge manager.
@@ -467,7 +467,7 @@ meshx_err_t meshx_subnet_bridge_on_takeover_claim(meshx_subnet_bridge_mgr_t *mgr
     return meshx_subnet_bridge_on_heartbeat(mgr, evt, out_send_demote, out_demote_target);
 }
 
-/**
+/*
  * @brief Process an inbound UVP Demote message.
  *
  * @param[in,out] mgr            Pointer to bridge manager.
@@ -623,7 +623,7 @@ static meshx_err_t upsert_route_entry(meshx_subnet_bridge_mgr_t *mgr,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Update multi-hop transit routing table from received UVP Route Advertisement.
  *
  * @param[in,out] mgr              Pointer to bridge manager.
@@ -709,7 +709,7 @@ meshx_err_t meshx_subnet_bridge_route_lookup(meshx_subnet_bridge_mgr_t *mgr,
     return MESHX_NOT_FOUND;
 }
 
-/**
+/*
  * @brief Export routes for periodic UVP Route Advertisement applying Split-Horizon.
  *
  * @param[in]  mgr               Pointer to bridge manager.
@@ -843,7 +843,7 @@ meshx_err_t meshx_subnet_bridge_transit_check_and_mark_ex(meshx_subnet_bridge_mg
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Legacy transit loop-check wrapper without keyed echo digest.
  *
  * @param[in,out] mgr              Pointer to bridge manager.

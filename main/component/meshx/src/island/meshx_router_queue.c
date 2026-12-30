@@ -99,7 +99,7 @@ meshx_err_t meshx_router_queue_deinit(meshx_router_queue_t *q)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Allocate single block and enqueue a validated Stage 1 packet.
  *
  * @param[in,out] q                     Pointer to router queue.
@@ -265,7 +265,7 @@ meshx_err_t meshx_router_queue_peek_inflight(meshx_router_queue_t *q, meshx_rout
     return MESHX_NOT_FOUND;
 }
 
-/**
+/*
  * @brief Mark an entry as in-flight to serialize Stage 2 SAR per flow.
  *
  * @param[in,out] q     Pointer to router queue.
@@ -284,7 +284,7 @@ meshx_err_t meshx_router_queue_mark_tx_inflight(meshx_router_queue_t *q,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Complete transmission, scrub payload memory to zero, and free the queue entry.
  *
  * @param[in,out] q     Pointer to router queue.

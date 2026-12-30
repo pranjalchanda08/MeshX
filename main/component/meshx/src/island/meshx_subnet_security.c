@@ -174,7 +174,7 @@ meshx_err_t meshx_subnet_sec_clear_k_bridge(meshx_subnet_security_ctx_t *ctx)
     return err;
 }
 
-/**
+/*
  * @brief Construct & authenticate outbound UVP frame with 11B header + 16B HMAC tag.
  *
  * @param[in,out] ctx         Pointer to security context.
@@ -264,6 +264,7 @@ meshx_err_t meshx_subnet_sec_sign_frame(meshx_subnet_security_ctx_t *ctx,
  * @brief Sliding anti-replay verification helper.
  *
  * @param[in,out] ctx         Pointer to security context.
+ * @param[in]     boundary_id Boundary identifier.
  * @param[in]     sender_addr Sender physical address.
  * @param[in]     nonce       Inbound bridge nonce.
  * @return MESHX_SUCCESS if nonce is accepted and recorded, MESHX_SUBNET_ERR_REPLAY if rejected as replay.
@@ -340,7 +341,7 @@ static meshx_err_t replay_check_and_accept(meshx_subnet_security_ctx_t *ctx,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Verify an authenticated UVP frame with boundary-scoped term tracking.
  *
  * @param[in,out] ctx           Pointer to security context.
@@ -424,7 +425,7 @@ meshx_err_t meshx_subnet_sec_verify_frame_scoped(meshx_subnet_security_ctx_t *ct
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Verify an authenticated UVP frame using the global cluster term.
  *
  * @param[in,out] ctx       Pointer to security context.
@@ -442,18 +443,11 @@ meshx_err_t meshx_subnet_sec_verify_frame(meshx_subnet_security_ctx_t *ctx,
     return meshx_subnet_sec_verify_frame_scoped(ctx, 0UL, NULL, frame, frame_len, rsp);
 }
 
-/**
+/*
  * @brief Encrypt DevKey AES-128-CCM commissioning envelopes (0xD4 Bridge Invite).
  *
- * @param[in]  dev_key    Pointer to 16-byte Device Key.
- * @param[in]  opcode     UVP opcode being sealed.
- * @param[in]  dst_addr   Target destination address.
- * @param[in]  nonce32    32-bit transaction nonce.
- * @param[in]  plain      Plaintext payload.
- * @param[in]  plain_len  Plaintext payload length.
- * @param[out] out_buf    Destination buffer for sealed envelope.
- * @param[in]  out_cap    Capacity of destination buffer.
- * @param[out] out_len    Length of generated sealed envelope.
+ * @param[in]  req Pointer to DevKey seal request descriptor.
+ * @param[out] rsp Pointer to DevKey seal response buffer descriptor.
  * @return MESHX_SUCCESS on success, or error code.
  */
 meshx_err_t meshx_subnet_sec_seal_devkey(const meshx_sec_devkey_seal_req_t *req,
