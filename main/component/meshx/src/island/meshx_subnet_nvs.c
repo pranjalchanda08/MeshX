@@ -64,7 +64,7 @@ static meshx_subnet_nvs_ops_t s_ops =
     .commit_fn  = meshx_nvs_commit,
 };
 
-/**
+/*
  * @brief Override default NVS operations table (used primarily by host tests).
  *
  * @param[in] ops Pointer to custom NVS operations table, or NULL to reset to defaults.
@@ -87,7 +87,7 @@ meshx_err_t meshx_subnet_nvs_set_ops(const meshx_subnet_nvs_ops_t *ops)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Retrieve pointer to current active NVS operations table.
  *
  * @param[out] out_ops Destination for const pointer to active operations structure.
@@ -121,7 +121,7 @@ static meshx_err_t nvs_write_commit(const char *key, const void *buf, uint16_t s
     return s_ops.commit_fn();
 }
 
-/**
+/*
  * @brief Persist Cluster Bridge Key record into NVS.
  *
  * @param[in] blob Pointer to K_bridge record.
@@ -148,7 +148,7 @@ meshx_err_t meshx_subnet_nvs_erase_kbridge(void)
     return nvs_write_commit(NVS_KEY_KBRIDGE, &blank, (uint16_t)sizeof(blank));
 }
 
-/**
+/*
  * @brief Load Cluster Bridge Key record from NVS.
  *
  * @param[out] blob Destination buffer for K_bridge record.
@@ -163,7 +163,7 @@ meshx_err_t meshx_subnet_nvs_load_kbridge(meshx_nvs_kbridge_blob_t *blob)
     return s_ops.read_fn(NVS_KEY_KBRIDGE, blob, (uint16_t)sizeof(*blob));
 }
 
-/**
+/*
  * @brief Persist bridge anti-replay nonce checkpoint into NVS.
  *
  * @param[in] nonce_ckpt Monotonic nonce checkpoint value.
@@ -176,7 +176,7 @@ meshx_err_t meshx_subnet_nvs_save_nonce(uint32_t nonce_ckpt)
     return nvs_write_commit(NVS_KEY_NONCE, &blob, (uint16_t)sizeof(blob));
 }
 
-/**
+/*
  * @brief Load bridge anti-replay nonce checkpoint from NVS.
  *
  * @param[out] out_nonce_ckpt Destination for loaded checkpoint value.
@@ -198,7 +198,7 @@ meshx_err_t meshx_subnet_nvs_load_nonce(uint32_t *out_nonce_ckpt)
     return err;
 }
 
-/**
+/*
  * @brief Persist Tier-2 NAT mappings into NVS.
  *
  * @param[in] entries Pointer to array of NAT entries.
@@ -233,7 +233,7 @@ meshx_err_t meshx_subnet_nvs_save_nat_table(const meshx_nat_entry_t *entries, ui
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Load Tier-2 NAT mappings from NVS.
  *
  * @param[out] entries   Destination array (capacity >= MESHX_NAT_TIER2_CAP).
@@ -273,7 +273,7 @@ meshx_err_t meshx_subnet_nvs_load_nat_table(meshx_nat_entry_t *entries, uint8_t 
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Persist cross-subnet pair records into NVS.
  *
  * @param[in] records Pointer to array of pair records.
@@ -297,7 +297,7 @@ meshx_err_t meshx_subnet_nvs_save_pair_records(const meshx_pair_record_t *record
     return nvs_write_commit(NVS_KEY_PAIRS, &blob, (uint16_t)sizeof(blob));
 }
 
-/**
+/*
  * @brief Load cross-subnet pair records from NVS.
  *
  * @param[out] records   Destination array (capacity >= MESHX_PAIR_RECORD_MAX).

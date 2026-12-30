@@ -301,7 +301,6 @@ static bool s_cb_registered = false;              /**< Whether PB-ADV RX callbac
  * @param[in] data  Raw PB-ADV packet bytes (Link ID + Transaction + GPC + payload).
  * @param[in] len   Length of @p data in bytes.
  * @param[in] rssi  Received signal strength indicator in dBm.
- * @return None.
  */
 static void pb_adv_rx_cb(const uint8_t *data, uint16_t len, int8_t rssi)
 {
@@ -442,7 +441,6 @@ static meshx_err_t pb_adv_send_raw(const uint8_t *pkt, uint16_t len)
  * @brief Transmit a PB-ADV Transaction Acknowledgment for a received PDU.
  *
  * @param[in] txn  Transaction number being acknowledged.
- * @return None.
  */
 static void pb_adv_send_ack(uint8_t txn)
 {
@@ -587,7 +585,7 @@ static meshx_err_t pb_adv_wait_pdu(uint8_t expected_type, uint8_t *out_buf,
 /* Public Provisioning Initiator                                              */
 /* -------------------------------------------------------------------------- */
 
-/**
+/*
  * @brief Provision an unprovisioned device over PB-ADV using No-OOB ECDH.
  *
  * @param[in]  target_uuid   16-byte UUID of the target unprovisioned device.

@@ -441,7 +441,7 @@ static void uvp_redundancy_claim_retry_cb(const meshx_os_timer_t *p_timer)
     meshx_os_timer_start(s_claim_retry_timer);
 }
 
-/**
+/*
  * @brief Initiates the 0xCD Redundancy Claim procedure (Master-initiated).
  *
  * This function broadcasts a Redundancy Claim message to the virtual address

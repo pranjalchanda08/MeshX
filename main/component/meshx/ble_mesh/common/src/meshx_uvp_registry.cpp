@@ -33,7 +33,7 @@ static std::map<uint32_t, uvp_sys_msg_handler_t> s_handler_registry;
  * Registration and Dispatch APIs
  * ========================================================================= */
 
-/**
+/*
  * @brief Registers a handler for a specific UVP function ID and opcode.
  *
  * @param[in] func_id   UVP function identifier.
@@ -57,7 +57,7 @@ meshx_err_t meshx_uvp_register_handler(uint16_t func_id, uint8_t opcode, uvp_sys
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Dispatches a UVP message to its registered handler.
  * @param[in] func_id   UVP function identifier.
  * @param[in] opcode    UVP opcode.

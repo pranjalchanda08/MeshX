@@ -88,6 +88,7 @@ meshx_err_t meshx_platform_serial_init(void);
  *
  * @param[out] data Pointer to the data buffer.
  * @param[in] len Length of the data to read.
+ * @param[in] timeout_ms Read timeout in milliseconds.
  * @return int32_t Number of bytes read, or negative error code.
  */
 int32_t meshx_platform_serial_read(uint8_t *data, uint16_t len, uint32_t timeout_ms);

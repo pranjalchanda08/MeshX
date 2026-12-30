@@ -40,7 +40,7 @@ meshx_err_t meshx_subnet_disc_deinit(meshx_subnet_discovery_t *disc)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Record an RX MIC failure and evaluate the sliding window threshold.
  *
  * @param[in,out] disc          Pointer to discovery context.
@@ -96,7 +96,7 @@ meshx_err_t meshx_subnet_disc_reset_mic_fails(meshx_subnet_discovery_t *disc)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Evaluate witness candidate criteria for boundary node election.
  *
  * @param[in]  disc            Pointer to discovery context (optional).
@@ -238,7 +238,7 @@ meshx_err_t meshx_subnet_disc_handle_rsp(meshx_subnet_discovery_t *disc,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Commit persistent cross-subnet pair record and promote NAT mapping.
  *
  * @param[in,out] disc    Pointer to discovery context.

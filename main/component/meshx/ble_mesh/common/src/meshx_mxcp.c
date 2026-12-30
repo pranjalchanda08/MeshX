@@ -288,7 +288,7 @@ static uint8_t mxcp_calculate_checksum(uint8_t len, uint8_t type, const uint8_t 
     return checksum;
 }
 
-/**
+/*
  * @brief Dispatch a received frame to the matching command handler.
  *
  * Performs a linear scan of mxcp_cmd_table for the given command ID.
@@ -334,7 +334,7 @@ meshx_err_t mxcp_dispatch_frame(uint8_t type, const uint8_t *payload, uint8_t le
     return MESHX_NOT_FOUND;
 }
 
-/**
+/*
  * @brief Build and transmit a variable-length MXCP frame.
  *
  * Serialises [SOF][LEN][TYPE][PAYLOAD][CHK][EOF] into a flat buffer
@@ -371,7 +371,7 @@ meshx_err_t mxcp_send_frame(uint8_t type, const uint8_t *payload, uint8_t len)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Send an MXCP event (Engine -> Host).
  *
  * @param[in] evt_id  Event ID.
@@ -386,7 +386,7 @@ meshx_err_t mxcp_send_event(mxcp_evt_id_t evt_id, const uint8_t *payload, uint8_
     return mxcp_send_frame(type, payload, len);
 }
 
-/**
+/*
  * @brief Send an MXCP command (Host -> Engine).
  *
  * @param[in] cmd_id  Command ID.
@@ -401,7 +401,7 @@ meshx_err_t mxcp_send_cmd(mxcp_cmd_id_t cmd_id, const uint8_t *payload, uint8_t 
     return mxcp_send_frame(type, payload, len);
 }
 
-/**
+/*
  * @brief Query the composition builder and send the response as an MXCP event.
  *
  * @param[in] evt_id MXCP_EVT_COMPOSITION_RSP or MXCP_EVT_ELEMENT_STATE_RSP.
@@ -498,9 +498,7 @@ MXCP_CMD_PROTO(mxcp_cmd_fn_node_reset)
 }
 
 /**
- * @brief Software timer callback for scheduled reboot following composition change.
- *
- * @param[in] timer Pointer to the OS timer structure.
+ * @brief Trigger a platform-level hardware reset.
  */
 static void mxcp_do_platform_reset(void)
 {

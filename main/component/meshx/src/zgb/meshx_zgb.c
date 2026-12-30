@@ -754,7 +754,7 @@ meshx_err_t meshx_zgb_abort_commissioning(void)
 /**
  * @brief Shell command handler: absorb a Case-1 target via PB-ADV.
  *
- * Usage: absorb <uuid_hex_32chars> <trait_mask> <element_count>
+ * Usage: `absorb <uuid_hex_32chars> <trait_mask> <element_count>`
  *
  * @param[in] argc Argument count.
  * @param[in] argv Argument strings.
@@ -905,17 +905,10 @@ meshx_err_t meshx_zgb_on_provision_complete(uint16_t assigned_addr)
 }
 
 /**
- * @brief Absorb a Case-1 passive provisionee node via its native Prov Server.
+ * @brief Zero sensitive memory without compiler dead-store elimination.
  *
- * Validates capability integrity against trait mask, allocates contiguous unicast
- * address block from pool, commits lease, and stores generated target DevKey.
- *
- * @param[in]  target_uuid   16-byte UUID of target node.
- * @param[in]  trait_mask    Target semantic trait mask.
- * @param[in]  element_count Number of elements on target.
- * @param[out] out_addr      Pointer to store assigned base unicast address.
- *
- * @return MESHX_SUCCESS on success, or error code on failure.
+ * @param[out] ptr Pointer to the buffer to clear.
+ * @param[in]  len Number of bytes to zero.
  */
 static void zgb_secure_zero(void *ptr, size_t len)
 {
@@ -926,7 +919,7 @@ static void zgb_secure_zero(void *ptr, size_t len)
     }
 }
 
-/**
+/*
  * @brief Absorb a target unprovisioned device in ZGB Case-1 over PB-ADV.
  *
  * Validates the device UUID against split-brain and self-UUID rules, allocates
@@ -1027,22 +1020,10 @@ meshx_err_t meshx_zgb_absorb_case1_target(const meshx_uuid_t *target_uuid,
 }
 
 /**
- * @brief Track and detect split-brain peer arbitration beacons.
+ * @brief Handle loss of the ZGB Case-3 min-UUID election.
  *
- * @param[in] peer_uuid  16-byte UUID of the peer broadcasting an arbitration beacon.
- * @return MESHX_SUCCESS if tracked without triggering split-brain, or MESHX_ERR_COLLISION.
- */
-/**
- * @brief Case 3: Process incoming ZGB Arbitration Beacon (AB) or commissioning beacon.
- *
- * Performs min-UUID listen-before-founding arbitration, suppression monitoring,
- * and multi-beacon split-brain confirmation.
- *
- * @param[in] peer_uuid      16-byte UUID of reporting peer.
- * @param[in] flags          AB flags (MESHX_ZGB_AB_FLAG_*).
- * @param[in] peer_netkey_fp 4-byte NetKey fingerprint (or NULL if unprovisioned).
- *
- * @return MESHX_SUCCESS on normal processing, or error code on failure.
+ * Marks this node as suppressed, closes the commissioning window, and stops
+ * the listen and commission timers.
  */
 static void zgb_handle_ab_election_loss(void)
 {
@@ -1089,7 +1070,7 @@ static void zgb_handle_ab_election_loss(void)
     }
 }
 
-/**
+/*
  * @brief Process an incoming ZGB arbitration beacon.
  *
  * Handles Case-3 min-UUID election during commissioning windows and Case-2
@@ -1184,7 +1165,7 @@ meshx_err_t meshx_zgb_process_arbitration_beacon(const meshx_uuid_t *peer_uuid,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Split-brain detection & healing handler (ZGB-015 / ZGB-T14).
  *
  * Compares self UUID with colliding anchor peer UUID:

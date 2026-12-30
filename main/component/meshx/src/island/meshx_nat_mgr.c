@@ -728,7 +728,7 @@ meshx_err_t meshx_nat_tier2_alloc_flow(meshx_nat_mgr_t *mgr,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Allocate or lookup Tier-2 NAT mapping using a 2-tuple source key.
  *
  * @param[in,out] mgr               Pointer to NAT manager.

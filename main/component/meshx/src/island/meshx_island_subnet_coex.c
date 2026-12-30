@@ -680,7 +680,7 @@ static meshx_err_t coex_authorize_pdu_transit(const meshx_router_stage1_pdu_t *p
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Ingest a reassembled Stage 1 Upper Transport PDU for cross-subnet bridging.
  *
  * @param[in]  pdu                Reassembled Stage 1 PDU descriptor.
@@ -2426,7 +2426,7 @@ meshx_err_t meshx_subnet_coex_on_seg_rx(const meshx_router_seg_rx_t *seg, const 
     if (out_send_block_ack) *out_send_block_ack = false;
     return MESHX_SUCCESS;
 }
-/**
+/*
  * @brief Ingest a reassembled Stage 1 Upper Transport PDU for cross-subnet bridging.
  *
  * @param[in]  pdu                Reassembled Stage 1 PDU descriptor.

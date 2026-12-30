@@ -115,7 +115,7 @@ meshx_err_t meshx_router_core_deinit(meshx_router_ctx_t *ctx)
     return qerr;
 }
 
-/**
+/*
  * @brief Build the 13-byte Canonical Bridge Nonce from CANONICAL_SRC / CANONICAL_DST / SEQ / IVI.
  *
  * @param[in]  canonical_src Canonical origin source address.
@@ -154,7 +154,7 @@ meshx_err_t meshx_router_build_canonical_nonce(uint16_t canonical_src,
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Ingest a single SAR segment into the active single-epoch reassembly context.
  *
  * Isolates pre- vs post-key-rotation segments on the same flow and marks
@@ -392,7 +392,7 @@ meshx_err_t meshx_router_stage2_pump(meshx_router_ctx_t *ctx, uint32_t now_ms)
     return MESHX_SUCCESS;
 }
 
-/**
+/*
  * @brief Handle Stage 2 completion notification from BLE Mesh Lower SAR.
  *
  * Advances the queue on ACK, retries Stage 2 dispatch up to
